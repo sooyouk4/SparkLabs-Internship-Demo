@@ -1,0 +1,123 @@
+"use client";
+
+import { useState, useRef, useEffect } from "react";
+
+type Message = { role: "user" | "assistant"; content: string };
+
+export default function AssistantChat() {
+  const [open, setOpen] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, open]);
+
+  async function handleSend() {
+    const text = input.trim();
+    if (!text || loading) return;
+    const next = [...messages, { role: "user" as const, content: text }];
+    setMessages(next);
+    setInput("");
+    setLoading(true);
+    try {
+      const res = await fetch("/api/assistant", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: next }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error ?? "Something went wrong.");
+      setMessages([...next, { role: "assistant", content: json.reply }]);
+    } catch (e) {
+      setMessages([
+        ...next,
+        { role: "assistant", content: String(e instanceof Error ? e.message : e) },
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50">
+      {open && (
+        <div className="mb-3 w-[calc(100vw-2rem)] sm:w-[360px] h-[70vh] max-h-[480px] rounded-xl border border-[var(--border)] bg-white dark:bg-neutral-900 shadow-2xl flex flex-col overflow-hidden">
+          <div className="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
+            <div>
+              <div className="text-sm font-semibold">AI assistant</div>
+              <div className="text-xs text-[var(--text-faint)]">
+                Model suggestions · free credits · how to use the portal
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="text-[var(--text-faint)] hover:text-black dark:hover:text-white text-lg leading-none"
+            >
+              ×
+            </button>
+          </div>
+
+          <div className="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-3">
+            {messages.length === 0 && (
+              <p className="text-xs text-[var(--text-faint)]">
+                For example: &quot;Is there a cheaper model that codes well?&quot;, &quot;Do we have any
+                free API credits?&quot;, &quot;How do I get a proxy key?&quot;
+              </p>
+            )}
+            {messages.map((m, i) => (
+              <div
+                key={i}
+                className={`max-w-[85%] rounded-lg px-3 py-2 text-sm whitespace-pre-wrap ${
+                  m.role === "user"
+                    ? "self-end bg-[var(--accent)] text-white hover:opacity-90 transition-opacity"
+                    : "self-start bg-[var(--surface-muted)]"
+                }`}
+              >
+                {m.content}
+              </div>
+            ))}
+            {loading && (
+              <div className="self-start text-xs text-[var(--text-faint)]">
+                Thinking…
+              </div>
+            )}
+            <div ref={bottomRef} />
+          </div>
+
+          <div className="p-3 border-t border-[var(--border)] flex gap-2">
+            <input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") handleSend();
+              }}
+              placeholder="Ask a question"
+              className="flex-1 rounded-lg border border-[var(--border-strong)] bg-transparent focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-colors px-3 py-1.5 text-sm"
+            />
+            <button
+              type="button"
+              onClick={handleSend}
+              disabled={loading || !input.trim()}
+              className="rounded-lg bg-[var(--accent)] text-white hover:opacity-90 transition-opacity px-3 py-1.5 text-sm font-medium disabled:opacity-40"
+            >
+              Send
+            </button>
+          </div>
+        </div>
+      )}
+
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="w-14 h-14 rounded-full bg-[var(--accent)] text-white shadow-xl flex items-center justify-center text-xl hover:scale-105 transition-transform"
+        aria-label="Open the AI assistant"
+      >
+        💬
+      </button>
+    </div>
+  );
+}

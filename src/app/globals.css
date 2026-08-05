@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+/* Design tokens.
+   The palette stays bright rather than washed out, and surfaces, lines and
+   shadows are defined as fixed steps here so that individual screens cannot
+   drift apart from one another. */
+:root {
+  --background: #f6f8fc;
+  --foreground: #101728;
+
+  /* Text hierarchy — three steps only: body, muted, faint */
+  --text-strong: #101728;
+  --text-muted: #5a6480;
+  --text-faint: #8a93a8;
+
+  /* Surfaces and lines */
+  --surface: #ffffff;
+  --surface-muted: #f1f4fa;
+  --border: #e3e8f2;
+  --border-strong: #d2dae9;
+
+  --accent: #2f6bf6;
+  --accent-hover: #1f57dd;
+  --accent-soft: #e8f0ff;
+
+  --up: #e0344a;
+  --down: #10a56b;
+
+  /* Two shadow steps only: sm for cards, lg for anything floating (modals) */
+  --shadow-sm: 0 1px 2px rgba(16, 23, 40, 0.04), 0 1px 3px rgba(16, 23, 40, 0.04);
+  --shadow-md: 0 2px 4px rgba(16, 23, 40, 0.04), 0 8px 20px -8px rgba(16, 23, 40, 0.12);
+  --shadow-lg: 0 8px 16px rgba(16, 23, 40, 0.08), 0 24px 48px -16px rgba(16, 23, 40, 0.22);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0b0e16;
+    --foreground: #e9edf6;
+
+    --text-strong: #e9edf6;
+    --text-muted: #a3adc2;
+    --text-faint: #6f7a91;
+
+    --surface: #141926;
+    --surface-muted: #1b2130;
+    --border: #262d3d;
+    --border-strong: #333c50;
+
+    --accent: #5b93ff;
+    --accent-hover: #7aa8ff;
+    --accent-soft: #16213a;
+
+    --up: #ff6b7d;
+    --down: #34d399;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.3), 0 8px 20px -8px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.4), 0 24px 48px -16px rgba(0, 0, 0, 0.6);
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  /* These screens are number-heavy, so tightening the tracking helps them read as tables */
+  letter-spacing: -0.011em;
+  -webkit-font-smoothing: antialiased;
+}
+
+@keyframes modal-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modal-panel-in {
+  from { opacity: 0; transform: scale(0.98) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Match the scrollbar to the page tone — the default grey bar stands out badly on a light background */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--text-faint);
+  background-clip: content-box;
+}
