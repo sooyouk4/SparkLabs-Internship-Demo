@@ -81,11 +81,11 @@ The fictional company used in the application is **Northwind Labs**.
 
 ## Running locally
 
-## Requirements 
+### Requirements 
 
 Make sure Node.js and npm are installed. 
 
-## Clone the repository
+### Clone the repository
 
 ```bash
 git clone https://github.com/soyouk4/SparkLabs-Internship-Demo.git
