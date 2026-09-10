@@ -1,0 +1,217 @@
+@import "tailwindcss";
+
+/* ══════════════════════════════════════════════════════════════════════
+   Colour system
+
+   One rule: **colour is reserved for judgement.**
+   Scores, grades and urgency carry colour; everything else — backgrounds,
+   borders, text, buttons — is a single neutral ramp. Scanning the list, the
+   eye should only be pulled towards information that means something.
+
+   ┌── role ────────────┬── scale ──────────────────────────────────────┐
+   │ ink   structure    │ 50 → 900. Backgrounds, borders, body, labels  │
+   │ brand interaction  │ Buttons, focus, selection. Not an information  │
+   │                    │ colour                                        │
+   │ score criterion    │ 5 emerald · 4 teal · 3 amber · 2 orange ·      │
+   │                    │ 1 and 0 rose                                  │
+   │ grade total        │ Reuses the score scale — no separate palette  │
+   │ urge  closing soon │ 3 days or less rose, 7 or less amber, else ink│
+   └────────────────────┴───────────────────────────────────────────────┘
+
+   Score, grade and urgency sharing one ramp is the point. Learn "green is
+   good, red is not" once and the whole interface reads.
+   ══════════════════════════════════════════════════════════════════════ */
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* ── ink: structure ────────────────────────────────────────
+     A slightly cool slate. The gap between 300 and 400 is deliberately wide so
+     borders (300 and below) never read as text (400 and above). */
+  --color-ink-50: #fafbfc;
+  --color-ink-100: #f2f4f7;
+  --color-ink-200: #e6e9ef;
+  --color-ink-300: #d3d8e0;
+  --color-ink-400: #9aa3b2;
+  --color-ink-500: #6b7484;
+  --color-ink-600: #4d5563;
+  --color-ink-700: #363d49;
+  --color-ink-800: #232a35;
+  --color-ink-900: #12161d;
+
+  /* ── brand: interaction only ─────────────────────────────── */
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-400: #818cf8;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-brand-800: #3730a3;
+
+  /* ── score: 0–5 ─────────────────────────────────────────────
+     Each step is a trio: solid for accents, tint for chip backgrounds, text
+     for the label sitting on that tint. */
+  --color-s5: #059669; /* emerald-600 */
+  --color-s5-tint: #ecfdf5;
+  --color-s5-text: #047857;
+
+  --color-s4: #0d9488; /* teal-600 */
+  --color-s4-tint: #f0fdfa;
+  --color-s4-text: #0f766e;
+
+  --color-s3: #d97706; /* amber-600 */
+  --color-s3-tint: #fffbeb;
+  --color-s3-text: #b45309;
+
+  --color-s2: #ea580c; /* orange-600 */
+  --color-s2-tint: #fff7ed;
+  --color-s2-text: #c2410c;
+
+  --color-s1: #e11d48; /* rose-600 */
+  --color-s1-tint: #fff1f2;
+  --color-s1-text: #be123c;
+
+  /* Not scored — grey rather than a colour. It has to read differently from
+     a score of zero. */
+  --color-s0: #d3d8e0;
+  --color-s0-tint: #f2f4f7;
+  --color-s0-text: #9aa3b2;
+
+  --radius-card: 14px;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: #f4f5f7;
+  color: var(--color-ink-900);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* A word only breaks when it genuinely cannot fit — long filenames, URLs and
+   tender references. `anywhere` was inherited from the Korean layout, where it
+   was paired with `word-break: keep-all`; on its own it snaps ordinary English
+   mid-word and collapses constrained table columns to one letter per line. */
+body {
+  overflow-wrap: break-word;
+}
+
+/* Figures line up like a table. Required for comparing scores and amounts
+   down a column. */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* Headings tighten slightly to build density. */
+.tight {
+  letter-spacing: -0.012em;
+}
+
+/* Body prose. Rationale paragraphs are read, not scanned, so the leading is
+   generous. */
+.prose-body {
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+
+/* Focus rings only for keyboard users — a ring on every mouse click is noise. */
+*:focus {
+  outline: none;
+}
+*:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ── Motion ───────────────────────────────────────────────── */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-reveal {
+  animation: reveal 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-rise {
+  animation: rise 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-ink-200);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.65), transparent);
+  animation: shimmer 1.4s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-reveal,
+  .animate-rise,
+  .skeleton::after {
+    animation: none;
+  }
+}
+
+/* ── Scrollbars ───────────────────────────────────────────── */
+.thin-scroll::-webkit-scrollbar {
+  height: 10px;
+  width: 10px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-ink-300);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: 999px;
+}
+.thin-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--color-ink-400);
+  background-clip: content-box;
+}
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+input[type="range"] {
+  accent-color: var(--color-brand-600);
+}
+
+/* Decorative type only — keyboard-shortcut hints and the like. Anything meant
+   to be read stays at 12px or above. */
+.micro {
+  font-size: 10.5px;
+  letter-spacing: 0;
+}

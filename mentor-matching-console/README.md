@@ -1,27 +1,32 @@
 # Mentor Matching Console
 
-Mentor Matching Console is an internal platform that I built during my software engineering internship to help the accelerator-batch team to reivew comapnies, identify relevant mentors, and manage the matching process in one place. 
+Mentor Matching Console is a public demo of an internal platform I worked on during my software engineering internship at SparkLabs. The demo uses fictional companies, mentors, applicants, and meeting records in place of production data and integrations.
 
-This repository contains a public demo version of the platform. All comapny names, people, email address, programs, meeting records, and matching results are fictional.
+## What the Console Does
 
+The console brings several parts of the mentor-matching process into one place:
+
+- Search and review companies and mentors
+- Manage applicants and program cohorts
+- Review ranked mentor recommendations
+- View match explanations and scores
+- Filter candidates by eligibility, capacity, investment status, and conflicts
+- Review and manage match requests
+- Coordinate meeting scheduling and confirmation
+- Keep track of meeting notes and follow-up
+- Generate simulated email communication
+- Import and export spreadsheet data
+- Review activity history and reset demo data
+
+All companies, founders, mentors, applicants, email addresses, meeting records, and matching results shown in the demo are fictional. 
+ 
 ## Project Background
 
-The original mentor matching process relied on a spreadsheets and manual review. As the number of participating companies grew, it became harder to consistently find relevant mentors and keep track of introductions, scheduling, and follow-up communication.
+Before this platform, mentor matching relied heavily on spreadsheets and manual review. 
 
-I built this console to bring those workflows into one system. The platform includes a searable company directory, rakned mentor recommendations, match review tools, scheduling, meeting tracking, and generated email communication.
+As the number of participating companies grew, it became harder to consistently find relevant mentors and keep track of the matches, scheduling, and follow-up.
 
-## Features
-
-- Searchable company and mentor directory
-- Applicant and cohort management
-- Ranked mentor recommendations
-- Match explanations and score detials
-- Filters for eligibility, capacity, investment status, and conflicts
-- Match requrest and review workflow
-- Meeting scheduling and confirmation
-- Simulated email outbox
-- CSV and spreadsheet import and export
-- Local activit history and demo-data reset
+I built the console to bring those workflows into one system and make the matching process easier to review and manage. 
 
 ## Matching Approach
 
@@ -66,7 +71,6 @@ The fictional company used in the application is **Northwind Labs**.
 - JavaScript and TypeScript
 - SheetJS
 - LocalStorage
-- ESLint
 
 ## Running Locally
 

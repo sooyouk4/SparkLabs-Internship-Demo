@@ -1,10 +1,6 @@
 # AI Usage Portal — Demo
 
-This repository contains a public demo of an internal AI Usage portal that I worked on during my software engineering internship at SparkLabs. 
-
-The original platform was built to help teams understand where AI and SaaS spending was coming from, who owned each service, and which requests needed administrative attention.
-
-For this public version, I removed the production Google login, database connections, company data, credentials, and external integrations. The demo uses fictional branding, synthetic data, and locally simulated workflows.
+AI Usage Portal is a public demo of an internal platform I worked on during my software engineering internship at SparkLabs. The demo uses fictional branding, synthetic data, and locally simulated workflows in place of production data and integrations.
 
 ## What the Portal Does
 
@@ -71,7 +67,7 @@ The fictional company used in the application is **Northwind Labs**.
 
 ## Tech Stack
 
-- Next.js 16
+- Next.js 
 - React
 - TypeScript
 - Tailwind CSS
