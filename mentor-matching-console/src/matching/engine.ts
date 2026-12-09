@@ -714,6 +714,16 @@ interface ExplainCtx {
 
 const list = (xs: string[], n = 2) => xs.slice(0, n).join(", ");
 
+/** Customer segments both companies sell to, phrased for a sentence ("SMB and mid-market"). */
+function sharedSegments(a: Record_, b: Record_): string {
+  const B = new Set((b.customerType?.target || []).map(norm));
+  const shared = (a.customerType?.target || []).filter((t) => B.has(norm(t)));
+  const fmt = (t: string) => (t === "SMB" ? t : t.toLowerCase());
+  if (!shared.length) return "";
+  if (shared.length === 1) return fmt(shared[0]);
+  return shared.slice(0, -1).map(fmt).join(", ") + " and " + fmt(shared[shared.length - 1]);
+}
+
 function explainPair(app: Record_, cand: Record_, ctx: ExplainCtx): { pros: string; watch: string; reason: string } {
   const { rel, overlap, topics, bars, misleading } = ctx;
   const candVert = (cand.vertical || [])[0];
@@ -746,23 +756,27 @@ function explainPair(app: Record_, cand: Record_, ctx: ExplainCtx): { pros: stri
   }
   if (cand.isMockProfile && !watch.includes("unverified")) watch = `${watch ? watch + "; " : ""}profile unverified`;
 
-  // ---- rationale: one sentence, meeting point and divergence --------------
-  const meet =
-    rel === "same" || rel === "near"
-      ? `both operate in ${cand.industryTax?.major || resolveMajor(cand).major || "a related market"}`
-      : overlap.domain.length
-        ? `both touch ${list(overlap.domain, 3)}`
-        : "the connection is indirect";
-  const diverge =
-    rel === "cross"
-      ? `but ${cand.company} sells into ${candVert || cand.customerType?.target?.[0] || "a different market"} while ${app.company} sells into ${appVert || app.customerType?.target?.[0] || "another"}`
-      : topics.length
-        ? `and ${cand.company} has run into ${list(topics)} first-hand`
-        : `and the operating stage is comparable`;
-  const reason =
-    misleading
-      ? `Surface vocabulary matches (${list(overlap.generic, 3)}) but the markets do not: ${diverge}.`
-      : `${meet.charAt(0).toUpperCase()}${meet.slice(1)}, ${diverge}.`;
+  // ---- rationale: one sentence a reviewer can act on -----------------------
+  // This line is shown on the card itself, so it has to say something specific
+  // and true. It names what the candidate actually works on, states the buyer
+  // overlap only when the customer data supports it, and never claims a
+  // similarity the engine did not measure.
+  const what = candVert || cand.industryTax?.major || resolveMajor(cand).major || "its own market";
+  const appWhat = appVert || app.industryTax?.major || "the applicant's market";
+  const segs = sharedSegments(app, cand);
+  const advise = topics.length ? `, and can advise on ${list(topics)}` : "";
+  let reason: string;
+  if (rel === "same" || rel === "near") {
+    reason = segs.length
+      ? `${cand.company} works on ${what}, selling to the same ${segs} buyers${advise}.`
+      : `${cand.company} works on ${what}, in the same market as ${app.company}${advise}.`;
+  } else if (misleading) {
+    reason = `Reads like a match — both mention ${list(overlap.generic, 3)} — but ${cand.company} works on ${what}, a different market from ${appWhat}.`;
+  } else if (rel === "cross") {
+    reason = `${cand.company} works on ${what}, a different market from ${appWhat}${topics.length ? `; useful mainly for ${list(topics)}` : ""}.`;
+  } else {
+    reason = `${cand.company}'s industry could not be compared with ${app.company}'s${topics.length ? `; it can advise on ${list(topics)}` : ""}.`;
+  }
 
   return { pros, watch, reason };
 }

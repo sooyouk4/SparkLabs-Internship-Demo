@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useRef, useCallback, createContext, useContext } from "react";
+import React, { useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback, createContext, useId } from "react";
 import { createPortal } from "react-dom";
 import * as XLSX from "xlsx";
 import { extractFinalists, readSources, buildFinalistPlan, hydrateFinalist } from "./finalists-import.js";
@@ -14,7 +14,7 @@ import { sendMail, tplToMentor, tplRelacjaRequested, tplCancelled, tplRelacjaCan
 const LOGO =
   "data:image/svg+xml;utf8," +
   encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#2E6BE6"/><path d="M32 13l4.6 12.4L49 30l-12.4 4.6L32 47l-4.6-12.4L15 30l12.4-4.6z" fill="#fff"/></svg>`
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#3B5BDB"/><circle cx="22" cy="32" r="8" fill="#fff"/><circle cx="43" cy="32" r="7" fill="none" stroke="#fff" stroke-width="4"/><path d="M30 32h6" stroke="#fff" stroke-width="4"/></svg>`
   );
 
 const MAIL_KIND = {
@@ -95,6 +95,10 @@ function genCompleteSummary({ company, problem, solution, target, history }) {
 }
 
 const COHORTS_INIT = DEMO_COHORTS;
+// What the store holds at startup, read once. The first render uses it so the
+// screen doesn't redraw itself when the async load returns the same rows.
+let BOOT_STATE=null;
+const BOOT=()=>BOOT_STATE||(BOOT_STATE=SUPA.readInitialState());
 const sortCohorts=(list)=>[...list].sort((a,b)=>{
   const na=(a.project||a.name||"").trim();
   const nb=(b.project||b.name||"").trim();
@@ -103,17 +107,33 @@ const sortCohorts=(list)=>[...list].sort((a,b)=>{
 
 /* ============================ styles ============================ */
 const CSS = `
-/* The internal build pulled Inter, JetBrains Mono and Pretendard from CDNs. A
-   public demo should not depend on a third-party host to render, so this uses
-   the system UI stack instead — see --body/--disp/--mono below. */
+/* ==========================================================================
+   Tokens. The only :root blocks in the file: light, then dark.
+   ========================================================================== */
+/* Colour roles. The original product carried every emphasis in one red token,
+   which made red mean nothing. There are four roles now:
+     accent  indigo — selection, focus, data, primary buttons
+     ink     neutral — "you are here" (active nav, selected tabs)
+     action  red    — Request match only: the one control that sends mail
+     danger  red    — errors and destructive actions
+   --spark is an alias of --accent kept for the ~120 rules written against it;
+   components re-point it locally (custom properties resolve on the element). */
 :root{
+  /* surfaces and text */
   --bg:#F4F6F9; --panel:#FFFFFF; --elev:#FFFFFF; --elev2:#EAEDF2;
   --line:#E8E9EE; --line2:#D8DAE2;
-  --tx:#2C313B; --muted:#6B7180; --faint:#969BA9; --dim:#BBBFCA;
+  --tx:#2C313B; --muted:#5A606E; --faint:#6A707F; --dim:#BBBFCA; /* faint is the lightest text step: 4.5:1 or better on every surface. dim is for rules and icons, never text */
   --ink:#14161D; --inkbg:#14161D; --headbg:#FFFFFF;
-  --c-blue:#3B8EF0; --c-orange:#FF8A3D; --c-green:#0ABF74;
-  --c-pink:#F472B6; --c-yellow:#E6B800; --c-red:#FF5C5C;
-  --spark:#FF5C5C; --spark-soft:#FFF3F2; --spark2:#FF5C5C; --spark-tint:#FFF8F7; --select:#FF5C5C;
+  /* roles */
+  --accent:#3B5BDB; --accent-strong:#3049B8; --accent-soft:#E9EDFC; --accent-tint:#F5F7FE;
+  --accent-fill:#3B5BDB; --accent-fill-strong:#3049B8;
+  --action:#E5484D; --action-strong:#D13A3F;
+  --danger:#D6403A; --danger-soft:#FDEEEC; --warn-tx:#9A6700;
+  --spark:var(--accent); --spark2:var(--accent-strong); --spark-soft:var(--accent-soft); --spark-tint:var(--accent-tint);
+  --select:var(--accent);
+  /* semantic hues: status dots, chips, calendar marks */
+  --c-blue:#3B8EF0; --c-orange:#E8842F; --c-green:#0ABF74;
+  --c-pink:#F472B6; --c-yellow:#E6B800; --c-red:var(--danger);
   --ai:var(--c-blue); --ai-dim:#C7DDF9;
   --green:var(--c-green);   --green-soft:#E4F8F0;
   --blue:var(--c-blue);     --blue-soft:#EAF2FE;
@@ -122,45 +142,54 @@ const CSS = `
   --pink:var(--c-pink);     --pink-soft:#FDECF5;
   --purple:var(--pink);   /* no separate purple in the palette — reuse pink */
   --gray:#6B7280;
-  --disp:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  /* type. Self-hosted from /public/fonts (see index.html), never a CDN.
+     Geist for headings and figures, Inter for reading, Geist Mono for meta. */
+  --disp:'Geist','Inter',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
   --body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
-  --mono:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace;
+  --mono:'Geist Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace;
+  /* depth, shape, motion */
   --shadow-xs:0 1px 2px -1px rgba(20,22,29,.05);
   --shadow-sm:0 1px 3px rgba(20,22,29,.05),0 6px 16px -10px rgba(20,22,29,.10);
   --shadow-md:0 2px 6px -2px rgba(20,22,29,.06),0 16px 36px -14px rgba(20,22,29,.16);
-  --shadow-spark:0 6px 16px -6px rgba(242,84,45,.32);
+  --shadow-spark:0 6px 16px -8px rgba(59,91,219,.45);
   --r-sm:8px; --r-md:12px; --r-lg:16px; --r-pill:999px;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --chart-1:#3B5BDB;   /* single-series bars; validated against --panel */
 }
 :root[data-theme="dark"]{
   --bg:#0F1116; --panel:#171A21; --elev:#1D2129; --elev2:#252A33;
   --line:#2A2F3A; --line2:#39404D;
-  --tx:#E9EBF0; --muted:#A0A6B5; --faint:#767D8D; --dim:#565D6B;
-  --ink:#E9EBF0; --ai-dim:#24406E; --headbg:#171A21;
-  --spark-soft:#3A1B1B; --spark-tint:#2A1618; --green-soft:#0D2E23; --blue-soft:#152740;
-  --amber-soft:#332B0F; --orange-soft:#332114; --pink-soft:#331B29;
+  --tx:#E9EBF0; --muted:#A9AFBD; --faint:#8C93A2; --dim:#565D6B;
+  --ink:#E9EBF0; --headbg:#171A21;
+  --accent:#8EA2F7; --accent-strong:#A9B8FA; --accent-soft:#222A52; --accent-tint:#1A1E36;
+  --accent-fill:#4C63D9; --accent-fill-strong:#5A71E3;
+  --action:#E5484D; --action-strong:#EF5A5F;
+  --danger:#F07A72; --danger-soft:#3A1C1B; --warn-tx:#E8C74A;
+  --ai-dim:#24406E;
+  --green-soft:#0D2E23; --blue-soft:#152740; --amber-soft:#332B0F; --orange-soft:#332114; --pink-soft:#331B29;
   --green:#3DD69C; --blue:#6FA9F5; --amber:#E8C74A; --orange:#FFA366; --pink:#F58EC5;
-  --purple:var(--pink);
   --shadow-xs:0 1px 2px -1px rgba(0,0,0,.35),0 1px 1px -1px rgba(0,0,0,.25);
   --shadow-sm:0 2px 10px -3px rgba(0,0,0,.45),0 1px 3px -1px rgba(0,0,0,.3);
   --shadow-md:0 10px 28px -8px rgba(0,0,0,.55),0 2px 8px -2px rgba(0,0,0,.35);
-  --shadow-spark:0 8px 22px -6px rgba(255,92,92,.45);
+  --shadow-spark:0 8px 22px -8px rgba(76,99,217,.55);
+  --chart-1:#7C92F3;   /* the light accent's dark step falls outside the chart lightness band */
 }
 *{box-sizing:border-box}
 html,body{overflow-x:hidden;max-width:100vw}
 :where(.mc-root) button{color:inherit}
 .mc-root{background:var(--bg);color:var(--tx);font-family:var(--body);min-height:100vh;font-size:14px;line-height:1.5;
-  -webkit-font-smoothing:antialiased;animation:mcRootIn .35s cubic-bezier(.16,1,.3,1) both}
+  -webkit-font-smoothing:antialiased}
 .mc-root button{font-family:inherit;cursor:pointer}
 .mc-toasthost{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
-.mc-toast{pointer-events:auto;cursor:pointer;max-width:min(420px,86vw);padding:11px 18px;border-radius:10px;font-size:13px;font-weight:600;line-height:1.5;box-shadow:0 8px 26px -6px rgba(22,23,42,.28);white-space:pre-line;animation:mcToastIn .25s cubic-bezier(.16,1,.3,1) both}
+.mc-toast{pointer-events:auto;cursor:pointer;max-width:min(420px,86vw);padding:11px 18px;border-radius:10px;font-size:13px;font-weight:600;line-height:1.5;box-shadow:0 8px 26px -6px rgba(22,23,42,.28);white-space:pre-line;transition:opacity 200ms var(--ease-out),transform 200ms var(--ease-out)}
+@starting-style{.mc-toast{opacity:0;transform:translateY(8px)}}
+.mc-toast.leaving{opacity:0;transform:translateY(4px);transition-duration:150ms}
 .mc-toast.info{background:#1F2430;color:#fff}
 .mc-toast.success{background:var(--green);color:#fff}
 .mc-toast.error{background:#7A1D1D;color:#fff}
 .mc-toast.warn{background:#7A4A12;color:#fff}
-@keyframes mcToastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-@keyframes mcRootIn{from{opacity:0}to{opacity:1}}
 .mc-root *:focus-visible{outline:2px solid var(--spark);outline-offset:2px;border-radius:4px}
-.mc-root ::selection{background:rgba(255,92,92,.22);color:var(--ink)}
+.mc-root ::selection{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--ink)}
 .mc-root ::-webkit-scrollbar{width:10px;height:10px}
 .mc-root ::-webkit-scrollbar-track{background:transparent}
 .mc-root ::-webkit-scrollbar-thumb{background:var(--line2);border-radius:20px;border:2px solid var(--bg)}
@@ -171,7 +200,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 /* global motion polish: consistent easing for interactive elements */
 .mc-root button,.mc-root a,.mc-app,.mc-card,.mc-divcard,.mc-projcard,.mc-mini,.mc-tag,.mc-chip,
 .mc-mode,.mc-addtab,.mc-btn,.mc-newprojbtn,.mc-pager button{
-  transition:transform .16s cubic-bezier(.16,1,.3,1),box-shadow .16s cubic-bezier(.16,1,.3,1),
+  transition:transform .16s var(--ease-out),box-shadow .16s var(--ease-out),
              background-color .15s,border-color .15s,color .15s,opacity .15s}
 .mc-root button:active:not(:disabled){transform:scale(.97)}
 .mc-newprojbtn{background:var(--spark);color:#fff;box-shadow:var(--shadow-spark);border-color:var(--spark)}
@@ -191,7 +220,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-whoami-role{font-size:10px;font-weight:700;letter-spacing:.02em;padding:2px 7px;border-radius:5px;white-space:nowrap;flex-shrink:0;
   background:var(--elev2);color:var(--muted)}
 .mc-whoami-role.admin{background:var(--spark-soft);color:var(--spark2)}
-:root[data-theme="dark"] .mc-whoami-role.admin{background:rgba(255,92,92,.16);color:#FF8A8A}
+:root[data-theme="dark"] .mc-whoami-role.admin{background:var(--accent-soft);color:var(--accent)}
 .mc-headstatus-badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:5px;white-space:nowrap;display:inline-block}
 .mc-statuspop-wrap{position:relative;flex-shrink:0}
 .mc-statusdot-btn{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);background:var(--panel);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
@@ -222,7 +251,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-sidenav-btn .lb{flex:1;min-width:0}
 .mc-sidenav-btn:hover{background:var(--elev2)}
 .mc-sidenav-btn.on{background:var(--spark-tint);color:var(--spark2);font-weight:700}
-.mc-sidenav-chev{flex:0 0 auto;color:var(--faint);font-size:15px;transition:transform .15s;transform:rotate(0deg)}
+.mc-sidenav-chev{flex:0 0 auto;color:var(--faint);font-size:15px;transition:transform 200ms var(--ease-out);transform:rotate(0deg)}
 .mc-sidenav-chev.open{transform:rotate(90deg)}
 .mc-sidenav-sub{margin:2px 0 4px 20px;padding-left:10px;border-left:1px solid var(--line2)}
 .mc-sidectx-list{display:flex;flex-direction:column;gap:1px}
@@ -291,7 +320,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-teamnav-div-hd{display:flex;align-items:center;gap:7px;width:100%;text-align:left;padding:8px 10px;
   border-radius:var(--r-sm);border:0;background:transparent;color:var(--tx);font-size:13px;font-weight:600;cursor:pointer}
 .mc-teamnav-div-hd:hover{background:var(--elev2)}
-.mc-teamnav-chev{display:inline-block;color:var(--faint);font-size:13px;transition:transform .15s;transform:rotate(0deg)}
+.mc-teamnav-chev{display:inline-block;color:var(--faint);font-size:13px;transition:transform 200ms var(--ease-out);transform:rotate(0deg)}
 .mc-teamnav-chev.open{transform:rotate(90deg)}
 .mc-teamnav-div-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mc-teamnav-div-count{color:var(--faint);font-family:var(--mono);font-size:11.5px;font-weight:600}
@@ -400,7 +429,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-matchtag{font-size:10px;font-weight:600;letter-spacing:0;color:var(--green);background:var(--green-soft);border-radius:var(--r-pill);padding:1px 7px}
 .mc-app .avatar{display:none}
 .mc-app .body{min-width:0;flex:1}
-.mc-app .nm{font-weight:500;font-size:13px;color:var(--tx);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-app .nm{font-weight:500;font-size:13px;color:var(--tx);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mc-app .meta{color:var(--faint);font-size:11.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mc-applist{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;box-shadow:var(--shadow-xs)}
   font-weight:600;padding:0 0 7px;border-bottom:1px solid var(--line)}
@@ -432,7 +461,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-tag.success{background:var(--green-soft);color:var(--green);border:1px solid color-mix(in srgb, var(--c-green) 32%, transparent)}
 .mc-tag.info{background:rgba(59,142,240,.12);color:var(--blue);border:1px solid rgba(59,142,240,.3)}
 .mc-tag.warn{background:var(--amber-soft);color:var(--amber);border:1px solid color-mix(in srgb, var(--c-yellow) 30%, transparent)}
-.mc-tag.danger{background:rgba(255,92,92,.12);color:var(--spark2);border:1px solid rgba(255,92,92,.3)}
+.mc-tag.danger{background:color-mix(in srgb,var(--danger) 12%,transparent);color:var(--spark2);border:1px solid color-mix(in srgb,var(--danger) 30%,transparent)}
 .mc-tag.neutral{background:rgba(124,132,147,.14);color:var(--faint);border:1px solid rgba(124,132,147,.3)}
 .mc-tag.same-ind{background:rgba(59,142,240,.1);color:var(--blue);border:1px solid rgba(59,142,240,.28);font-weight:600}
 
@@ -456,6 +485,9 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-profright{min-width:0}
 .mc-prof .co{font-family:var(--body);font-size:19px;font-weight:700;line-height:1.25}
 .mc-prof .tagline{color:var(--muted);font-size:12.5px;line-height:1.5}
+/* The one-line summary is generated after the panel opens. Reserve the three lines it
+   usually takes so the tags and contact details below don't drop when it lands. */
+.mc-prof .tagline{min-height:calc(3 * 1.5em)}
 .mc-profcontact{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);margin-top:2px}
 .mc-ps{display:flex;flex-direction:column;gap:14px}
 .mc-ps .cell{padding:0;border-bottom:1px solid var(--line);padding-bottom:14px}
@@ -482,7 +514,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-sublabel{font-size:11px;font-weight:700;letter-spacing:.01em;color:var(--faint);margin-bottom:2px}
 .mc-dangerbanner{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap;
   margin:0 0 16px;padding:14px 16px;border-radius:12px;background:var(--spark-soft);
-  border:1px solid rgba(255,92,92,.4)}
+  border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
 .mc-dangerbanner b{font-size:13.5px;color:var(--spark2)}
 .mc-dangerbanner .sub{margin-top:4px;font-size:12px;line-height:1.65;color:var(--tx);max-width:760px}
 .mc-seedbanner{display:flex;align-items:center;gap:14px;justify-content:space-between;
@@ -497,12 +529,12 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-ctrl-toggle{display:flex;align-items:center;gap:12px;width:100%;padding:0;border:0;background:transparent;text-align:left}
 .mc-ctrl-toggle .ttl{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--tx);white-space:nowrap}
 .mc-ctrl-toggle .sum{flex:1;min-width:0;font-size:12px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mc-ctrl-toggle .chev{flex:none;color:var(--faint);display:inline-flex;transition:transform .18s}
+.mc-ctrl-toggle .chev{flex:none;color:var(--faint);display:inline-flex;transition:transform 200ms var(--ease-out)}
 .mc-ctrl-toggle .chev.open{transform:rotate(180deg)}
 .mc-ctrl-toggle:hover .sum,.mc-ctrl-toggle:hover .chev{color:var(--muted)}
 .mc-ctrl.closed .mc-ctrl-body{display:none}
 .mc-ctrl.open .mc-ctrl-body{margin-top:18px;padding-top:18px;border-top:1px solid var(--line);
-  animation:mcCtrlIn .2s cubic-bezier(.16,1,.3,1) both}
+  animation:mcCtrlIn .2s var(--ease-out) both}
 @keyframes mcCtrlIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .mc-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
 .mc-search{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:0 12px}
@@ -522,7 +554,7 @@ html,body{overflow-x:hidden;max-width:100vw}
   border:1px solid var(--line2);background:var(--panel);color:var(--tx);font-weight:550;font-size:13px;white-space:nowrap;
   letter-spacing:-.005em;transition:background .14s,border-color .14s,color .14s,box-shadow .14s;box-shadow:var(--shadow-xs)}
 .mc-btn:hover{background:var(--elev2);border-color:var(--faint)}
-.mc-btn:active{transform:translateY(.5px)}
+
 .mc-btn:disabled{opacity:.45;cursor:default;box-shadow:none}
 .mc-btn svg{opacity:.7}
 .mc-btn.primary,.mc-btn.accent{background:var(--spark);border-color:var(--spark);color:#fff;font-weight:600;box-shadow:var(--shadow-spark)}
@@ -600,7 +632,7 @@ html,body{overflow-x:hidden;max-width:100vw}
   color:#fff;background:var(--spark);border:1px solid var(--spark);border-radius:var(--r-sm);padding:8px 15px;
   cursor:pointer;white-space:nowrap;box-shadow:var(--shadow-xs);transition:filter .15s,box-shadow .15s}
 .mc-matchbtn:hover{filter:brightness(1.05);box-shadow:var(--shadow-spark)}
-.mc-matchbtn:active{transform:translateY(.5px)}
+
 .mc-matchbtn.on{background:var(--green);border-color:var(--green);box-shadow:none}
 .mc-card.matched{border-color:color-mix(in srgb,var(--green) 32%,var(--line))}
 /* request flow + scheduling */
@@ -753,7 +785,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-bd-k{display:flex;justify-content:space-between;margin-bottom:3px;align-items:baseline}
 .mc-bd-k b{color:var(--muted);font-family:var(--mono);font-weight:600;font-size:10px}
 .mc-bd-bar{display:block;height:4px;border-radius:3px;background:var(--elev2);overflow:hidden}
-.mc-bd-bar i{display:block;height:100%;border-radius:3px;transition:width .5s ease}
+.mc-bd-bar i{display:block;height:100%;border-radius:3px}
 .mc-prov{display:inline-flex;align-items:center;gap:3px;font-size:10px;color:var(--faint)}
 .mc-whybullets{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .mc-whybullets li{display:flex;align-items:baseline;gap:7px;font-size:12.5px;line-height:1.5;color:var(--tx)}
@@ -778,11 +810,21 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-gauge-n{font-family:var(--disp);font-weight:600;font-size:27px;line-height:1;color:var(--tx);
   font-variant-numeric:tabular-nums;letter-spacing:-.03em}
 .mc-gauge-track{width:34px;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
-.mc-gauge-track i{display:block;height:100%;border-radius:2px;background:var(--tx);opacity:.75;transition:width .45s ease}
+.mc-gauge-track i{display:block;height:100%;border-radius:2px;background:var(--tx);opacity:.75}
 
 .mc-foot{margin-top:24px;border-top:1px solid var(--line);padding-top:14px;color:var(--faint);font-size:11.5px;line-height:1.7}
 .mc-foot b{color:var(--muted)}
-@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+/* Reduced motion: no movement at all. Loading indicators keep running because
+   they only fade or spin in place and are the one signal that work is happening. */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+  .mc-loadtxt::before,.mc-authspin{animation:mcspin .7s linear infinite!important}
+  .mc-loadmatches,.mc-whyloading,.mc-news-spin{animation:mcpulse 1.1s ease-in-out infinite!important}
+  .mc-skel-circle,.mc-skel-line{animation:mcskel 1.3s ease-in-out infinite!important}
+  /* No movement, but things that appear still fade instead of popping in. */
+  .mc-noteoverlay,.mc-onbwrap,.mc-notebox,.mc-onbbox,.mc-hhbubble-fx:not([data-instant]){animation:mcFadeIn 160ms ease-out both!important}
+  .mc-toast{transition:opacity 160ms ease-out!important;transform:none!important}
+}
 .mc-cell{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .mc-chip.removable{display:inline-flex;align-items:center;gap:5px;background:var(--elev2);border-color:var(--line2);color:var(--tx)}
 .mc-chip.removable button{border:0;background:none;color:var(--faint);font-size:13px;line-height:1;padding:0;cursor:pointer}
@@ -830,7 +872,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-navbtn{padding:6px 10px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--muted);font-family:var(--disp);font-size:11.5px;letter-spacing:.05em;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0}
 .mc-navbtn:hover{color:var(--tx);background:var(--elev)}
 .mc-navbtn.on{color:var(--tx);border-color:var(--line2);background:var(--elev2);font-weight:600}
-:root[data-theme="dark"] .mc-navbtn.on{color:var(--select);background:rgba(255,92,92,.16)}
+:root[data-theme="dark"] .mc-navbtn.on{color:var(--select);background:color-mix(in srgb,var(--accent) 16%,transparent)}
 /* omnibox */
 .mc-omni{display:flex;align-items:center;gap:7px;background:var(--elev);border:1px solid var(--line2);border-radius:9px;padding:7px 10px;margin-bottom:9px}
 .mc-omni span{color:var(--faint);font-size:13px}
@@ -870,25 +912,6 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-home{max-width:1000px;margin:0 auto;padding:22px 24px 60px}
 .mc-hero{text-align:left;display:flex;flex-direction:row;align-items:center;gap:12px;padding:6px 0 16px;flex-wrap:wrap}
 .mc-hero-cta{display:flex;align-items:center;gap:6px;justify-content:flex-end;margin-left:auto}
-.mc-spotlight-wrap{position:relative;display:inline-flex}
-.mc-spotlight-ring{display:inline-flex;border-radius:11px;animation:mc-spotlight-pulse 1.6s ease-in-out infinite}
-@keyframes mc-spotlight-pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,92,92,.55)}50%{box-shadow:0 0 0 7px rgba(255,92,92,0)}}
-.mc-spotlight-bubble{position:absolute;top:calc(100% + 10px);right:0;z-index:30;background:var(--tx);color:var(--bg);font-size:12px;font-weight:600;line-height:1.5;border-radius:10px;padding:10px 12px;width:240px;box-shadow:0 8px 24px -6px rgba(22,23,42,.3)}
-.mc-spotlight-bubble::before{content:'';position:absolute;bottom:100%;right:18px;border:6px solid transparent;border-bottom-color:var(--tx)}
-.mc-spotlight-x,.mc-spotlight-bubble .mc-spotlight-x{display:block;margin-top:8px;
-  background:color-mix(in srgb,currentColor 16%,transparent);border:0;color:inherit;
-  font-size:11px;font-weight:600;border-radius:6px;padding:5px 9px;cursor:pointer}
-.mc-spotlight-x:hover{background:color-mix(in srgb,currentColor 26%,transparent)}
-.mc-checklist{background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:14px 16px;margin-top:14px;max-width:460px}
-.mc-checklist-h{font-size:12.5px;font-weight:700;color:var(--tx);margin-bottom:9px;display:flex;align-items:center;justify-content:space-between}
-.mc-checklist-close{background:none;border:0;color:var(--faint);font-size:15px;cursor:pointer;line-height:1;padding:2px 4px}
-.mc-checklist-item{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);padding:5px 0}
-.mc-checklist-item.done{color:var(--faint);text-decoration:line-through}
-.mc-checklist-box{flex:0 0 auto;width:19px;height:19px;border-radius:50%;background:var(--elev);color:var(--muted);font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
-.mc-checklist-item.done .mc-checklist-box{background:transparent}
-.mc-idlenudge{position:absolute;top:calc(100% + 8px);left:0;z-index:20;background:var(--tx);color:var(--bg);font-size:12px;font-weight:600;line-height:1.5;border-radius:10px;padding:9px 11px;max-width:320px;box-shadow:0 8px 24px -6px rgba(22,23,42,.3);animation:mc-idlenudge-in .25s ease}
-.mc-idlenudge button{display:block;margin-top:6px;background:rgba(255,255,255,.16);border:0;color:inherit;font-size:11px;font-weight:700;border-radius:6px;padding:4px 9px;cursor:pointer}
-@keyframes mc-idlenudge-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
 .mc-herologo{width:38px;height:38px;flex:0 0 auto}
 .mc-hero h1{font-family:var(--disp);font-size:20px;line-height:1.2;letter-spacing:.02em;margin:0;color:var(--tx)}
 .mc-hero p{display:none}
@@ -914,8 +937,8 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-stat .n{font-family:var(--disp);font-size:34px;font-weight:700;color:var(--ink);line-height:1;letter-spacing:-.02em}
 .mc-stat .l{font-size:13px;color:var(--tx);font-weight:600;margin-top:8px}
 .mc-stat .s{font-size:11px;color:var(--faint);margin-top:3px}
-.mc-homealert{margin-top:18px;background:var(--amber-soft);border:1px solid var(--c-yellow);border-radius:14px;padding:14px 18px;cursor:pointer;transition:transform .15s}
-.mc-homealert:hover{transform:translateY(-1px)}
+.mc-homealert{margin-top:18px;background:var(--amber-soft);border:1px solid var(--c-yellow);border-radius:14px;padding:14px 18px;cursor:pointer;transition:border-color 150ms ease}
+.mc-homealert:hover{border-color:var(--amber)}
 .mc-homealert-h{font-weight:700;font-size:13.5px;color:var(--amber)}
 .mc-homealert-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .mc-homealert-item{font-size:11.5px;background:var(--panel);border:1px solid var(--c-yellow);border-radius:7px;padding:3px 9px;color:#6B4700}
@@ -960,7 +983,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-smartsearch-row{display:flex;flex-direction:column;gap:2px}
 .mc-smartsearch-link{font-size:12px;font-weight:600;color:var(--blue);text-decoration:none;padding:6px 8px;border-radius:7px}
 .mc-smartsearch-link:hover{background:rgba(59,142,240,.08)}
-.mc-resetbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:12px;padding:11px 14px;border:1px solid rgba(255,92,92,.35);background:rgba(255,92,92,.06);border-radius:10px;font-size:12.5px;color:var(--muted)}
+.mc-resetbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:12px;padding:11px 14px;border:1px solid color-mix(in srgb,var(--danger) 35%,transparent);background:color-mix(in srgb,var(--danger) 6%,transparent);border-radius:10px;font-size:12.5px;color:var(--muted)}
 .mc-resetbar b{color:var(--tx)}
 .mc-realhdr{font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--green);background:var(--green-soft);border:1px solid color-mix(in srgb, var(--c-green) 28%, transparent);border-radius:7px;padding:6px 9px;margin-top:4px}
 .mc-groundcount{font-size:11px;font-weight:700;color:var(--green);background:var(--green-soft);border:1px solid color-mix(in srgb, var(--c-green) 28%, transparent);border-radius:999px;padding:3px 10px;white-space:nowrap}
@@ -1043,7 +1066,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-mailwide-grid .mc-mailrow{margin-bottom:0}
 .mc-mailwide-grid .mc-mailrow:last-child{border-bottom:0}
 .mc-mailwide-grid .mc-mail-top{display:flex;align-items:center;gap:6px;margin-bottom:3px}
-.mc-mailwide-grid .mc-mail-when{margin-left:auto;color:var(--dim);font-size:11px;font-variant-numeric:tabular-nums}
+.mc-mailwide-grid .mc-mail-when{margin-left:auto;color:var(--faint);font-size:11px;font-variant-numeric:tabular-nums}
 .mc-mailwide-grid .mc-mail-subj{font-size:13px;font-weight:500;color:var(--tx);line-height:1.45}
 .mc-mailwide-grid .mc-mail-to{font-size:11.5px;color:var(--faint);margin-top:2px}
 .mc-maildetail-subj{font-family:var(--disp);font-size:19px;font-weight:700;margin:10px 0 12px;color:var(--tx)}
@@ -1140,35 +1163,35 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-noteoverlay{position:fixed;inset:0;background:rgba(20,30,28,.45);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px}
 .mc-onbwrap{position:fixed;inset:0;background:rgba(22,23,42,.5);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:2000;padding:20px;animation:mcOnbFade .2s ease both}
 .mc-onbbox{position:relative;background:var(--panel);border-radius:20px;padding:36px 34px 30px;max-width:480px;width:94vw;max-height:86vh;overflow:auto;
-  box-shadow:0 24px 64px -12px rgba(22,23,42,.35);text-align:center;animation:mcAuthIn .35s cubic-bezier(.16,1,.3,1) both}
+  box-shadow:0 24px 64px -12px rgba(22,23,42,.35);text-align:center;animation:mcAuthIn .35s var(--ease-out) both}
 .mc-onbbox.wide{max-width:600px;width:94vw}
 .mc-onbskip{position:absolute;top:16px;right:16px;background:none;border:0;color:var(--faint);font-size:11.5px;font-weight:600;cursor:pointer;padding:4px 8px;border-radius:6px;transition:background .15s,color .15s}
 .mc-onbskip:hover{background:var(--elev);color:var(--muted)}
 .mc-onbicon{font-size:56px;line-height:1;margin-bottom:6px;width:96px;height:96px;margin:0 auto 18px;border-radius:26px;
   display:flex;align-items:center;justify-content:center;
-  background:radial-gradient(circle at 30% 25%,rgba(255,92,92,.14),rgba(255,138,61,.08) 70%);
-  animation:mcOnbPop .4s cubic-bezier(.16,1,.3,1) both}
-.mc-onbmock{width:100%;margin-bottom:16px;margin-top:14px;animation:mcOnbPop .35s cubic-bezier(.16,1,.3,1) both;pointer-events:none;user-select:none}
+  background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--accent) 14%,transparent),color-mix(in srgb,var(--accent) 8%,transparent) 70%);
+  animation:mcOnbPop .4s var(--ease-out) both}
+.mc-onbmock{width:100%;margin-bottom:16px;margin-top:14px;animation:mcOnbPop .35s var(--ease-out) both;pointer-events:none;user-select:none}
 .mc-mockptr{display:inline-block;margin-top:6px;background:var(--c-red);color:#fff;font-size:10.5px;font-weight:700;
-  padding:4px 9px;border-radius:20px;box-shadow:0 3px 8px -2px rgba(255,92,92,.5);white-space:nowrap}
+  padding:4px 9px;border-radius:20px;box-shadow:0 3px 8px -2px color-mix(in srgb,var(--accent) 50%,transparent);white-space:nowrap}
 .mc-onbhd{font-family:var(--disp);font-size:19px;font-weight:700;margin-bottom:12px;color:var(--ink)}
 .mc-onbbody{font-size:13.5px;line-height:1.75;color:var(--tx);text-align:left;white-space:pre-line;margin-bottom:22px}
 .mc-onbrow{display:flex;gap:8px}
 .mc-onbbtn{flex:1;padding:13px 18px;border-radius:12px;border:none;color:#fff;font-size:14.5px;font-weight:700;cursor:pointer;
-  background:linear-gradient(135deg,var(--c-red),var(--c-orange));box-shadow:0 6px 16px -4px rgba(255,92,92,.45);
-  transition:transform .16s cubic-bezier(.16,1,.3,1),box-shadow .16s}
-.mc-onbbtn:hover{transform:translateY(-2px);box-shadow:0 10px 22px -4px rgba(255,92,92,.5)}
+  background:var(--accent-fill);box-shadow:0 6px 16px -4px color-mix(in srgb,var(--accent) 45%,transparent);
+  transition:transform .16s var(--ease-out),box-shadow .16s}
+.mc-onbbtn:hover{transform:translateY(-2px);box-shadow:0 10px 22px -4px color-mix(in srgb,var(--accent) 50%,transparent)}
 .mc-onbfoot{font-size:11px;color:var(--faint);margin-top:16px;line-height:1.6}
 .mc-onbdontshow{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:16px;font-size:12px;color:var(--muted);cursor:pointer;user-select:none}
 .mc-onbdontshow input{accent-color:var(--spark);cursor:pointer}
 @keyframes mcOnbFade{from{opacity:0}to{opacity:1}}
-@keyframes mcOnbPop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+@keyframes mcOnbPop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
 
 .mc-onballsteps{display:flex;flex-direction:column;gap:18px;margin-bottom:20px;text-align:left}
 .mc-onbstepall{display:flex;gap:12px;align-items:flex-start;padding-bottom:18px;border-bottom:1px solid var(--line)}
 .mc-onbstepall:last-child{border-bottom:0;padding-bottom:0}
 .mc-onbstepall-num{flex-shrink:0;width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;
-  font-size:15px;font-weight:700;color:var(--spark);background:radial-gradient(circle at 30% 25%,rgba(255,92,92,.14),rgba(255,138,61,.08) 70%)}
+  font-size:15px;font-weight:700;color:var(--spark);background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--accent) 14%,transparent),color-mix(in srgb,var(--accent) 8%,transparent) 70%)}
 .mc-onbstepall-body{flex:1;min-width:0}
 .mc-onbstepall-body .mc-onbmock{margin-top:0;margin-bottom:10px}
 .mc-onbstepall-title{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:5px}
@@ -1176,7 +1199,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 
 .mc-tourdim{position:fixed;inset:0;z-index:25;background:rgba(15,15,26,.6);animation:mcOnbFade .25s ease both}
 .mc-tourlines{position:fixed;inset:0;width:100vw;height:100vh;z-index:1650;pointer-events:none}
-.mc-touring{position:fixed;z-index:1700;border-radius:50%;border:2px dashed var(--c-orange);box-shadow:0 0 0 5px rgba(255,138,61,.15);
+.mc-touring{position:fixed;z-index:1700;border-radius:50%;border:2px dashed var(--c-orange);box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 15%,transparent);
   animation:mcTourPulse 1.8s ease-in-out infinite;pointer-events:none}
 .mc-tourlabel{position:fixed;z-index:1700;box-sizing:border-box;text-align:left;background:var(--panel);
   border-radius:11px;padding:10px 13px;box-shadow:0 10px 26px -6px rgba(0,0,0,.3);pointer-events:auto}
@@ -1189,8 +1212,8 @@ html,body{overflow-x:hidden;max-width:100vw}
   gap:22px;padding:16px;background:rgba(15,15,26,.88);backdrop-filter:blur(6px)}
 .mc-tourchk{display:flex;align-items:center;gap:7px;color:#fff;font-size:12.5px;cursor:pointer;user-select:none}
 .mc-tourchk input{accent-color:var(--c-orange);cursor:pointer}
-.mc-tourclose{background:linear-gradient(135deg,var(--c-red),var(--c-orange));color:#fff;border:none;border-radius:10px;padding:10px 20px;
-  font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px -4px rgba(255,92,92,.5)}
+.mc-tourclose{background:var(--accent-fill);color:#fff;border:none;border-radius:10px;padding:10px 20px;
+  font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px -4px color-mix(in srgb,var(--accent) 50%,transparent)}
 @keyframes mcTourPulse{0%,100%{opacity:.9}50%{opacity:.35}}
 .mc-notebox{background:var(--panel);color:var(--tx);border:1px solid var(--line2);border-radius:14px;padding:18px;max-width:640px;width:94vw;max-height:88vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:10px}
 .mc-notehd{font-size:15px;font-weight:700}
@@ -1203,14 +1226,14 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-alumst{font-weight:700;letter-spacing:.3px}
 .mc-mail-kind{font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:5px;background:var(--elev);color:var(--muted);white-space:nowrap;flex-shrink:0}
 .mc-mail-kind.ok{background:var(--green-soft);color:var(--green)}
-.mc-mail-kind.cx{background:rgba(255,92,92,.12);color:var(--spark2)}
+.mc-mail-kind.cx{background:color-mix(in srgb,var(--danger) 12%,transparent);color:var(--spark2)}
 .mc-mail-kind.rm{background:var(--amber-soft);color:var(--amber)}
 .mc-mail-kind.nt{background:rgba(108,79,214,.13);color:var(--blue)}
 .mc-mail-kind.iv{background:var(--blue-soft);color:var(--blue)}
 .mc-mail-kind.wt{background:rgba(230,184,0,.14);color:var(--amber)}
 .mc-mailstatus{font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:5px;white-space:nowrap;flex-shrink:0}
 .mc-mailstatus.ok{background:rgba(10,191,116,.13);color:var(--green)}
-.mc-mailstatus.fail{background:rgba(255,92,92,.13);color:var(--spark2);cursor:help}
+.mc-mailstatus.fail{background:color-mix(in srgb,var(--danger) 13%,transparent);color:var(--spark2);cursor:help}
 .mc-obx-sub{font-size:10.5px;font-weight:700;color:var(--faint);background:var(--elev);border-radius:5px;padding:2px 7px;margin-left:6px}
 .mc-alumst.exit{background:rgba(59,142,240,.14);color:var(--blue)}
 .mc-alumst.off{background:rgba(124,132,147,.16);color:var(--muted)}
@@ -1222,7 +1245,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-precomp:disabled{opacity:.7;cursor:default}
 .mc-precomp-todo{font-size:11.5px;color:var(--muted);line-height:1.5;margin:-8px 0 14px;text-align:center}
 .mc-precomp-bar{margin-top:6px;height:20px;border-radius:6px;background:var(--elev);position:relative;overflow:hidden}
-.mc-precomp-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--tx);opacity:.18;transition:width .3s}
+.mc-precomp-bar i{position:absolute;inset:0;background:var(--tx);opacity:.18;transform-origin:left;transition:transform 200ms var(--ease-out)}
 .mc-precomp-bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--blue)}
 .mc-noteentry-body{font-size:12.5px;line-height:1.5;white-space:pre-wrap;color:var(--ink)}
 .mc-noteempty{font-size:12px;color:var(--muted);padding:11px 2px;text-align:center;background:var(--bg);border:1px dashed var(--line2);border-radius:10px}
@@ -1236,7 +1259,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-recdot{width:9px;height:9px;border-radius:50%;background:var(--c-red);display:inline-block}
 .mc-recdl{font-size:12px;font-weight:700;padding:7px 13px;border-radius:8px;border:1px solid rgba(59,142,240,.3);background:rgba(59,142,240,.1);color:var(--blue);cursor:pointer}
 .mc-recaudio{width:100%;height:36px;margin-top:2px}
-.mc-rec-err{font-size:11px;color:var(--spark2);background:rgba(255,92,92,.08);border-radius:7px;padding:7px 10px}
+.mc-rec-err{font-size:11px;color:var(--spark2);background:color-mix(in srgb,var(--danger) 8%,transparent);border-radius:7px;padding:7px 10px}
 .mc-rec-ok{font-size:11px;font-weight:700;color:var(--green);background:var(--green-soft);border-radius:7px;padding:7px 10px}
 .mc-noteaudio{width:100%;height:34px;margin-top:2px}
 .mc-spill.cx{background:var(--elev2);color:var(--faint)}
@@ -1305,7 +1328,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-diagrow{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:baseline;padding:11px 14px;border-bottom:1px solid var(--line);font-size:12.5px}
 .mc-diagrow:last-child{border-bottom:0}
 .mc-diagrow .nm{font-weight:600;color:var(--tx)}
-.mc-diagrow .nm .mdl{display:block;font-size:10.5px;color:var(--dim);font-weight:400;margin-top:2px}
+.mc-diagrow .nm .mdl{display:block;font-size:10.5px;color:var(--faint);font-weight:400;margin-top:2px}
 .mc-diagrow .ms{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
 .mc-diagrow .dt{grid-column:2/-1;font-size:11.5px;color:var(--muted);line-height:1.5;word-break:break-word}
 .mc-diagnote{font-size:12px;color:var(--muted);line-height:1.6;margin:0;padding:12px 14px;background:var(--green-soft)}
@@ -1326,8 +1349,8 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-genbtn:disabled{opacity:.6;cursor:default}
 .mc-webtag{font-size:10px;font-weight:600;color:var(--ai);background:rgba(59,142,240,.12);border:1px solid rgba(59,142,240,.3);border-radius:5px;padding:1px 6px;margin-left:4px}
 .mc-overview{background:var(--elev);border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:10px;padding:11px 13px}
-.mc-direntry.flash{border-color:var(--spark);box-shadow:0 0 0 3px rgba(255,92,92,.18);animation:dirflash 1.4s ease}
-@keyframes dirflash{0%{box-shadow:0 0 0 6px rgba(255,92,92,.32)}100%{box-shadow:0 0 0 3px rgba(255,92,92,0)}}
+.mc-direntry.flash{border-color:var(--spark);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent);animation:dirflash 1.4s ease}
+@keyframes dirflash{0%{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 32%,transparent)}100%{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 0%,transparent)}}
 @media(max-width:720px){.mc-nav{margin-left:0}.mc-hero h1{font-size:34px}}
 @media(max-width:1360px){.mc-brand .sub{display:none}}
 @media(max-width:960px){.mc-searchbtn-kbd{display:none}}
@@ -1335,12 +1358,12 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-authwrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
   position:relative;overflow:hidden;background:#FFFCFB}
 .mc-authwrap::before,.mc-authwrap::after{content:"";position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none}
-.mc-authwrap::before{width:620px;height:620px;right:-140px;top:-220px;background:rgba(255,92,92,.20)}
-.mc-authwrap::after{width:520px;height:520px;left:-180px;bottom:-200px;background:rgba(255,138,61,.14)}
+.mc-authwrap::before{width:620px;height:620px;right:-140px;top:-220px;background:color-mix(in srgb,var(--accent) 20%,transparent)}
+.mc-authwrap::after{width:520px;height:520px;left:-180px;bottom:-200px;background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .mc-authcard{position:relative;z-index:1;background:#fff;border:0;border-radius:20px;
   padding:52px 44px;max-width:430px;width:100%;text-align:center;
   box-shadow:0 1px 2px rgba(24,30,54,.04),0 12px 32px -8px rgba(24,30,54,.10),0 40px 80px -24px rgba(24,30,54,.14);
-  animation:mcAuthIn .55s cubic-bezier(.16,1,.3,1) both}
+  animation:mcAuthIn .55s var(--ease-out) both}
 .mc-authcard h1{font-family:var(--disp);font-size:30px;font-weight:700;margin:0;color:#171A21;letter-spacing:-.02em}
 .mc-authbadge{display:inline-block;margin:14px 0 0;padding:6px 14px;border-radius:var(--r-pill);
   background:var(--spark-soft);color:var(--spark2);font-size:11.5px;font-weight:700;letter-spacing:.08em}
@@ -1355,7 +1378,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-authbtn:disabled{opacity:.55;cursor:default}
 .mc-authbtn svg{flex:0 0 auto}
 .mc-authbtn.ghost{font-size:13.5px;font-weight:600;color:#5F6472;margin-top:20px}
-.mc-authspin{width:22px;height:22px;border:2.5px solid rgba(255,92,92,.2);border-top-color:var(--c-red);border-radius:50%;margin:0 auto 14px;animation:mcspin .8s linear infinite}
+.mc-authspin{width:22px;height:22px;border:2.5px solid color-mix(in srgb,var(--accent) 20%,transparent);border-top-color:var(--c-red);border-radius:50%;margin:0 auto 14px;animation:mcspin .8s linear infinite}
 @keyframes mcAuthIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes mcFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes mcspin{to{transform:rotate(360deg)}}
@@ -1366,13 +1389,13 @@ html,body{overflow-x:hidden;max-width:100vw}
   border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;box-shadow:-10px 0 32px rgba(0,0,0,.08);z-index:60}
 .mc-sidehd{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line);font-size:16px;font-weight:700;color:var(--ink);flex-shrink:0}
 .mc-sidebody{flex:1;overflow-y:auto;padding:18px 22px;display:flex;flex-direction:column;gap:12px}
-@media(max-width:900px){.mc-sidehelp{position:fixed;top:0;right:0;width:100vw;max-width:100vw;height:100vh}}
+@media(max-width:900px){.mc-sidehelp{position:fixed;top:0;right:0;width:100%;max-width:100%;height:100vh}}
 
 .mc-helpbtn{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);background:var(--panel);color:var(--faint);font-weight:700;font-size:13px;cursor:pointer;line-height:1;margin-left:6px}
 .mc-tourmenu{margin-left:8px;flex-shrink:0}
 .mc-tourmenu-btn{padding:6px 11px;border-radius:9px;border:1.5px solid var(--line);background:var(--panel);color:var(--muted);
   font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap}
-.mc-tourmenu-btn:hover{color:var(--spark);border-color:rgba(255,92,92,.4)}
+.mc-tourmenu-btn:hover{color:var(--spark);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
 .mc-tourmenu-pop{position:absolute;top:calc(100% + 6px);right:0;z-index:60;background:var(--panel);border:1px solid var(--line2);
   border-radius:11px;box-shadow:0 10px 26px -6px rgba(22,23,42,.22);padding:6px;min-width:200px;max-width:280px;display:flex;flex-direction:column;gap:2px}
 .mc-tourmenu-item{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 10px;border-radius:8px;border:0;
@@ -1384,11 +1407,11 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-themeseg-b.on{background:var(--elev2);color:var(--tx)}
 .mc-searchbtn{padding:6px 11px;border-radius:9px;border:1.5px solid var(--line);background:var(--panel);color:var(--muted);
   font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px}
-.mc-searchbtn:hover{color:var(--spark);border-color:rgba(255,92,92,.4)}
+.mc-searchbtn:hover{color:var(--spark);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
 .mc-searchbtn-kbd{font-size:9.5px;font-weight:700;color:var(--faint);background:var(--elev);border-radius:4px;padding:1px 5px}
 .mc-bell{position:relative;flex-shrink:0}
 .mc-bell-btn{padding:6px 9px;border-radius:9px;border:1.5px solid var(--line);background:var(--panel);font-size:13px;cursor:pointer;position:relative}
-.mc-bell-btn:hover{border-color:rgba(255,92,92,.4)}
+.mc-bell-btn:hover{border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
 .mc-bell-dot{position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--spark)}
 .mc-bell-pop{position:absolute;top:calc(100% + 6px);right:0;z-index:60;background:var(--panel);border:1px solid var(--line2);
   border-radius:11px;box-shadow:0 10px 26px -6px rgba(22,23,42,.22);padding:8px;max-width:340px;width:94vw;max-height:min(480px,70vh);overflow-y:auto}
@@ -1440,9 +1463,11 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-helpchip:hover{background:rgba(59,142,240,.08);border-color:var(--ai)}
 
 .mc-minibtn{width:15px;height:15px;line-height:15px;border-radius:50%;border:0;background:transparent;
-  color:var(--dim);font-size:11px;font-weight:600;cursor:help;padding:0;display:inline-flex;align-items:center;
+  color:var(--faint);font-size:11px;font-weight:600;cursor:help;padding:0;display:inline-flex;align-items:center;
   justify-content:center;margin-left:4px;vertical-align:middle;transition:color .14s,background .14s}
 .mc-minibtn:hover{background:var(--elev2);color:var(--muted)}
+.mc-minibtn{position:relative}
+.mc-minibtn::after{content:"";position:absolute;inset:-5px}
 .mc-hhbubble-fx{position:fixed;box-sizing:border-box;min-width:260px;max-width:260px;max-height:60vh;overflow-y:auto;overflow-x:hidden;background:var(--inkbg);color:#fff;font-family:var(--body);font-size:12px;line-height:1.6;
   padding:9px 11px;border-radius:8px;pointer-events:none;z-index:99999;text-align:left;box-shadow:0 8px 22px rgba(0,0,0,.35);
   white-space:normal;word-wrap:break-word;word-break:break-word;overflow-wrap:anywhere;hyphens:none}
@@ -1464,7 +1489,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-admsection>h2:first-child{margin-top:0}
 .mc-admsection>p{margin-top:-2px}
 .mc-admhead{margin-bottom:22px;max-width:720px}
-.mc-admhead-eyebrow{display:block;font-size:10.5px;font-weight:700;letter-spacing:.12em;color:var(--dim);margin-bottom:6px}
+.mc-admhead-eyebrow{display:block;font-size:10.5px;font-weight:700;letter-spacing:.12em;color:var(--faint);margin-bottom:6px}
 .mc-admhead .mc-drillhead{margin:0 0 8px}
 .mc-admhead .mc-drillsub{margin:0;font-size:13px;line-height:1.7}
 .mc-admfilter{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;
@@ -1478,7 +1503,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-admrow>span{min-width:0;overflow-wrap:break-word}
 .mc-admrow:last-child{border-bottom:none}
 .mc-admrow:hover{background:var(--elev)}
-.mc-admrow.on{background:rgba(255,92,92,.06)}
+.mc-admrow.on{background:color-mix(in srgb,var(--accent) 6%,transparent)}
 @media(max-width:720px){.mc-admrow{grid-template-columns:1fr 1fr;row-gap:4px;font-size:11.5px;padding:10px 12px}.mc-admrow.mc-admhd{display:none}}
 .mc-admhd{background:var(--elev);font-weight:700;font-size:11px;letter-spacing:.04em;color:var(--muted);cursor:default}
 .mc-admhd:hover{background:var(--elev)}
@@ -1497,6 +1522,385 @@ html,body{overflow-x:hidden;max-width:100vw}
 @media(max-width:860px){.mc-admfeedrow{grid-template-columns:130px 110px minmax(0,1fr);row-gap:3px}
   .mc-admfeedhd{display:none}
   .mc-admfeed-detail{grid-column:1/-1;white-space:normal}}
+/* =====================================================================
+   Design system v2
+   Appended last so it takes precedence without rewriting the rules above.
+   Each block maps to one decision; the reasoning lives beside it.
+   ===================================================================== */
+
+/* -- 1. Typography ------------------------------------------------------
+   The font family was declared on .mc-root only. Everything React portals
+   to <body> — every modal, confirm dialog and tooltip — sat outside it and
+   fell back to the browser's serif default. Declaring it on the document
+   fixes all of them at once instead of one dialog at a time. */
+html,body{font-family:var(--body);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  text-rendering:optimizeLegibility;font-feature-settings:"cv11","ss01"}
+button,input,select,textarea{font-family:inherit}
+
+/* -- 2. Colour roles: tokens live at the top of this string. ----------- */
+/* Filled buttons need a fill that holds white text in both themes. */
+.mc-btn.primary,.mc-btn.accent,.mc-cta{--spark:var(--accent-fill);--spark2:var(--accent-fill-strong)}
+/* "You are here" is location, not emphasis: neutral ink, no colour. */
+.mc-sidenav-btn.on,.mc-bottomnav-b.on,.mc-cardtabs-b.on,.mc-mailtabs-b.on,.mc-addtab.on,
+.mc-grouptab button.on,.mc-admside-btn.on,.mc-subsidebar-item.on,.mc-sidectx-item.on,
+.mc-mailrow.on,.mc-app.sel{--spark:var(--tx);--spark2:var(--tx);--spark-soft:var(--elev2);--spark-tint:var(--elev2)}
+/* The single red control. */
+.mc-matchbtn.req{--spark:var(--action);--spark2:var(--action-strong);--shadow-spark:0 6px 18px -8px rgba(229,72,77,.55)}
+/* Errors and destructive actions keep a red of their own. */
+.mc-adminb.danger,.mc-btn.sm.danger,.mc-mini.danger,.mc-tag.danger,.mc-diagnote.bad,.mc-hstat.bad,
+.mc-drow-meta.urgent,.mc-spill.urgent,.mc-waitband.urgent,.mc-dangerbanner,.mc-maildetail-err,
+.mc-mailstatus.fail,.mc-news-err,.mc-rec-err,.mc-formfield-lab .req,.mc-bell-dot,.mc-whyerr,
+.mc-mail-kind.cx{--spark:var(--danger);--spark2:var(--danger);--spark-soft:var(--danger-soft);--spark-tint:var(--danger-soft)}
+.mc-whyerr{color:var(--danger);font-size:12.5px}
+
+/* -- 3. Navigation -------------------------------------------------------
+   Upper-case top-level items next to sentence-case sub-items made the menu
+   look like two products. Hierarchy now comes from weight and colour. */
+.mc-sidebar-brandtxt b{font-size:14.5px;letter-spacing:-.01em}
+.mc-sidebar-brandtxt span{text-transform:none;letter-spacing:0;font-size:11.5px;color:var(--faint);font-weight:500;margin-top:1px}
+.mc-demopill{letter-spacing:0;font-size:11px;font-weight:600;padding:3px 10px}
+.mc-sidenav-btn{padding:8px 10px;border-radius:8px;font-size:13.5px;font-weight:500;color:var(--muted);letter-spacing:-.005em}
+.mc-sidenav-btn:hover{color:var(--tx);background:var(--elev2)}
+.mc-sidenav-btn.on{background:var(--elev2);color:var(--tx);font-weight:600}
+.mc-sidenav-chev{color:var(--dim)}
+.mc-divonly-item{font-size:13px}
+.mc-hero h1{letter-spacing:-.025em}
+
+/* -- 4. Score -------------------------------------------------------------
+   The number changed colour by band (green, blue, grey), so the eye compared
+   colours instead of values. Numbers are now ink; the bar carries the
+   magnitude in the one data colour, and the band is a quiet word. */
+.mc-gauge.strong,.mc-gauge.good,.mc-gauge.fair,.mc-gauge.weak{color:var(--tx)}
+.mc-gauge-n{font-size:28px;font-weight:650;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.mc-gauge-track{width:36px;height:3px;background:var(--line)}
+.mc-gauge .mc-gauge-track i{background:var(--accent)!important;opacity:1!important}
+.mc-gauge.fair .mc-gauge-track i{opacity:.6!important}
+.mc-gauge.weak .mc-gauge-track i{opacity:.35!important}
+.mc-gband{color:var(--faint)!important;font-size:11px;font-weight:500;letter-spacing:0}
+.mc-rank{font-size:11.5px;font-weight:600;color:var(--faint);font-variant-numeric:tabular-nums}
+.mc-rank::before{content:"#";opacity:.6}
+
+/* -- 5. Result card -------------------------------------------------------
+   The reason a mentor was ranked is the product. It used to sit behind a
+   faded footer button and a modal; it now leads the card, and the full
+   breakdown expands in place instead of covering the list. */
+.mc-card{border-radius:14px}
+.mc-card.is-open{border-color:var(--line2);box-shadow:var(--shadow-md)}
+.mc-cardhead{grid-template-columns:72px minmax(0,1fr);gap:20px;padding:20px 22px 16px}
+.mc-cardbody{min-width:0}
+.mc-cardtitle{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-height:34px}
+.mc-cardtitle .mc-reqwrap{margin-left:auto;align-self:center}
+.mc-cardtitle .mc-co{margin:0;font-size:17px;font-weight:650;letter-spacing:-.02em;line-height:1.3}
+.mc-batch{font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.mc-rationale{margin:10px 0 0;font-size:14px;line-height:1.6;color:var(--tx);max-width:70ch;text-wrap:pretty}
+.mc-evid{display:flex;flex-direction:column;gap:3px;margin-top:8px}
+.mc-evid .mc-pro,.mc-evid .mc-watch{font-size:12.5px;color:var(--muted)}
+.mc-evid .mc-watch{color:var(--warn-tx)}
+.mc-evid .mc-watch svg{color:var(--c-yellow)}
+
+/* -- 6. Labels: three kinds, one style each -------------------------------
+   Eleven badge styles shared one row, with fills, outlines and colours that
+   meant nothing consistent. Now:
+     signal    — why it's in the list: outlined pill, coloured dot
+     attribute — what it is: plain text separated by dots
+     status    — where things stand: dot and text, never a box */
+.mc-sigs{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.mc-sig{display:inline-flex;align-items:center;gap:6px;height:23px;padding:0 10px 0 9px;border:1px solid var(--line2);
+  border-radius:999px;background:var(--panel);font-size:11.5px;font-weight:550;color:var(--tx);cursor:default;white-space:nowrap}
+.mc-sig::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--dim);flex:none}
+.mc-sig.pos::before{background:var(--c-green)}
+.mc-sig.mid::before{background:var(--accent)}
+.mc-sig.neg::before{background:var(--c-yellow)}
+.mc-attrs{display:flex;flex-wrap:wrap;align-items:center;row-gap:4px;margin-top:12px;font-size:12px;color:var(--faint);line-height:1.5}
+.mc-attr{display:inline-flex;align-items:center}
+.mc-attrs{column-gap:16px;overflow:hidden}
+.mc-attr+.mc-attr{position:relative}
+.mc-attr+.mc-attr::before{content:"";position:absolute;left:-9.5px;top:50%;width:3px;height:3px;margin-top:-1.5px;border-radius:50%;background:var(--dim)}
+.mc-state{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:550;color:var(--muted);white-space:nowrap}
+.mc-state::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--dim);flex:none;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--dim) 22%,transparent)}
+.mc-state.pos::before{background:var(--c-green);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-green) 18%,transparent)}
+.mc-state.mid::before{background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.mc-state.neg::before{background:var(--c-yellow);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-yellow) 22%,transparent)}
+.mc-attrs .mc-state{font-size:12px;font-weight:500;color:var(--faint);gap:6px}
+.mc-attrs .mc-state::before{width:6px;height:6px;box-shadow:none}
+
+/* -- 7. Actions vs status ----------------------------------------------- */
+.mc-reqwrap{align-self:start;gap:10px}
+.mc-reqstat{display:inline-flex;align-items:center;gap:6px;min-height:34px}
+.mc-matchbtn{height:34px;padding:0 16px;border-radius:8px;font-size:13px;font-weight:600;letter-spacing:-.005em}
+.mc-matchcnt{font-size:11.5px}
+.mc-cardfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:8px 18px 10px 104px;border-top:1px solid var(--line)}
+.mc-whytoggle{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 10px;margin-left:-10px;border:0;
+  border-radius:8px;background:transparent;color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;
+  transition:background .15s}
+.mc-whytoggle:hover{background:var(--accent-tint)}
+.mc-whytoggle .chev{transition:transform 200ms var(--ease-out);opacity:.8}
+.mc-whytoggle.on .chev{transform:rotate(180deg)}
+.mc-cardlink{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:0;border-radius:8px;
+  background:transparent;color:var(--muted);font-size:12.5px;font-weight:500;cursor:pointer;transition:background .15s,color .15s}
+.mc-cardlink:hover{color:var(--tx);background:var(--elev2)}
+.mc-cardlink svg{opacity:.7}
+/* Middle column: a step still to do is a real button; a finished one is status. */
+.mc-precomp{display:flex;align-items:center;justify-content:space-between;gap:10px;height:38px;margin:4px 0 6px;
+  padding:0 8px 0 12px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);color:var(--tx);
+  font-size:13px;font-weight:600;text-align:left;box-shadow:var(--shadow-xs);cursor:pointer;
+  transition:border-color .15s,box-shadow .15s}
+.mc-precomp:hover:not(:disabled){border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);filter:none}
+.mc-precomp:disabled{opacity:1;cursor:progress;color:var(--muted)}
+.mc-precomp-n{font-size:11.5px;font-weight:600;color:var(--warn-tx);background:var(--amber-soft);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.mc-precomp:disabled .mc-precomp-n{color:var(--accent);background:var(--accent-soft)}
+.mc-prestat{flex:1;display:flex;align-items:center;min-height:30px;margin:2px 0 4px;padding:0 2px}
+.mc-precomp-todo{text-align:left;margin:0 0 16px;padding:0 2px;font-size:12px;color:var(--faint);line-height:1.55}
+
+/* -- 8. Why this match ---------------------------------------------------- */
+.mc-whypanel{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;
+  padding:18px 22px 22px 104px;border-top:1px solid var(--line);background:var(--accent-tint);animation:mcwhyin .22s ease}
+@keyframes mcwhyin{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.mc-whypanel h4{margin:0 0 12px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0}
+.mc-whypanel .mc-whybullets{gap:10px}
+.mc-whypanel .mc-whybullets li{display:grid;grid-template-columns:80px minmax(0,1fr);gap:12px;font-size:13px;line-height:1.55;color:var(--tx)}
+.mc-whypanel .mc-whybullets li .ic{display:none}
+.mc-whypanel .mc-whybullets li b{font-size:12px;font-weight:600;color:var(--muted);min-width:0}
+.mc-whypanel .mc-whybullets li.watch{color:var(--tx)}
+.mc-whypanel .mc-whybullets li.watch b{color:var(--warn-tx)}
+.mc-axes{display:flex;flex-direction:column;gap:11px}
+.mc-axis{display:grid;grid-template-columns:80px minmax(0,1fr) 26px;align-items:center;gap:12px;font-size:12.5px;color:var(--muted)}
+.mc-axis b{font-weight:600;color:var(--tx);text-align:right;font-variant-numeric:tabular-nums}
+.mc-axis .bar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--accent) 12%,var(--line));overflow:hidden}
+.mc-axis .bar i{display:block;height:100%;border-radius:3px;background:var(--accent);opacity:.55}
+.mc-axis.key span:first-child{color:var(--tx);font-weight:600}
+.mc-axis.key .bar i{opacity:1}
+.mc-axisnote{margin:14px 0 0;font-size:11.5px;line-height:1.5;color:var(--faint)}
+
+/* -- 9. Small screens ----------------------------------------------------- */
+@media(max-width:860px){
+  .mc-cardhead{grid-template-columns:56px minmax(0,1fr);gap:14px;padding:16px}
+  .mc-cardtitle .mc-reqwrap{margin-left:0;flex-basis:100%}
+  .mc-cardfoot,.mc-whypanel{padding-left:16px;padding-right:16px}
+  .mc-whypanel{grid-template-columns:1fr;gap:20px}
+}
+/* ==========================================================================
+   Polish pass — leftover template tells
+   ========================================================================== */
+/* Labels in sentence case: upper-case tracked labels read as a template. */
+.mc-brand .sub,.mc-rail h2,.mc-main h2,.mc-ps .lab,.mc-ctrl-lbl,.mc-skel-label,.mc-exclhd,.mc-bdcap,
+.mc-field .lab,.mc-gsrc,.mc-homecard-h,.mc-realhdr,.mc-mailall-grouplbl,.mc-mailtpl-lbl,
+.mc-mailtpl-previewlbl,.mc-news-cat,.mc-bell-h,.mc-palette-grouph,.mc-loadmatches{
+  text-transform:none;letter-spacing:0}
+.mc-ps .lab,.mc-ctrl-lbl,.mc-exclhd,.mc-field .lab,.mc-homecard-h,.mc-rail h2,.mc-main h2{
+  font-size:12.5px;font-weight:500;color:var(--muted)}
+.mc-loadmatches{font-size:15px;font-weight:500}
+.mc-mailall-grouplbl,.mc-mailtpl-lbl,.mc-mailtpl-previewlbl,.mc-bell-h,.mc-palette-grouph,.mc-skel-label{
+  font-size:12px;font-weight:500}
+
+/* One tag style for attributes: technology chips no longer get an accent outline. */
+.mc-chip.tech{background:var(--elev2);border-color:transparent;color:var(--muted);font-weight:500}
+
+/* Accent stays on selection and data, not on navigation text or inline emphasis. */
+.mc-crumbs-b{color:var(--muted);font-weight:500}
+.mc-crumbs-b:hover{color:var(--tx)}
+.mc-crumbs-cur{color:var(--tx);font-weight:500}
+.mc-topicnow b{color:var(--tx);font-weight:500}
+
+/* Help markers: one per heading stays visible; per-row ones appear on hover or focus. */
+.mc-tg .mc-minibtn,.mc-mode.chk .mc-minibtn{opacity:0;transition:opacity .15s var(--ease-out)}
+.mc-tg:hover .mc-minibtn,.mc-tg:focus-within .mc-minibtn,
+.mc-mode.chk:hover .mc-minibtn,.mc-mode.chk:focus-within .mc-minibtn,
+.mc-tg .mc-minibtn:focus-visible,.mc-mode.chk .mc-minibtn:focus-visible{opacity:1}
+
+/* Demo and save state as quiet text, not pills. */
+.mc-demopill{border:0;padding:0;background:none;color:var(--muted);font-size:12px;font-weight:500;gap:8px}
+.mc-demopill::before{content:"";width:6px;height:6px;border-radius:3px;background:var(--warn-tx);flex:0 0 auto}
+.mc-headstatus-badge{background:none!important;color:var(--faint)!important;padding:0;font-size:12px;font-weight:500;
+  display:inline-flex;align-items:center;gap:8px}
+.mc-headstatus-badge::before{content:"";width:6px;height:6px;border-radius:3px;background:var(--green)}
+.mc-whoami-role,.mc-whoami-role.admin,:root[data-theme="dark"] .mc-whoami-role.admin{
+  background:none;color:var(--faint);padding:0;font-size:12px;font-weight:500;letter-spacing:0}
+.mc-actions-count{background:none;color:var(--muted);padding:0;font-size:13px;font-weight:500;
+  font-variant-numeric:tabular-nums}
+
+/* Home: a quiet notice, a flat primary action, figures in one weight. */
+.mc-demobar{border-left-width:1px;border-color:var(--line2)}
+.mc-cta,.mc-cta:hover{box-shadow:none}
+.mc-stat{text-align:left;padding:20px 24px;box-shadow:none}
+.mc-stat .n{font-weight:500;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.mc-stat .l{font-weight:500}
+.mc-stat .s{font-size:12px}
+.mc-homecard{box-shadow:none;padding:20px 24px;transition:border-color .15s var(--ease-out)}
+.mc-homecard:hover{box-shadow:none;transform:none;border-color:var(--line2)}
+.mc-homecard-n{font-weight:500;font-variant-numeric:tabular-nums}
+.mc-homecard-b span{font-size:12.5px}
+.mc-homecard-b span.warn{color:var(--warn-tx);font-weight:500}
+.mc-actions-kind{font-weight:600}
+.mc-actions-sharedpic{font-weight:500}
+
+/* Visually hidden, still read by screen readers. */
+.mc-vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.mc-skip{position:fixed;left:12px;top:-48px;z-index:10000;padding:8px 12px;border-radius:8px;background:var(--panel);
+  color:var(--tx);border:1px solid var(--line2);font-size:13px;font-weight:500;text-decoration:none;transition:top .15s var(--ease-out)}
+.mc-skip:focus{top:12px}
+#mc-main:focus{outline:none}
+
+/* Dev-only dataset switch. Plain chrome, not part of the design under test. */
+/* break-ui fixes */
+.mc-reqwrap{min-width:0}
+.mc-reqstat .mc-state{white-space:normal;align-items:flex-start;line-height:1.35}
+.mc-reqstat .mc-state::before{margin-top:5px}
+.mc-actions-h{flex-wrap:wrap;row-gap:4px}
+.mc-actions-h>.mc-actions-count{flex:none}
+.mc-clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
+.mc-clamp.open{display:block}
+.mc-clampbtn{display:inline-flex;align-items:center;min-height:24px;margin-top:4px;padding:0;border:0;background:none;color:var(--accent);font:inherit;font-size:12.5px;font-weight:500;cursor:pointer}
+.mc-clampbtn:hover{text-decoration:underline}
+.mc-notprov{color:var(--faint);font-size:13px}
+.mc-whytoggle,.mc-cardlink{white-space:nowrap}
+@media(max-width:860px){.mc-cardfoot{padding-left:18px}.mc-actions-sharedpic{flex-basis:100%;margin-left:0}}
+/* ==========================================================================
+   Type. Geist carries headings and figures at a light-medium weight; Inter
+   carries everything people read. Every figure is tabular, so columns of
+   counts and scores line up and nothing shifts as a number changes.
+   ========================================================================== */
+.mc-root{-webkit-font-smoothing:antialiased}
+/* Tabular figures where numbers sit in columns or update. Not on prose: Inter's
+   tabular set also widens hyphens, which spaces out "mid-market". */
+.mc-kpi .s,.mc-gauge-n,.mc-axis b,.mc-bd-k b,.mc-precomp-n,.mc-actions-count,
+.mc-root .ct,.mc-root table td,.mc-root table th,.mc-rank,.mc-batch,.mc-matchcnt,.mc-precomp-bar span{font-variant-numeric:tabular-nums}
+.mc-root h1,.mc-root h2,.mc-root h3,.mc-hero h1{font-family:var(--disp);font-weight:560;letter-spacing:-.015em}
+/* Standalone figures keep proportional digits; tabular only where they line up. */
+.mc-kpi .n{font-variant-numeric:proportional-nums}
+.mc-gauge-n{font-family:var(--disp);font-weight:500;letter-spacing:-.02em}
+.mc-sidenav-btn .ct,.mc-divonly-item .ct,.mc-precomp-n,.mc-actions-count,.mc-rank{font-family:var(--mono);font-weight:450;font-size:11px;letter-spacing:0}
+/* ==========================================================================
+   Home layout. One strip of figures instead of five cards, then the work
+   (to-do, upcoming) beside the one chart. Lists sit on a single surface with
+   hairline rows; headings sit outside the surface.
+   ========================================================================== */
+.mc-home{max-width:1240px;padding:20px 28px 56px}
+.mc-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;margin-top:16px}
+.mc-kpi{background:var(--panel);padding:16px 20px 18px;min-width:0}
+.mc-kpi .l{font-size:12.5px;font-weight:500;color:var(--muted)}
+.mc-kpi .n{font-family:var(--disp);font-size:32px;font-weight:500;line-height:1.1;letter-spacing:-.025em;color:var(--ink);margin-top:8px}
+.mc-kpi .s{font-size:12px;line-height:1.45;color:var(--faint);margin-top:6px}
+.mc-kpi .s .warn{color:var(--warn-tx)}
+.mc-kpi.is-link{cursor:pointer;transition:background-color 150ms ease}
+.mc-kpi.is-link:active{background:var(--elev2)}
+@media (hover:hover) and (pointer:fine){.mc-kpi.is-link:hover{background:var(--accent-tint)}}
+@media(max-width:1100px){.mc-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.mc-kpi:nth-child(5){grid-column:span 2}}
+@media(max-width:640px){.mc-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.mc-kpi:nth-child(5){grid-column:1/-1}.mc-kpi{padding:14px 16px}.mc-kpi .n{font-size:28px}}
+
+.mc-homecols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:32px;margin-top:32px;align-items:start}
+.mc-homemain{display:flex;flex-direction:column;gap:32px;min-width:0}
+@media(max-width:1000px){.mc-homecols{grid-template-columns:minmax(0,1fr);gap:28px}}
+
+.mc-homesec-h,.mc-actions-h{display:flex;align-items:baseline;gap:8px;margin:0 0 10px;font-weight:400}
+.mc-homesec-h h2,.mc-actions-h h2{margin:0;font-size:14.5px;font-weight:560;color:var(--tx);letter-spacing:-.01em}
+.mc-homesec-h .meta{font-size:12px;color:var(--faint)}
+.mc-homesec-link{margin-left:auto;border:0;background:none;padding:2px 0;font:inherit;font-size:12.5px;color:var(--muted);cursor:pointer;
+  transition:color 150ms ease;min-height:24px}
+.mc-homesec-link:hover{color:var(--accent)}
+.mc-root .mc-homesec-link:active:not(:disabled){transform:none}
+.mc-homesec-empty{padding:16px;font-size:12.5px;color:var(--faint);background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md)}
+
+.mc-hrows,.mc-actions-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+.mc-hrow{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:11px 16px;border-top:1px solid var(--line);
+  font-size:13px;cursor:pointer;transition:background-color 150ms ease}
+.mc-hrow:first-child{border-top:0}
+.mc-hrow .pair{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx);font-weight:500}
+.mc-hrow .sep{color:var(--faint);margin:0 6px;font-weight:400}
+.mc-hrow .when{flex:none;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.mc-actions{margin-top:0;background:none;border:0;border-radius:0;padding:0}
+.mc-actions-item{border-radius:0;background:transparent;padding:11px 16px;border-top:1px solid var(--line)}
+.mc-actions-item:first-child{border-top:0}
+.mc-actions-item:active,.mc-homecard:active{transform:none}
+.mc-hrow:active,.mc-actions-item:active{background:var(--elev2)}
+@media (hover:hover) and (pointer:fine){.mc-hrow:hover,.mc-actions-item:hover{background:var(--bg)}}
+@media (hover:none){.mc-actions-item:hover,.mc-hrow:hover{background:transparent}}
+
+/* Registrations by division */
+.mc-dbars{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md);padding:16px 18px 18px}
+.mc-dbars-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.mc-dbar{position:relative;display:flex;flex-direction:column;gap:6px;cursor:pointer}
+.mc-dbar .name{font-size:12.5px;color:var(--tx);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc-dbar .track{display:flex;align-items:center;gap:8px;height:14px;border-left:1px solid var(--line2)}
+.mc-dbar .fill{display:block;height:10px;min-width:2px;border-radius:0 4px 4px 0;background:var(--chart-1);transition:filter 150ms ease}
+.mc-dbar .v{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+@media (hover:hover) and (pointer:fine){.mc-dbar:hover .fill{filter:brightness(1.12)}.mc-dbar:hover .name{color:var(--ink)}}
+
+.mc-actions-emoji:empty{display:none}
+.mc-root .mc-kpi:focus-visible,.mc-root .mc-hrow:focus-visible,.mc-root .mc-actions-item:focus-visible{outline-offset:-2px;border-radius:0}
+/* Sidebar: narrower, denser rows */
+.mc-sidebar{width:224px}
+.mc-sidebar-brand{padding:16px 16px 12px}
+.mc-sidebar-nav{padding:0 10px 10px}
+.mc-sidenav-btn{padding:8px 10px;font-size:13.5px;border-radius:8px}
+.mc-sidectx-item{padding:7px 9px;font-size:12.5px}
+@media(max-width:900px){.mc-sidebar{width:100%}}
+.mc-sidebar .mc-legend{gap:8px;flex-wrap:nowrap;white-space:nowrap}
+.mc-divonly-item>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.mc-rerun{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0 0;padding:10px 12px 10px 16px;
+  background:var(--accent-tint);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);border-radius:var(--r-md);font-size:13px;color:var(--tx)}
+/* Labels that swap in place: stacked in one grid cell so the element is always
+   as wide as its longest label and its neighbours never move. */
+.mc-stacklabels{display:inline-grid}
+.mc-stacklabels>*{grid-area:1/1}
+.mc-stacklabels>[data-hidden]{visibility:hidden}
+/* Team rows are buttons now; their inner spans lay out as lines so the meta still truncates. */
+.mc-app{font:inherit;color:inherit}
+.mc-app .body,.mc-app .meta{display:block}
+
+/* Touch screens: no hover, so a tapped item must not stay in its hover look. */
+@media (hover:none){
+  .mc-app:hover{background:transparent}
+  .mc-app.sel:hover,.mc-app.matched.sel:hover{background:var(--elev2)}
+  .mc-actions-item:hover{background:var(--elev)}
+  .mc-homecard:hover{border-color:var(--line)}
+  .mc-matchbtn:hover{filter:none}
+  .mc-minibtn:hover{background:transparent;color:var(--faint)}
+}
+.mc-root button,.mc-root [role="button"],.mc-root a{-webkit-tap-highlight-color:transparent}
+/* Inputs at 16px on small screens so iOS Safari doesn't zoom the page on focus. */
+@media (max-width:860px){
+  .mc-in,.mc-select,.mc-search input,.mc-omni input,.mc-root textarea{font-size:16px}
+}
+
+/* ==========================================================================
+   Interaction pass
+   ========================================================================== */
+
+/* Tooltips grow out of their marker; the next one in a row opens instantly. */
+@keyframes mcTipIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.mc-hhbubble-fx{animation:mcTipIn 125ms var(--ease-out)}
+.mc-hhbubble-fx[data-instant]{animation:none}
+
+/* Dialogs: the backdrop fades and the box settles from just below full size.
+   Modals stay centred, they are not anchored to a trigger. */
+@keyframes mcFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes mcDialogIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.mc-noteoverlay{animation:mcFadeIn 160ms ease-out}
+.mc-notebox{animation:mcDialogIn 200ms var(--ease-out)}
+.mc-onbbox{animation:mcDialogIn 240ms var(--ease-out) both}
+/* The previews inside the onboarding modal arrive with it, not one by one after. */
+.mc-onbmock{animation:none}
+
+/* "Why this match" opens with the same curve the chevron turns on. */
+.mc-whypanel{animation:mcwhyin 200ms var(--ease-out)}
+
+/* Press feedback that fits the shape: rows and cards don't shrink like buttons,
+   they take a surface step; card-sized targets get a barely-there scale. */
+.mc-root .mc-app:active:not(:disabled){transform:none;background:var(--elev2)}
+.mc-homecard,.mc-actions-item{transition:border-color 150ms ease,background-color 150ms ease,transform 160ms var(--ease-out)}
+.mc-homecard:active,.mc-actions-item:active{transform:scale(.99)}
+/* Rows in a list and result cards aren't single click targets, so no lift on hover. */
+.mc-app:hover,.mc-card:hover{box-shadow:none}
+.mc-card:hover{border-color:var(--line)}
+/* Panels that scroll on their own don't hand the scroll to the page behind them. */
+.mc-sidehelp,.mc-sidebody,.mc-notebox,.mc-onbbox,.mc-onballsteps{overscroll-behavior:contain}
 `;
 
 /* ============================ matching engine ============================ */
@@ -1873,8 +2277,21 @@ function WhyBullets({why}){
     </ul>
   );
 }
+// Long free text in the profile panel: six lines, then "Show more". Empty
+// fields say so instead of leaving a heading with nothing under it.
+function ClampText({text}){
+  const ref=useRef(null);
+  const [open,setOpen]=useState(false);
+  const [over,setOver]=useState(false);
+  useLayoutEffect(()=>{const el=ref.current;if(el&&!open)setOver(el.scrollHeight>el.clientHeight+1);},[text,open]);
+  if(!String(text||"").trim())return <span className="mc-notprov">{"Not provided"}</span>;
+  return <>
+    <div ref={ref} className={"mc-clamp"+(open?" open":"")}>{text}</div>
+    {(over||open)&&<button type="button" className="mc-clampbtn" aria-expanded={open} onClick={()=>setOpen(o=>!o)}>{open?"Show less":"Show more"}</button>}
+  </>;
+}
+
 function ResultCard({r,pct,rank,ai,app,onMore,reqStatus,confirmedCount,experienceCount,investInfo,sameIndustry,nearIndustry,crossIndustry,crossByTaxonomy,industryUnknown,industryInferred,notes,onRequest,whyCache,onWhySaved}){
-  const [tab,setTab]=useState('insight');
   const [why,setWhy]=useState(false);
   const [whyAI,setWhyAI]=useState(null);
   const [whyState,setWhyState]=useState("idle"); // idle|loading|done|error
@@ -1882,7 +2299,6 @@ function ResultCard({r,pct,rank,ai,app,onMore,reqStatus,confirmedCount,experienc
   const whyKey=(app&&a)?(app.id+"::"+a.id):null;
   const reason = {pros:ai.pros,watch:ai.watch};
   const dims=(ai.bars?ENGINE.DIMS.map(k=>({k,v:Math.max(0,Math.min(100,Math.round(Number(ai.bars[k])||0)))})):r.dims);
-  const dimsSorted=dims.filter(d=>d.v>0).slice().sort((x,y)=>y.v-x.v);
   // Per-card reasoning. The original asked a model to write one line per axis;
   // the demo derives the same five lines from the records themselves, so an
   // explanation can never assert something the profiles do not contain. Results
@@ -1907,102 +2323,112 @@ function ResultCard({r,pct,rank,ai,app,onMore,reqStatus,confirmedCount,experienc
   };
   // eslint-disable-next-line react-hooks/exhaustive-deps -- run once when the panel opens
   useEffect(()=>{ if(why && whyState==="idle" && !whyAI) genWhy(); },[why]);
+  // Three kinds of label, one style each:
+  //   signals    — why this candidate is in the list (pill with a coloured dot)
+  //   attributes — what the company is (quiet text, separated by dots)
+  //   status     — where things stand (dot + text, never a box, so nothing that
+  //                only reports state can be mistaken for something to click)
+  // Before this, eleven badge variants shared the same row and the reviewer had
+  // to read every one to find the two that mattered.
+  const signals=[];
+  if(sameIndustry) signals.push({k:"pos",t:industryInferred?"Same industry (inferred)":"Same industry",tip:industryInferred
+    ? "Same industry as the applicant, inferred from industry tags because a verified classification is missing."
+    : "Same industry category as the applicant. A bonus is applied to the score."});
+  if(nearIndustry) signals.push({k:"mid",t:"Adjacent industry",tip:"The major category differs but narrower industry tags overlap. A small bonus is applied."});
+  if(crossIndustry) signals.push({k:"neg",t:"Different industry",tip:crossByTaxonomy
+    ? "Industry differs from the applicant, so the score is halved. A high rank here means it scored strongly on the other axes."
+    : "The caveat flags a different industry, but the taxonomy could not confirm it, so no extra penalty was applied."});
+  if(industryUnknown) signals.push({k:"unk",t:"Industry unclassified",tip:"No classification was available to compare with the applicant, so a small penalty is applied."});
+  if(a._kind==='alum'&&!a.isMentor&&typeof a.batch==='number'&&a.batch<15)
+    signals.push({k:"unk",t:"Widened batch",tip:"No usable candidate existed in Batch 15+, so the search was widened to earlier cohorts."});
+  (notes||[]).forEach(n=>signals.push({k:"unk",t:n,tip:"Included because this exclusion is turned off; a penalty is applied."}));
+  if(a.noProfile) signals.push({k:"unk",t:"Profile not collected"});
+  else if(a.isMockProfile) signals.push({k:"neg",t:"Unverified profile",tip:"Problem, solution and target are placeholder text, so treat this score as provisional."});
+
+  const st=alumStatus(a);
+  const attrs=[
+    a._kind==='team' ? [a._division,a._project].filter(Boolean).join(" · ") : a.isMentor ? "Individual mentor" : "Portfolio company",
+    ...displaySector(a).slice(0,2),
+    ...recTech(a).slice(0,1),
+  ].filter(Boolean);
+  const reqLabel={ "Requested":"Requested · awaiting times", "Times proposed":"Times proposed · awaiting confirmation", "Stuck":"Stuck · needs coordination" };
+  const reqTone={ "Requested":"wait", "Times proposed":"mid", "Stuck":"neg" };
+
   return (
-    <div className="mc-card">
+    <div className={"mc-card"+(why?" is-open":"")}>
       <div className="mc-cardhead">
         <div className="mc-scorecol">
-          <div className={"mc-rank mc-disp"+(rank<=3?" top":"")}>{rank}</div>
+          <div className="mc-rank">{rank}</div>
           <Gauge pct={pct}/>
         </div>
-        <div style={{minWidth:0}}>
-          <div className="mc-co">{a.company}{a.batch!=null&&<span className="batch">B{a.batch}</span>}</div>
-          <div className="mc-cardmeta">
-            {(()=>{const st=alumStatus(a); return st&&(
-              <span className={"mc-tag mc-alumst "+st.kind} title={st.title||st.label}>{st.label}</span>
-            );})()}
-            {a._kind==='alum'&&!a.isMentor&&typeof a.batch==='number'&&a.batch<15&&(
-              <span className="mc-tag neutral" title={"Team policy limits candidates to Batch 15+, but this team had no usable candidate there, so the search was widened to all batches. This is an early cohort, so verify that its situation still applies."}>{"Widened batch"}</span>
-            )}
-            {sameIndustry&&<span className="mc-tag same-ind" title={industryInferred
-              ? "Same industry as the applicant — but this was inferred from industry tags because a verified classification is missing. A bonus is applied; fill in the classification in the directory to make it certain."
-              : "Same industry category as the applicant — a bonus is applied to the score, and checking only \"Industry\" lists these candidates first."}>{"Same industry"}{industryInferred&&"(inferred)"}</span>}
-            {nearIndustry&&<span className="mc-tag same-ind" title={"The major category differs but the narrower industry tags overlap — treated as an adjacent industry with a small bonus applied."}>{"Adjacent industry"}</span>}
-            {crossIndustry&&<span className="mc-tag neutral" title={crossByTaxonomy
-              ? "Industry differs from the applicant — the score is already halved as a penalty, so a high rank here means it scored strongly on other dimensions."
-              : "The caveat flags a different industry. By our own classification the industries overlap or could not be compared, so no extra penalty was applied — it is reflected only in the AI's industry score."}>{"Different industry · reference only"}</span>}
-            {industryUnknown&&<span className="mc-tag neutral" title={"Neither a verified classification nor industry tags allowed a comparison with the applicant — the industry may genuinely differ, so check the score and reasoning yourself. A small penalty is applied because no comparison was possible."}>{"Industry unclassified"}</span>}
-            {(notes||[]).map(n=><span key={n} className="mc-tag neutral" title={"This candidate is present because the exclusion was turned off; a penalty is applied to its score."}>{n}</span>)}
-            {a.noProfile&&<span className="mc-tag neutral">{"Profile not collected"}</span>}
-            {!a.noProfile&&a.isMockProfile&&<span className="mc-tag neutral" title={"Problem/solution/target here are generic placeholder text, not this company's real profile — treat as reference only."}>{"Unverified info"}</span>}
-            {a._kind==='team'
-              ? <span className="mc-tag" style={divisionColorStyle(a._division)} title={"Division / project"}>{a._division}{a._division&&a._project?' · ':''}{a._project}</span>
-              : a._kind==='alum'&&<span className="mc-tag">{"Portfolio company"}</span>}
-            {a._kind==='alum'&&<InvestStatusBadge invest={investInfo}/>}
-            <span className="mc-cardmeta-txt" title={"Total mentoring meetings this mentor has done so far (including other mentees)"}>
-              {`Mentoring ×${experienceCount||0}`}{experienceCount>=5?" · Experienced":experienceCount===0?" · First match":""}
-            </span>
+        <div className="mc-cardbody">
+          <div className="mc-cardtitle">
+            <h3 className="mc-co">{a.company}</h3>
+            {a.batch!=null&&<span className="mc-batch">Batch {a.batch}</span>}
+            <div className="mc-reqwrap" onClick={e=>e.stopPropagation()}>
+              {confirmedCount>0&&<Hint text={"Confirmed meetings with this team"}><span className="mc-matchcnt">✓{confirmedCount}</span></Hint>}
+              {reqStatus
+                ? <span className="mc-reqstat">
+                    <span className={"mc-state "+(reqTone[reqStatus]||"wait")}>{reqLabel[reqStatus]||reqStatus}</span>
+                    <MiniHelp topic={{title:reqStatus||"Status",brief:true,description:STATUS_EXPLAIN[reqStatus]||"Scheduling in progress"}}/>
+                  </span>
+                : <span className="mc-reqstat"><button className="mc-matchbtn req" onClick={()=>onRequest&&onRequest()}>{confirmedCount>0?t("req.rematch"):"Request match"}</button><MiniHelp topic={MINI_TOPICS.requestMatch}/></span>}
+            </div>
           </div>
-          <div className="mc-cardtabs">
-            {[['insight','Insights'],['scores','Score details']].map(([k,l])=>(
-              <button key={k} className={"mc-cardtabs-b"+(tab===k?" on":"")} onClick={()=>setTab(k)}>{l}</button>
-            ))}
-          </div>
-          {tab==='insight'&&(
-            <div className="mc-reasons">
-              <div className="mc-secrow">
-                {displaySector(a).length
-                  ? displaySector(a).slice(0,3).map(s=><span key={s} className="mc-chip sec" style={{fontSize:11,padding:'1px 7px'}}>{s}</span>)
-                  : <span className="mc-chip sec" style={{fontSize:11,padding:'1px 7px',color:'var(--faint)'}}>{"Industry unknown"}</span>}
-                {recTech(a).map(s=><span key={s} className="mc-chip tech" style={{fontSize:11,padding:'1px 7px'}} title={"Technology used"}>{s}</span>)}
-                <Prov k={a.prov.sector}/>
-              </div>
-              <div className="mc-pro"><Icon name="check" size={13} /><span>{reason.pros}</span></div>
+          {signals.length>0&&(
+            <div className="mc-sigs">
+              {signals.map(x=><SigTag key={x.t} k={x.k} tip={x.tip}>{x.t}</SigTag>)}
+            </div>
+          )}
+          {ai.reason&&<p className="mc-rationale">{ai.reason}</p>}
+          {(reason.pros||reason.watch)&&(
+            <div className="mc-evid">
+              {reason.pros&&<div className="mc-pro"><Icon name="check" size={13} /><span>{reason.pros}</span></div>}
               {reason.watch&&<div className="mc-watch"><Icon name="warn" size={13} /><span>{reason.watch}</span></div>}
             </div>
           )}
-          {tab==='scores'&&(
-            <div className="mc-field" style={{marginTop:0}}>
-              <div className="lab">{ai&&ai.bars?'Semantic evaluation (AI)':'Preliminary ranking · keyword overlap basis (before AI precision matching)'}</div>
-              <div className={"mc-bd mc-bd-big"+(ai&&ai.bars?'':' pending')}>
-                {dimsSorted.map(d=>(
-                  <div className="mc-bd-i" key={d.k}>
-                    <div className="mc-bd-k"><span>{d.k}</span><b>{ai&&ai.bars?d.v:(d.v>0?d.v:'—')}{ai&&ai.bars?'pts':''}</b></div>
-                    <span className="mc-bd-bar"><i style={{width:Math.max(3,d.v)+'%',background:d.k==='Experience'?'var(--purple)':'var(--spark)'}}/></span>
-                  </div>
-                ))}
-              </div>
-              {ai&&ai.reason&&<div className="mc-airs"><span className="ic"></span><span>{ai.reason}</span></div>}
-            </div>
-          )}
-        </div>
-        <div className="mc-reqwrap" onClick={e=>e.stopPropagation()}>
-          {confirmedCount>0&&<Hint text={"Confirmed meeting count"}><span className="mc-matchcnt">✓{confirmedCount}{""}</span></Hint>}
-          {reqStatus
-            ? <span style={{display:'inline-flex',alignItems:'center',gap:4}}>
-                <span className={"mc-reqstate"+(reqStatus==="Times proposed"?" mid":reqStatus==="Stuck"?" stuck":"")}>{reqStatus==="Requested"?"Requested · Awaiting schedule":reqStatus==="Stuck"?"Stuck · needs coordination":"Time proposed · Awaiting confirmation"}</span>
-                <MiniHelp topic={{title:reqStatus||"Status",brief:true,description:STATUS_EXPLAIN[reqStatus]||"Scheduling in progress"}}/>
-              </span>
-            : <span><button className="mc-matchbtn req" onClick={()=>onRequest&&onRequest()}>{confirmedCount>0?t("req.rematch"):"REQUEST MATCH"}</button><MiniHelp topic={MINI_TOPICS.requestMatch}/></span>}
-        </div>
-      </div>
-      <div className="mc-cardbtns">
-        <button className="mc-abtn" onClick={()=>setWhy(true)}><><Icon name="insight" size={15} />{"Why this match"}</></button>
-        <button className="mc-abtn" onClick={onMore}><>{"More in directory"}<Icon name="external" size={14} /></></button>
-      </div>
-      {why&&createPortal((
-        <div className="mc-noteoverlay" onClick={()=>setWhy(false)}>
-          <div className="mc-notebox" onClick={e=>e.stopPropagation()} style={{maxWidth:'480px',width:'94vw',maxHeight:'82vh',overflowY:'auto'}}>
-            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:4}}>
-              <div className="mc-notehd" style={{marginBottom:0}}>{a.company} — {"why they're a fit"}<MiniHelp topic={MINI_TOPICS.insight}/></div>
-              <button className="mc-x" onClick={()=>setWhy(false)}>×</button>
-            </div>
-            {whyState==="loading"&&<div className="mc-whyloading">{"Working out the fit…"}</div>}
-            {whyState==="done"&&whyAI&&<WhyBullets why={whyAI}/>}
-            
-            {whyState==="error"&&<div style={{color:'var(--spark2)',fontSize:12}}>{"Failed to load analysis."} <button className="mc-reveal" onClick={genWhy}><><Icon name="refresh" size={14} />{"Retry"}</></button></div>}
+          <div className="mc-attrs">
+            {attrs.map(x=><span key={x} className="mc-attr">{x}</span>)}
+            {a._kind==='alum'&&!a.isMentor&&investInfo&&(
+              <span className="mc-attr"><span className={"mc-state "+(investInfo.status==="writeoff"?"neg":"pos")}>{investInfo.status==="writeoff"?"Written off":"Active investment"}</span></span>
+            )}
+            {st&&<span className="mc-attr"><span className="mc-state neg" title={st.title||st.label}>{st.label}</span></span>}
+            {a._kind==='alum'&&(experienceCount||0)>=mentorCap(a)&&<span className="mc-attr"><span className="mc-state neg">{mentorCap(a)===0?"Not taking teams":`At capacity · ${experienceCount}/${mentorCap(a)}`}</span></span>}
+            <span className="mc-attr" title={"Mentoring meetings this mentor has held, across all mentees"}>
+              {experienceCount>0?`${experienceCount} past mentoring ${experienceCount===1?"session":"sessions"}`:"No past sessions"}
+            </span>
           </div>
         </div>
-      ),document.body)}
+      </div>
+      <div className="mc-cardfoot">
+        <button className={"mc-whytoggle"+(why?" on":"")} aria-expanded={why} aria-label={`Why this match — ${a.company}`} onClick={()=>setWhy(w=>!w)}>
+          <Icon name="insight" size={15} />{"Why this match"}<Icon name="chevron" size={14} className="chev" />
+        </button>
+        <button className="mc-cardlink" aria-label={`View ${a.company} profile`} onClick={onMore}>{"View profile"}<Icon name="external" size={13} /></button>
+      </div>
+      {why&&(
+        <div className="mc-whypanel">
+          <section>
+            <h4>{"Reasoning by axis"}</h4>
+            {whyState==="loading"&&<div className="mc-whyloading">{"Working out the fit…"}</div>}
+            {whyState==="done"&&whyAI&&<WhyBullets why={whyAI}/>}
+            {whyState==="error"&&<div className="mc-whyerr">{"Could not build the explanation."} <button className="mc-reveal" onClick={genWhy}><Icon name="refresh" size={14} />{"Retry"}</button></div>}
+          </section>
+          <section>
+            <h4>{"Score by axis"}</h4>
+            <div className="mc-axes">
+              {dims.map(d=>(
+                <div className={"mc-axis"+(d.k==="Industry"?" key":"")} key={d.k}>
+                  <span>{d.k}</span>
+                  <span className="bar"><i style={{width:Math.max(2,d.v)+'%'}}/></span>
+                  <b>{d.v}</b>
+                </div>
+              ))}
+            </div>
+            <p className="mc-axisnote">{"Industry carries the most weight. A candidate from a different industry is halved, however well it scores elsewhere."}</p>
+          </section>
+        </div>
+      )}
     </div>
   );
 }
@@ -2083,7 +2509,7 @@ function TeamDetailModal({applicant,onSave,onDelete,onClose,canEdit}){
   };
   return createPortal((
     <div className="mc-noteoverlay" onClick={onClose}>
-      <div className="mc-notebox" onClick={e=>e.stopPropagation()} style={{maxWidth:'720px',width:'94vw',maxHeight:'88vh',overflowY:'auto'}}>
+      <div className="mc-notebox" role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()} style={{maxWidth:'720px',width:'94vw',maxHeight:'88vh',overflowY:'auto'}}>
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:4}}>
           <div className="mc-notehd" style={{marginBottom:0}}>{canEdit?"Edit team info":(applicant.nameEn||applicant.company)}</div>
         {!canEdit&&(applicant.foundedDate||applicant.traction)&&(
@@ -2094,7 +2520,7 @@ function TeamDetailModal({applicant,onSave,onDelete,onClose,canEdit}){
         )}
           <button className="mc-x" onClick={onClose}>×</button>
         </div>
-        {canEdit&&<p style={{fontSize:12,color:'var(--muted)',marginTop:0,marginBottom:14}}>{"What you enter here also shows up on the Directory page, and is used as the basis for AI matching."}</p>}
+        {canEdit&&<p style={{fontSize:12,color:'var(--muted)',marginTop:0,marginBottom:14}}>{"What you enter here also shows up on the Directory page, and is used as the basis for matching."}</p>}
         {!canEdit&&<p style={{fontSize:12,color:'var(--faint)',marginTop:0}}>{"Only the partner or the batch team can edit or delete."}</p>}
         <fieldset disabled={!canEdit} style={{border:0,padding:0,margin:0,display:'flex',flexDirection:'column',gap:14}}>
           <FormField label={"Company name"} required>
@@ -2255,7 +2681,7 @@ function AddApplicant({onAdd,onClose}){
       <input className="mc-in" placeholder={"Team history / background"} value={f.history} onChange={e=>set("history",e.target.value)}/>
       <HelpEditor value={help} onChange={setHelp}/>
       <div style={{display:'flex',gap:8,marginTop:12}}>
-        <button className="mc-btn" style={{borderColor:'var(--spark)',color:'var(--spark)',background:'rgba(255,92,92,.08)'}} onClick={submit} disabled={!f.company.trim()||submitting}>{submitting?"Adding…(generating Summary)":"Add applicant"}</button>
+        <button className="mc-btn" style={{borderColor:'var(--spark)',color:'var(--spark)',background:'color-mix(in srgb,var(--accent) 8%,transparent)'}} onClick={submit} disabled={!f.company.trim()||submitting}>{submitting?"Adding…(generating Summary)":"Add applicant"}</button>
         <button className="mc-btn" onClick={onClose}>{t("act.cancel")}</button>
       </div>
     </div>
@@ -2336,8 +2762,8 @@ function DivisionOnlyList({cohorts, alumni, tlDivision, cohortId, onPickDivision
       {DIVISIONS.map(d=>{
         const teamCount=cohorts.filter(c=>normDiv(c.division)===normDiv(d)).reduce((n,c)=>n+c.applicants.length,0);
         return (
-          <button key={d} className={"mc-divonly-item"+(tlDivision===d?" on":"")} onClick={()=>onPickDivision(d)}>
-            <span>{d}</span><span className="ct">{teamCount}</span>
+          <button key={d} title={d} className={"mc-divonly-item"+(tlDivision===d?" on":"")} onClick={()=>onPickDivision(d)}>
+            <span>{d}</span><span className="ct">{teamCount.toLocaleString("en-US")}</span>
           </button>
         );
       })}
@@ -2377,7 +2803,7 @@ function ProjectSubSidebar({cohorts, tlDivision, cohortId, onPick, canAdd, onNew
       <div className="mc-subsidebar-list">
         {projects.map(c=>(
           <button key={c.id} className={"mc-subsidebar-item"+(cohortId===c.id?" on":"")} onClick={()=>onPick(c.id)}>
-            <span>{c.project||c.name}</span><span className="ct">{c.applicants.length}</span>
+            <span>{c.project||c.name}</span><span className="ct">{c.applicants.length.toLocaleString("en-US")}</span>
           </button>
         ))}
         {!projects.length&&<div className="mc-teamnav-empty">{"No projects"}</div>}
@@ -2715,7 +3141,7 @@ function BulkAddApplicants({ onAddMany, onClose, existingCompanies, division, pr
                 </tbody>
               </table>
             </div>
-            <div style={{fontSize:13,color:'var(--faint)',marginTop:8}}>{"For fields with multiple values, like industry or help wanted, separate them with commas. The AI can still recognize freely written data that doesn't follow this format, but using this template guarantees required fields won't be missed."}</div>
+            <div style={{fontSize:13,color:'var(--faint)',marginTop:8}}>{"For fields with multiple values, like industry or help wanted, separate them with commas. Freely written data that doesn't follow this format is still read, but using this template guarantees required fields won't be missed."}</div>
           </div>
 
           <label className={"mc-bulkdrop"+(dragOver?" over":"")} style={{cursor: parsing?'default':'pointer'}}
@@ -2757,8 +3183,8 @@ function BulkAddApplicants({ onAddMany, onClose, existingCompanies, division, pr
             {parsed.map((x, i) => (isDup(x.company)||x._dupInBatch) && (
               <label key={i} style={{
                 display: "flex", gap: 10, alignItems: "flex-start", padding: "9px 11px",
-                border: "1px solid rgba(255,92,92,.3)", borderRadius: 9, cursor: "pointer",
-                background: x._include ? "rgba(255,92,92,.05)" : "var(--panel)", opacity: x._include ? 1 : .6,
+                border: "1px solid color-mix(in srgb,var(--accent) 30%,transparent)", borderRadius: 9, cursor: "pointer",
+                background: x._include ? "color-mix(in srgb,var(--accent) 5%,transparent)" : "var(--panel)", opacity: x._include ? 1 : .6,
               }}>
                 <input type="checkbox" checked={x._include} onChange={() => toggle(i)} style={{ marginTop: 3 }} />
                 <div style={{ minWidth: 0 }}>
@@ -2839,9 +3265,9 @@ function BulkAddApplicants({ onAddMany, onClose, existingCompanies, division, pr
 const ONBOARD_STEPS = {
   home: [
     { icon:"", title:"This is the Home screen", text:"A dashboard that shows registration status and what needs attention right now, all at a glance. Use the left sidebar menu to move between screens, and click the cards below to jump straight into the related screen." },
-    { icon:"", title:"START MATCHING", text:"Takes you to the Matching screen. Pick Division → Project → Team step by step to start matching. (If you just want to browse mentors and applicants without matching, use the DIRECTORY menu in the left sidebar instead.)" },
-    { icon:"", title:"Tasks for the team", text:"Flags cases that need coordination, delayed mentor replies, overdue time confirmations, or missing meeting notes — along with the responsible person and exactly how many days it's been. Click an item to jump straight to that request in MEETINGS." },
-    { icon:"", title:"The four status cards", text:"Matches in progress, completed matches, upcoming meetings, and registrations by division. Click any card to jump to the related screen in MEETINGS or TEAM LIST." },
+    { icon:"", title:"Start matching", text:"Takes you to the Matching screen. Pick Division → Project → Team step by step to start matching. (If you just want to browse mentors and applicants without matching, use the Directory menu in the left sidebar instead.)" },
+    { icon:"", title:"Tasks for the team", text:"Flags cases that need coordination, delayed mentor replies, overdue time confirmations, or missing meeting notes — along with the responsible person and exactly how many days it's been. Click an item to jump straight to that request in Meetings." },
+    { icon:"", title:"The four status cards", text:"Matches in progress, completed matches, upcoming meetings, and registrations by division. Click any card to jump to the related screen in Meetings or Team list." },
   ],
   teamlist: [
     { icon:"", title:"This is the Team List screen", text:"Register and manage teams by drilling down: Division → Project → Team." },
@@ -2850,15 +3276,15 @@ const ONBOARD_STEPS = {
     { icon:"", title:"Add or edit teams", text:"Use \"+ Add new team\" → \"Add multiple at once\" to bulk-register teams from an Excel file, or click an existing team to edit its details." },
   ],
   matching: [
-    { icon:"", title:"This is the Matching screen", text:"Like TEAM LIST, first choose Division → Project, then match that project's teams with mentors." },
+    { icon:"", title:"This is the Matching screen", text:"Like Team list, first choose Division → Project, then match that project's teams with mentors." },
     { icon:"", title:"Click Division → Project", text:"Pick a division, then click into a project, to reach the screen with the team list and matching results." },
     { icon:"", title:"Click a team", text:"Click a team in the left list to see the top 10 best-fit mentors on the right. Each card shows investment status (Active/Write-off) and an experience badge under the name, with \"Insights / Score details\" tabs to see the fit reasoning and per-dimension scores separately. Use the \"recent N batches only\" option to exclude older cohorts from the candidates." },
-    { icon:"", title:"Choose which criteria to weigh", text:"Only the checked items among Industry / Solution / Problem / Target / Experience count toward the final score. The AI always scores all five; only the checked ones enter the average — so changing the checkboxes re-ranks instantly without another AI call." },
+    { icon:"", title:"Choose which criteria to weigh", text:"Only the checked items among Industry / Solution / Problem / Target / Experience count toward the final score. All five are always scored; only the checked ones enter the average — so changing the checkboxes re-ranks instantly without scoring again." },
     { icon:"", title:"Ranked results", text:"There is no pre-filtering step: everything that clears the hard filters (investment status, batch, exclusions) gets scored, because a bad shortlist hides good candidates. Each result carries a reason, a caveat and a per-axis breakdown." },
-    { icon:"", title:"The REQUEST MATCH button", text:"Clicking it doesn't send an email right away. Check or enter the mentor/mentee emails and the PIC (person to contact if something goes wrong) in the popup, then click \"Send request to mentor\" to actually send it." },
+    { icon:"", title:"The Request match button", text:"Clicking it doesn't send an email right away. Check or enter the mentor/mentee emails and the PIC (person to contact if something goes wrong) in the popup, then click \"Send request to mentor\" to actually send it." },
   ],
   scheduling: [
-    { icon:"", title:"This is the Meetings screen", text:"Shows the whole process of the mentor and mentee agreeing on a meeting time after the match request email goes out. Like TEAM LIST and MATCHING, this screen also starts with picking a division." },
+    { icon:"", title:"This is the Meetings screen", text:"Shows the whole process of the mentor and mentee agreeing on a meeting time after the match request email goes out. Like Team list and Matching, this screen also starts with picking a division." },
     { icon:"", title:"How status flows", text:"It moves through Requested → Time proposed → Matched → Done. When the mentor or mentee proposes or confirms a time, they type in the actual attendee names themselves (the PIC doesn't pre-set them). If scheduling drags on past 2 days, it's flagged \"Stuck\" and a reminder email goes to the PIC." },
     { icon:"", title:"After a match is confirmed", text:"You can cancel the meeting or reschedule it, and write meeting notes on the request once it has happened. transcript. Required and optional PIC emails are always shown on screen so you can reach someone right away if an issue comes up." },
   ],
@@ -2866,14 +3292,14 @@ const ONBOARD_STEPS = {
     { icon:"", title:"This is the Directory screen", text:"Search, view, and edit the lists of portfolio companies (mentors) and applicants (mentees)." },
     { icon:"", title:"Opening an entry", text:"Shows details like problem/solution/target/track record, that company's matching and meeting-note history, and investment status such as Active/Write-off." },
     { icon:"", title:"What the colored dots mean", text:"Green (verified data) and blue (collected from the web) show you where that piece of data came from." },
-    { icon:"", title:"Opens from other screens too", text:"Whenever you need to check a company's info from MATCHING or the mail inbox, DIRECTORY opens as an overlay. Click \"← Back\" when you're done to return to where you were." },
+    { icon:"", title:"Opens from other screens too", text:"Whenever you need to check a company's info from Matching or the mail inbox, Directory opens as an overlay. Click \"← Back\" when you're done to return to where you were." },
   ],
   mail: [
     { icon:"", title:"This is the Mail inbox", text:"Collects the emails the console sends automatically. No human writes these — the system sends them using preset templates whenever something happens, like a match, a time proposal, a confirmation, or a cancellation." },
     { icon:"", title:"Mentor / mentee / PIC tabs", text:"Pick a recipient role from the underline tabs up top to see just that role's emails. Below the search box you'll also find a quick link to Google and a smart search box with frequently asked questions." },
     { icon:"", title:"Show only failed sends", text:"Turn on the \"Failed only\" toggle up top to filter down to emails that didn't send successfully. The stat cards also show total/sent/failed counts at a glance." },
     { icon:"", title:"Clicking an email", text:"Shows the exact original email that was sent, on the right — not a re-creation, but the actual content as of when it was sent." },
-    { icon:"", title:"View the related meeting request", text:"This button below the email detail takes you straight to the connected request in MEETINGS. Click \"Back\" when you're done to return to the inbox." },
+    { icon:"", title:"View the related meeting request", text:"This button below the email detail takes you straight to the connected request in Meetings. Click \"Back\" when you're done to return to the inbox." },
   ],
   admin: [
     { icon:"", title:"This is the Admin screen", text:"Backups, the activity log and the editable email copy live here. In the internal product this screen was restricted to named admins; the demo leaves it open because it only manages demo state." },
@@ -2931,14 +3357,14 @@ function MockHi({ on, children, style, label = "Click here" }) {
   return (
     <div style={style}>
       <div style={{ outline: on ? "3px solid var(--c-red)" : "3px solid transparent", outlineOffset: 3, borderRadius: 8,
-        boxShadow: on ? "0 0 0 5px rgba(255,92,92,.14)" : "none", transition: "outline-color .2s, box-shadow .2s" }}>
+        boxShadow: on ? "0 0 0 5px color-mix(in srgb,var(--accent) 14%,transparent)" : "none", transition: "outline-color .2s, box-shadow .2s" }}>
         {children}
       </div>
       {on && <div className="mc-mockptr">{label}</div>}
     </div>
   );
 }
-const MOCK_NAV = ["HOME", "TEAM LIST", "MATCHING", "MEETINGS", "MAIL", "DIRECTORY"];
+const MOCK_NAV = ["Home", "Team list", "Matching", "Meetings", "Mail", "Directory"];
 function MockChrome({ active, hiNav, subItems, children }) {
   return (
     <div style={{ display: "flex", background: "#fff", border: "1px solid #E7E7EE", borderRadius: 12, overflow: "visible", boxShadow: "0 6px 20px rgba(22,23,42,.1)", fontFamily: "'Space Grotesk',system-ui,sans-serif" }}>
@@ -2967,25 +3393,25 @@ function MockChrome({ active, hiNav, subItems, children }) {
   );
 }
 function MockCard({ children, style }) { return <div style={{ border: "1px solid #E7E7EE", borderRadius: 9, padding: 10, background: "#FAFAFC", ...style }}>{children}</div>; }
-const T = { ink: "#16172A", muted: "#585B70", faint: "#9A9DAD", spark: "var(--c-red)" };
+const T = { ink: "#16172A", muted: "#585B70", faint: "#9A9DAD", spark: "var(--tx)" };
 
 function MiniMock({ view, step }) {
   if (view === "home") {
     return (
-      <MockChrome active="HOME" hiNav={false}>
+      <MockChrome active="Home" hiNav={false}>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <div style={{ fontSize: 13, fontWeight: 800, color: T.ink }}>MENTOR MATCHING CONSOLE</div>
+            <div style={{ fontSize: 13, fontWeight: 800, color: T.ink }}>MENTOR Matching CONSOLE</div>
             <div style={{ flex: 1 }} />
             <MockHi on={step === 1} label={"Click to start matching"}>
-              <div style={{ background: "linear-gradient(135deg,var(--c-red),var(--c-orange))", color: "#fff", fontSize: 10.5, fontWeight: 700, textAlign: "center", padding: "7px 12px", borderRadius: 8, whiteSpace: "nowrap" }}>START MATCHING →</div>
+              <div style={{ background: "var(--accent-fill)", color: "#fff", fontSize: 10.5, fontWeight: 700, textAlign: "center", padding: "7px 12px", borderRadius: 8, whiteSpace: "nowrap" }}>Start matching →</div>
             </MockHi>
           </div>
           <div style={{ display: "flex", gap: 8, width: "100%" }}>
             <MockCard style={{ flex: 1, textAlign: "center" }}><div style={{ fontSize: 15, fontWeight: 800, color: T.spark }}>226</div><div style={{ fontSize: 8.5, color: T.muted }}>{"Portfolio companies"}</div></MockCard>
             <MockCard style={{ flex: 1, textAlign: "center" }}><div style={{ fontSize: 15, fontWeight: 800, color: T.spark }}>295</div><div style={{ fontSize: 8.5, color: T.muted }}>{"Registered teams"}</div></MockCard>
           </div>
-          <MockHi on={step === 2} label={"Click to go to MEETINGS"}>
+          <MockHi on={step === 2} label={"Click to go to Meetings"}>
             <MockCard style={{ padding: 9 }}>
               <div style={{ fontSize: 9.5, fontWeight: 800, color: T.ink, marginBottom: 5 }}>{"Tasks for the team"} <span style={{ fontSize: 8, fontWeight: 700, color: "var(--c-yellow)", background: "var(--amber-soft)", borderRadius: 6, padding: "1px 5px", marginLeft: 3 }}>{"2"}</span></div>
               <div style={{ fontSize: 8.5, background: "#F6F6F9", borderRadius: 6, padding: "5px 7px", marginBottom: 4 }}><span style={{ fontWeight: 700 }}>{"Mentor reply delayed"}</span> · {"day 6 since request"}</div>
@@ -3007,7 +3433,7 @@ function MiniMock({ view, step }) {
   if (view === "teamlist") {
     if (step === 0 || step === 1) {
       return (
-        <MockChrome active="TEAM LIST" hiNav={false}
+        <MockChrome active="Team list" hiNav={false}
           subItems={[
             { label: "Portfolio companies" },
             { label: "Accelerator — Batch Ops", on: step === 1, hi: step === 1, hiLabel: "Click a division" },
@@ -3022,13 +3448,13 @@ function MiniMock({ view, step }) {
     }
     if (step === 2) {
       return (
-        <MockChrome active="TEAM LIST" hiNav={false}
+        <MockChrome active="Team list" hiNav={false}
           subItems={[{ label: "Portfolio companies" }, { label: "Accelerator — Batch Ops", on: true }]}>
           <div style={{ display: "flex", gap: 12 }}>
             <div style={{ width: 118, flexShrink: 0 }}>
               <div style={{ fontSize: 7.5, fontWeight: 800, color: T.faint, marginBottom: 6, textTransform: "uppercase", letterSpacing: ".03em" }}>{"Project list"}</div>
               <MockHi on label={"Click for a new project"}>
-                <div style={{ fontSize: 9, fontWeight: 700, color: "#fff", background: "linear-gradient(135deg,var(--c-red),var(--c-orange))", textAlign: "center", padding: "7px 0", borderRadius: 7 }}>{"+ Add new project"}</div>
+                <div style={{ fontSize: 9, fontWeight: 700, color: "#fff", background: "var(--accent-fill)", textAlign: "center", padding: "7px 0", borderRadius: 7 }}>{"+ Add new project"}</div>
               </MockHi>
               <MockHi on label={"Click a project"} style={{ marginTop: 6 }}>
                 <MockCard style={{ padding: 7 }}><div style={{ fontSize: 9.5, fontWeight: 700 }}>2026 Northwind Forge</div><div style={{ fontSize: 8, color: T.faint }}>{"45 teams"}</div></MockCard>
@@ -3043,7 +3469,7 @@ function MiniMock({ view, step }) {
       );
     }
     return (
-      <MockChrome active="TEAM LIST" hiNav={false}>
+      <MockChrome active="Team list" hiNav={false}>
         <div style={{ fontSize: 10, color: "var(--c-blue)", marginBottom: 6 }}>{"← Back to divisions"}</div>
         <div style={{ fontSize: 10.5, color: T.faint, marginBottom: 10 }}>{"Division"} <span style={{ color: "var(--c-blue)" }}>›</span> Batch Ops <span style={{ color: "var(--c-blue)" }}>›</span> 2026 Northwind Forge</div>
         <div style={{ display: "flex", gap: 12 }}>
@@ -3078,7 +3504,7 @@ function MiniMock({ view, step }) {
   if (view === "matching") {
     if (step === 0 || step === 1) {
       return (
-        <MockChrome active="MATCHING" hiNav={false}
+        <MockChrome active="Matching" hiNav={false}
           subItems={[
             { label: "Search entire pool" },
             { label: "Portfolio companies" },
@@ -3093,7 +3519,7 @@ function MiniMock({ view, step }) {
     }
     const stage = step;
     return (
-      <MockChrome active="MATCHING" hiNav={false}>
+      <MockChrome active="Matching" hiNav={false}>
         <div style={{ fontSize: 10, color: "var(--c-blue)", marginBottom: 8 }}>{"Division"} <span style={{ color: T.faint }}>›</span> Batch Ops <span style={{ color: T.faint }}>›</span> 2026 Northwind Forge</div>
         <div style={{ display: "flex", gap: 10 }}>
           <div style={{ width: "34%", display: "flex", flexDirection: "column", gap: 5 }}>
@@ -3115,7 +3541,7 @@ function MiniMock({ view, step }) {
                 <div style={{ fontSize: 8.5, color: T.faint, marginTop: 3 }}>{"Key insight: same Data Analytics sector…"}</div>
               </MockCard>
             </MockHi>
-            <MockHi on={stage === 5} label={"Confirm in the popup to send"}><div style={{ fontSize: 10.5, fontWeight: 700, color: "#fff", background: "var(--c-green)", textAlign: "center", padding: "8px 0", borderRadius: 7 }}>REQUEST MATCH</div></MockHi>
+            <MockHi on={stage === 5} label={"Confirm in the popup to send"}><div style={{ fontSize: 10.5, fontWeight: 700, color: "#fff", background: "var(--action)", textAlign: "center", padding: "8px 0", borderRadius: 7 }}>Request match</div></MockHi>
           </div>
         </div>
       </MockChrome>
@@ -3125,7 +3551,7 @@ function MiniMock({ view, step }) {
     const pills = [["Requested", "3"], ["Time proposed", "2"], ["Matched", "0"], ["Done", "0"]];
     if (step === 0) {
       return (
-        <MockChrome active="MEETINGS" hiNav={false}
+        <MockChrome active="Meetings" hiNav={false}
           subItems={[
             { label: "All" },
             { label: "Portfolio companies" },
@@ -3139,14 +3565,14 @@ function MiniMock({ view, step }) {
       );
     }
     return (
-      <MockChrome active="MEETINGS" hiNav={false}>
+      <MockChrome active="Meetings" hiNav={false}>
         <MockHi on={step === 1} label={"Request status"}>
           <div>
             <div style={{ display: "flex", gap: 12, marginBottom: 8 }}>
               {pills.map(([l, n]) => <div key={l} style={{ textAlign: "center" }}><div style={{ fontSize: 15, fontWeight: 800, color: T.ink }}>{n}</div><div style={{ fontSize: 7, color: T.faint, marginTop: 1 }}>{l}</div></div>)}
             </div>
             <div style={{ display: "flex", gap: 10, borderTop: "1px solid #E7E7EE", paddingTop: 6 }}>
-              {pills.map(([l], idx) => <span key={l} style={{ fontSize: 8, fontWeight: 700, color: idx === 0 ? "var(--c-red)" : T.faint, borderBottom: idx === 0 ? "2px solid var(--c-red)" : "2px solid transparent", paddingBottom: 4 }}>{l}</span>)}
+              {pills.map(([l], idx) => <span key={l} style={{ fontSize: 8, fontWeight: 700, color: idx === 0 ? "var(--tx)" : T.faint, borderBottom: idx === 0 ? "2px solid var(--tx)" : "2px solid transparent", paddingBottom: 4 }}>{l}</span>)}
             </div>
           </div>
         </MockHi>
@@ -3161,7 +3587,7 @@ function MiniMock({ view, step }) {
   }
   if (view === "directory") {
     return (
-      <MockChrome active="DIRECTORY" hiNav={false}>
+      <MockChrome active="Directory" hiNav={false}>
         <MockHi on={step === 0} label={"Search by name or industry"}><MockCard style={{ padding: 8, marginBottom: 8 }}><div style={{ fontSize: 10, color: T.faint }}>{"Name · CEO · Industry · Problem · Solution"}</div></MockCard></MockHi>
         <MockHi on={step === 1} label={"Click to expand details"}>
           <MockCard style={{ marginBottom: 6 }}>
@@ -3181,11 +3607,11 @@ function MiniMock({ view, step }) {
   if (view === "mail") {
     if (step === 1) {
       return (
-        <MockChrome active="MAIL" hiNav={false}>
+        <MockChrome active="Mail" hiNav={false}>
           <MockHi on label={"Pick a role from the tabs"}>
             <div style={{ display: "flex", gap: 14, borderBottom: "1px solid #E7E7EE", paddingBottom: 6 }}>
               {[["Mentors", true], ["Mentees", false], ["Staff", false]].map(([l, on]) => (
-                <span key={l} style={{ fontSize: 9, fontWeight: 700, color: on ? "var(--c-red)" : T.faint, paddingBottom: 6, borderBottom: on ? "2px solid var(--c-red)" : "2px solid transparent" }}>{l}</span>
+                <span key={l} style={{ fontSize: 9, fontWeight: 700, color: on ? "var(--tx)" : T.faint, paddingBottom: 6, borderBottom: on ? "2px solid var(--tx)" : "2px solid transparent" }}>{l}</span>
               ))}
             </div>
           </MockHi>
@@ -3198,15 +3624,15 @@ function MiniMock({ view, step }) {
     }
     if (step === 2) {
       return (
-        <MockChrome active="MAIL" hiNav={false}>
+        <MockChrome active="Mail" hiNav={false}>
           <MockHi on label={"Click to show failed only"}>
-            <div style={{ fontSize: 9.5, fontWeight: 700, color: "var(--c-red)", background: "#FEF2F2", borderRadius: 999, padding: "6px 12px", display: "inline-block" }}>{"Failed only"}</div>
+            <div style={{ fontSize: 9.5, fontWeight: 700, color: "var(--tx)", background: "var(--elev2)", borderRadius: 999, padding: "6px 12px", display: "inline-block" }}>{"Failed only"}</div>
           </MockHi>
         </MockChrome>
       );
     }
     return (
-      <MockChrome active="MAIL" hiNav={false}>
+      <MockChrome active="Mail" hiNav={false}>
         <MockHi on={step === 3 || step === 4} label={step === 4 ? "Go to the related meeting" : "Click to see the original"}>
           <MockCard style={{ padding: 9 }}>
             <div style={{ fontSize: 10, fontWeight: 700, color: T.ink, marginBottom: 4 }}>{"[Northwind Labs] Meeting request — please choose an available time"}</div>
@@ -3221,11 +3647,11 @@ function MiniMock({ view, step }) {
     const items = ["Backup & restore", "Uploaded files", "Team usage", "Recent activity", "Manage email copy", "External DB matching"];
     const activeIdx = step === 1 ? 0 : step === 2 ? 1 : step === 3 ? 4 : step === 4 ? 5 : -1;
     return (
-      <MockChrome active="ADMIN" hiNav={step === 0}>
+      <MockChrome active="Admin" hiNav={step === 0}>
         <div style={{ display: "flex", gap: 8 }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 4, width: 92 }}>
             {items.map((it, idx) => (
-              <div key={it} style={{ fontSize: 8, fontWeight: 700, padding: "5px 7px", borderRadius: 6, background: idx === activeIdx ? "var(--c-red)" : "#F6F6F9", color: idx === activeIdx ? "#fff" : T.muted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{it}</div>
+              <div key={it} style={{ fontSize: 8, fontWeight: 700, padding: "5px 7px", borderRadius: 6, background: idx === activeIdx ? "var(--tx)" : "#F6F6F9", color: idx === activeIdx ? "#fff" : T.muted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{it}</div>
             ))}
           </div>
           <MockCard style={{ flex: 1, padding: 8 }}>
@@ -3243,7 +3669,7 @@ function OnboardingModal({ view, steps, onClose }) {
   const close = () => onClose(dontShow);
   return (
     <div className="mc-onbwrap" onClick={close}>
-      <div className="mc-onbbox wide" onClick={e => e.stopPropagation()}>
+      <div className="mc-onbbox wide" role="dialog" aria-modal="true" onClick={e => e.stopPropagation()}>
         <button className="mc-onbskip" onClick={close}>{"Close ✕"}</button>
         <div className="mc-onbhd" style={{marginBottom:16}}>{"How to use this screen"}</div>
         <div className="mc-onballsteps">
@@ -3276,13 +3702,13 @@ function OnboardingModal({ view, steps, onClose }) {
 const HEADER_TOUR_STEPS = [
   { sel:'.mc-sidebar-nav', shape:"rect", title:"Menu",
     list:[
-      {k:"HOME",      en:"Today's tasks and overall status"},
-      {k:"TEAM LIST", en:"Manage applicant teams by division and project"},
-      {k:"MATCHING",  en:"Pick a team and rank its mentors"},
-      {k:"MEETINGS",  en:"Scheduling and meeting notes after a match"},
-      {k:"MAIL",      en:"Auto-sent emails and delivery failures"},
-      {k:"DIRECTORY", en:"Search portfolio company and team info"},
-      {k:"ADMIN",     en:"Backup, activity log, mail copy (admins)"},
+      {k:"Home",      en:"Today's tasks and overall status"},
+      {k:"Team list", en:"Manage applicant teams by division and project"},
+      {k:"Matching",  en:"Pick a team and rank its mentors"},
+      {k:"Meetings",  en:"Scheduling and meeting notes after a match"},
+      {k:"Mail",      en:"Auto-sent emails and delivery failures"},
+      {k:"Directory", en:"Search portfolio company and team info"},
+      {k:"Admin",     en:"Backup, activity log, mail copy (admins)"},
     ] },
   { sel:'[data-tour="search"]', shape:"rect", title:"Global search (K)", text:"Type a company or screen name to jump straight there." },
   { sel:'[data-tour="dbstatus"]', shape:"rect", title:"Storage", text:"Green means your edits are being saved to this browser. They never leave it." },
@@ -3351,7 +3777,7 @@ function HeaderTour({ onClose }) {
       <svg className="mc-tourlines">
         {boxes.map((b, i) => (
           <line key={i} x1={b.lineX1} y1={b.lineY1} x2={b.lineX2} y2={b.lineY2}
-            stroke="rgba(255,138,61,.6)" strokeWidth="2" strokeDasharray="4 3" />
+            stroke="color-mix(in srgb,var(--accent) 60%,transparent)" strokeWidth="2" strokeDasharray="4 3" />
         ))}
       </svg>
       {boxes.map((b, i) => (
@@ -3379,7 +3805,7 @@ function HeaderTour({ onClose }) {
 
 const SEARCH_FAQ=[
   { keys:["backup","restore","rollback"], q:"How many cohort backups are kept?",
-    a:"One restore point plus the state from just before the last restore. Older ones are pruned automatically. Roll back from the ADMIN screen." },
+    a:"One restore point plus the state from just before the last restore. Older ones are pruned automatically. Roll back from the Admin screen." },
   { keys:["match","matching","score","rank","ranking"], q:"How does matching work?",
     a:"Hard filters first (batch, investment status, exclusions), then every surviving candidate is scored on five axes and reranked. Industry alignment carries the most weight, and candidates in a different industry are penalised even when they share vocabulary." },
   { keys:["ai","model","llm","gpt"], q:"Does this call a language model?",
@@ -3418,8 +3844,8 @@ function SmartSearchTray({q}){
 }
 
 const MINI_TOPICS = {
-  homeStartMatching: { title: "START MATCHING", brief: true, description: "Opens the matching screen: pick one applicant team and the console ranks the ten mentors that fit it best. You drill down division → project → team." },
-  homeDirectory: { title: "Browse the directory", brief: true, description: "Opens DIRECTORY, where you can search and read portfolio-company and applicant profiles without running a match." },
+  homeStartMatching: { title: "Start matching", brief: true, description: "Opens the matching screen: pick one applicant team and the console ranks the ten mentors that fit it best. You drill down division → project → team." },
+  homeDirectory: { title: "Browse the directory", brief: true, description: "Opens Directory, where you can search and read portfolio-company and applicant profiles without running a match." },
   cohort: { title: "Cohorts", brief: true, description: "A cohort groups applicant teams by programme. The division comes from a fixed list; the project name is typed in each time. Creating a cohort does not add teams — add them afterwards." },
   matchingCohortPicker: { title: "Cohort filter", brief: true, description: "Narrows the applicant list to one programme so the team you want is easier to find. Cohorts are grouped by division and sorted by project name. Choose \"All\" to see every applicant at once." },
   mode: { title: "Matching criterion", brief: true, description: "This version ranks on industry alone. Mentors whose major industry category matches the applicant's are surfaced first; the other four axes are still scored and visible, they just do not drive the order." },
@@ -3433,12 +3859,13 @@ const MINI_TOPICS = {
   exclWriteOff: { title: "Exclude written-off companies", brief: true, description: "Drops companies the fund has written off." },
   exclExited: { title: "Exclude exited companies", brief: true, description: "Drops companies that have exited. Their teams have usually moved on." },
   exclMock: { title: "Exclude unverified profiles", brief: true, description: "Drops companies whose problem/solution/target are still placeholder text. Scoring them is guesswork." },
+  exclLowCap: { title: "Exclude mentors at capacity", brief: true, description: "Each mentor sets how many teams they can take. Drops mentors whose open and confirmed matches already reach that number." },
   exclNoSlab: { title: "Exclude companies with no investment record", brief: true, description: "Drops companies that do not appear in the fund tracker at all. Left on, they stay in the list but carry a small penalty." },
   aiRank: { title: "Ranking", brief: true, description: "Everything that clears the hard filters is scored — there is no pre-selection step, because a bad shortlist hides good candidates from the ranker. Each candidate gets a written rationale before a score, which you can read under \"Score details\"." },
   aiScore: { title: "What the score means", brief: true, description: "A 0-100 fit score built from five axes (industry, solution, problem, target, experience), weighted by the criteria you selected, blended 70:30 with the overall judgement. Candidates in a different industry, or with no classification at all, carry a penalty — which is why a top match scoring in the 50s can still be the best available." },
   matchQuery: { title: "What matters here", brief: true, description: "Free text describing what this team actually needs. It is compared against every candidate's own description and nudges the ranking toward matches on that specific point." },
   insight: { title: "Insights", brief: true, description: "One line per axis explaining where these two companies meet and where they diverge, derived from both profiles. Where there is nothing honest to say, the line is left out rather than filled in." },
-  requestMatch: { title: "REQUEST MATCH", brief: true, description: "This does not send anything on its own. A dialog opens showing both email addresses; the request only goes out after you confirm there. Check the addresses first." },
+  requestMatch: { title: "Request match", brief: true, description: "This does not send anything on its own. A dialog opens showing both email addresses; the request only goes out after you confirm there. Check the addresses first." },
   addApplicant: { title: "Add a team", brief: true, description: "Adds one team to the selected cohort, with the full form. For several teams at once use \"Add multiple\" instead. Duplicate company names within a division are flagged before saving." },
   bulkAdd: { title: "Add multiple at once", brief: true, description: "Paste a table copied from a spreadsheet, or upload a CSV/XLSX directly, and it is split into individual teams. Columns are matched by header, so order does not matter. Everything is previewed — with duplicates and missing required fields marked — before anything is saved." },
   dropFile: { title: "Fill from a file", brief: true, description: "Drop an application file here and the company, problem and solution fields are filled in. If you have no file, type into the fields below instead." },
@@ -3463,10 +3890,71 @@ const MINI_TOPICS = {
 };
 
 const HINT_BUBBLE_W = 260;
+/* Keyboard behaviour shared by every modal and the help panel.
+   - Escape closes the topmost one (through its own close path).
+   - Tab stays inside an open modal.
+   - Focus moves into a modal when it opens and goes back to where it was when it closes.
+   Done once here rather than in each of the eight dialogs, so a new dialog that
+   uses the same overlay class gets the behaviour too. */
+const MODAL_SEL = ".mc-noteoverlay, .mc-onbwrap";
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+function topModal(){ const all=document.querySelectorAll(MODAL_SEL); return all[all.length-1]||null; }
+function useDialogKeyboard(){
+  useEffect(()=>{
+    const returnTo=[];
+    const prepare=(overlay)=>{
+      const box=overlay.querySelector('[role="dialog"]')||overlay.firstElementChild;
+      if(!box) return;
+      if(!box.hasAttribute("aria-labelledby")&&!box.hasAttribute("aria-label")){
+        const hd=box.querySelector(".mc-notehd, .mc-onbhd");
+        if(hd){ hd.id=hd.id||("mc-dlg-"+Math.random().toString(36).slice(2,8)); box.setAttribute("aria-labelledby",hd.id); }
+      }
+      returnTo.push(document.activeElement);
+      const first=box.querySelector("[autofocus]")||box.querySelector("input,select,textarea")||box.querySelector(FOCUSABLE);
+      (first||box).focus?.({preventScroll:true});
+    };
+    const obs=new MutationObserver(muts=>{
+      for(const m of muts){
+        m.addedNodes.forEach(n=>{ if(n.nodeType!==1) return;
+          (n.matches?.(MODAL_SEL)?[n]:[...n.querySelectorAll?.(MODAL_SEL)||[]]).forEach(prepare); });
+        m.removedNodes.forEach(n=>{ if(n.nodeType!==1) return;
+          if(n.matches?.(MODAL_SEL)||n.querySelector?.(MODAL_SEL)){
+            const el=returnTo.pop(); if(el&&document.contains(el)) el.focus?.({preventScroll:true}); } });
+      }
+    });
+    obs.observe(document.body,{childList:true,subtree:true});
+    const onKey=e=>{
+      const modal=topModal();
+      if(e.key==="Escape"){
+        if(modal){ e.preventDefault(); modal.click(); return; }
+        const help=document.querySelector(".mc-sidehelp .mc-helpx");
+        if(help){ e.preventDefault(); help.click(); }
+        return;
+      }
+      if(e.key==="Tab"&&modal){
+        const items=[...modal.querySelectorAll(FOCUSABLE)].filter(x=>x.offsetParent!==null);
+        if(!items.length){ e.preventDefault(); return; }
+        const first=items[0], last=items[items.length-1];
+        if(!modal.contains(document.activeElement)){ e.preventDefault(); first.focus(); }
+        else if(e.shiftKey&&document.activeElement===first){ e.preventDefault(); last.focus(); }
+        else if(!e.shiftKey&&document.activeElement===last){ e.preventDefault(); first.focus(); }
+      }
+    };
+    document.addEventListener("keydown",onKey);
+    return ()=>{ obs.disconnect(); document.removeEventListener("keydown",onKey); };
+  },[]);
+}
+/* Tooltip timing. The first hover waits a beat so passing the pointer over a
+   marker doesn't flash a note. Once one note has been open, the next opens at
+   once and without animation, so scanning a row of markers stays quick.
+   Keyboard focus and clicks never wait. */
+const TIP_DELAY = 350, TIP_WARM_MS = 400;
+let tipsOpen = 0, lastTipClosed = 0;
 function useHoverTip() {
   const [pos, setPos] = useState(null);
   const ref = useRef(null);
-  const show = () => {
+  const timer = useRef(null);
+  const place = (instant) => {
     const el = ref.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
@@ -3474,17 +3962,32 @@ function useHoverTip() {
     left = Math.max(8, Math.min(left, window.innerWidth - HINT_BUBBLE_W - 8));
     const spaceBelow = window.innerHeight - r.bottom;
     const flip = spaceBelow < 140 && r.top > spaceBelow;
-    setPos({ top: flip ? r.top - 8 : r.bottom + 8, left, flip });
+    // Where the trigger sits inside the bubble, so it grows out of the marker.
+    const originX = Math.round(Math.max(0, Math.min(HINT_BUBBLE_W, r.left + r.width / 2 - left)));
+    setPos({ top: flip ? r.top - 8 : r.bottom + 8, left, flip, originX, instant });
   };
-  const hide = () => setPos(null);
+  const show = (e) => {
+    clearTimeout(timer.current);
+    const warm = tipsOpen > 0 || Date.now() - lastTipClosed < TIP_WARM_MS;
+    if (e && e.type === "mouseenter" && !warm) timer.current = setTimeout(() => place(false), TIP_DELAY);
+    else place(warm);
+  };
+  const hide = () => { clearTimeout(timer.current); setPos(null); };
+  const open = !!pos;
+  useEffect(() => {
+    if (!open) return;
+    tipsOpen++;
+    return () => { tipsOpen--; lastTipClosed = Date.now(); };
+  }, [open]);
+  useEffect(() => () => clearTimeout(timer.current), []);
   return { ref, pos, show, hide };
 }
 function HoverBubble({ pos, children }) {
   if (!pos) return null;
   const bubble = (
-    <span className="mc-hhbubble-fx" style={ pos.flip
-      ? { bottom: window.innerHeight - pos.top, left: pos.left, width: HINT_BUBBLE_W }
-      : { top: pos.top, left: pos.left, width: HINT_BUBBLE_W } }>
+    <span className="mc-hhbubble-fx" data-instant={pos.instant ? "" : undefined} style={ pos.flip
+      ? { bottom: window.innerHeight - pos.top, left: pos.left, width: HINT_BUBBLE_W, transformOrigin: `${pos.originX}px 100%` }
+      : { top: pos.top, left: pos.left, width: HINT_BUBBLE_W, transformOrigin: `${pos.originX}px 0` } }>
       {children}
     </span>
   );
@@ -3497,13 +4000,36 @@ function resolveI18nField(v) {
 }
 function MiniHelp({ topic }) {
   const { ref, pos, show, hide } = useHoverTip();
+  const id = useId();
   const text = resolveI18nField(topic?.description) || resolveI18nField(topic?.title) || "";
+  const title = resolveI18nField(topic?.title) || "this setting";
+  // A real button: hover, focus or a press shows the note; Escape or leaving
+  // closes it. The note text is always in the DOM for screen readers.
   return (
     <span style={{ display: "inline-flex", verticalAlign: "middle" }}>
-      <span ref={ref} className="mc-minibtn" role="button" tabIndex={0}
-        onMouseEnter={show} onMouseLeave={hide} onFocus={show} onBlur={hide}>?</span>
+      <button type="button" ref={ref} className="mc-minibtn" aria-label={`About ${title}`}
+        aria-describedby={id} aria-expanded={!!pos}
+        onMouseEnter={show} onMouseLeave={hide} onFocus={show} onBlur={hide}
+        onClick={e=>{ e.preventDefault(); e.stopPropagation(); show(); }}
+        onKeyDown={e=>{ if(e.key==="Escape"&&pos){ e.stopPropagation(); hide(); } }}>?</button>
+      <span id={id} hidden>{text}</span>
       <HoverBubble pos={pos}>{text}</HoverBubble>
     </span>
+  );
+}
+/* A result-card signal. Its explanation shows on hover and on keyboard focus,
+   and is exposed to screen readers as the tag's description. */
+function SigTag({ k, tip, children }) {
+  const { ref, pos, show, hide } = useHoverTip();
+  const id = useId();
+  if (!tip) return <span className={"mc-sig " + k}>{children}</span>;
+  return (
+    <>
+      <span ref={ref} className={"mc-sig " + k} tabIndex={0} aria-describedby={id}
+        onMouseEnter={show} onMouseLeave={hide} onFocus={show} onBlur={hide}>{children}</span>
+      <span id={id} hidden>{tip}</span>
+      <HoverBubble pos={pos}>{tip}</HoverBubble>
+    </>
   );
 }
 function Hint({ text, children }) {
@@ -3696,8 +4222,8 @@ function AdminPage({updatedBy,adminSection,setAdminSection,onSectionsMeta}) {
   return (
     <main className="mc-main">
       <div className="mc-admhead">
-        <span className="mc-admhead-eyebrow">ADMIN</span>
-        <h1 className="mc-drillhead">{SECTIONS.find(s=>s.key===adminSection)?.label||"ADMIN"}</h1>
+        <span className="mc-admhead-eyebrow">Admin</span>
+        <h1 className="mc-drillhead">{SECTIONS.find(s=>s.key===adminSection)?.label||"Admin"}</h1>
         <p className="mc-drillsub">{t("admin.desc."+adminSection)}</p>
       </div>
 
@@ -3873,7 +4399,7 @@ function AdminPage({updatedBy,adminSection,setAdminSection,onSectionsMeta}) {
                       {(()=>{ const m=mailTplBody.match(/"([^"]+)"\s*button/); const ctaLabel=m?m[1]+" →":"View →";
                         return (
                           <div style={{marginTop:22}}>
-                            <a href="#" onClick={e=>e.preventDefault()} style={{display:'inline-block',background:'#FF5C5C',color:'#fff',textDecoration:'none',fontWeight:700,fontSize:14,padding:'12px 22px',borderRadius:8}}>{ctaLabel}</a>
+                            <a href="#" onClick={e=>e.preventDefault()} style={{display:'inline-block',background:'#3B5BDB',color:'#fff',textDecoration:'none',fontWeight:700,fontSize:14,padding:'12px 22px',borderRadius:8}}>{ctaLabel}</a>
                             <div style={{fontSize:11,color:'#9AA0AA',marginTop:10,wordBreak:'break-all'}}>{"If the button doesn't open, copy this address:"}<br/>{window.location.origin}/schedule/&lt;token&gt;</div>
                           </div>
                         );
@@ -3900,70 +4426,16 @@ const STATUS_EXPLAIN = {
   "Cancelled": "This request has been cancelled.",
 };
 
-function onboardSeen(id){ try{ return localStorage.getItem("mc_onboard_"+id)==="1"; }catch(e){ return true; } }
-function onboardMarkSeen(id){ try{ localStorage.setItem("mc_onboard_"+id,"1"); }catch(e){} }
-const TourActiveContext = createContext(false);
-function FirstVisitSpotlight({id,text,children}){
-  const [seen,setSeen]=useState(()=>onboardSeen(id));
-  const tourActive=useContext(TourActiveContext);
-  if(seen||tourActive) return children;
-  const dismiss=()=>{ onboardMarkSeen(id); setSeen(true); };
-  return (
-    <span className="mc-spotlight-wrap" onClickCapture={dismiss}>
-      <span className="mc-spotlight-ring">{children}</span>
-      <span className="mc-spotlight-bubble" onClick={e=>e.stopPropagation()}>
-        <span>{text}</span>
-        <button type="button" className="mc-spotlight-x" onClick={dismiss}>{"Got it"}</button>
-      </span>
-    </span>
-  );
-}
-function OnboardChecklist({items,onDismiss}){
-  return (
-    <div className="mc-checklist">
-      <div className="mc-checklist-h">New here? Try this order<button type="button" className="mc-checklist-close" onClick={onDismiss}>×</button></div>
-      {items.map((it,i)=>(
-        <div key={i} className={"mc-checklist-item"+(it.done?" done":"")}>
-          <span className="mc-checklist-box">{it.done?"":i+1}</span>
-          <span>{it.label}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-function useIdleNudge(enabled,seconds){
-  const [show,setShow]=useState(false);
-  useEffect(()=>{
-    if(!enabled){ setShow(false); return; }
-    let timer=null;
-    const isBusy=()=>{
-      if(document.hidden) return true;
-      const el=document.activeElement;
-      if(el&&(el.tagName==="INPUT"||el.tagName==="TEXTAREA"||el.isContentEditable)) return true;
-      if(document.querySelector(".mc-dragover")) return true;
-      return false;
-    };
-    const reset=()=>{
-      setShow(false);
-      if(timer) clearTimeout(timer);
-      timer=setTimeout(()=>{ if(!isBusy()) setShow(true); },seconds*1000);
-    };
-    reset();
-    const evs=["mousedown","keydown","scroll","touchstart","visibilitychange"];
-    evs.forEach(ev=>window.addEventListener(ev,reset));
-    return ()=>{ if(timer) clearTimeout(timer); evs.forEach(ev=>window.removeEventListener(ev,reset)); };
-  },[enabled,seconds]);
-  return [show,()=>setShow(false)];
+/* A card-sized click target that also works from the keyboard. Used where the
+   target holds block content (lists, headings) that a <button> cannot contain. */
+function pressable(fn){
+  return { role:"button", tabIndex:0, onClick:fn,
+    onKeyDown:e=>{ if(e.target!==e.currentTarget) return;
+      if(e.key==="Enter"||e.key===" "){ e.preventDefault(); fn(); } } };
 }
 
 function Home({alumni,cohorts,requests=[],matches=[],go,onOpenTodo}){
-  const [checklistDismissed,setChecklistDismissed]=useState(()=>onboardSeen("home-checklist"));
-  const tourActive=useContext(TourActiveContext);
   const totalApps=cohorts.reduce((n,c)=>n+c.applicants.length,0);
-  const stats=[
-    {n:alumni.length,l:t("home.stat.portfolio"),s:t("home.stat.portfolioSub")},
-    {n:totalApps,l:t("home.stat.teams"),s:t("home.stat.teamsSub")},
-  ];
 
   const needsAttn=requests.filter(r=>r.status==="Stuck").length;
   const waitingMentor=requests.filter(r=>r.status==="Requested").length;
@@ -4013,12 +4485,10 @@ function Home({alumni,cohorts,requests=[],matches=[],go,onOpenTodo}){
   return (
     <div className="mc-home">
       <div className="mc-hero">
-        <img src={LOGO} className="mc-herologo" alt=""/>
         <div className="mc-hero-row">
           <h1>{t("home.heroTitle")}</h1>
           <div className="mc-hero-sub">{t("home.heroSub")}</div>
           <div className="mc-demobar mc-herodemo">
-            <span className="mc-demopill">DEMO</span>
             <span>
               <b>Every company, person, email address and meeting in this console is invented.</b>{" "}
               Matching runs on a deterministic local engine — no language model is called, and nothing
@@ -4027,39 +4497,50 @@ function Home({alumni,cohorts,requests=[],matches=[],go,onOpenTodo}){
           </div>
         </div>
         <div className="mc-hero-cta">
-          <FirstVisitSpotlight id="home-start-matching" text="Start here. Pick one applicant team and the console ranks the ten mentors that fit it best.">
-            <button className="mc-cta" onClick={()=>go('matching')}>START MATCHING →</button>
-          </FirstVisitSpotlight>
+            <button className="mc-cta" onClick={()=>go('matching')}>Start matching →</button>
           <MiniHelp topic={MINI_TOPICS.homeStartMatching}/>
         </div>
       </div>
-      {requests.length===0&&matches.length===0&&!checklistDismissed&&!tourActive&&(
-        <OnboardChecklist onDismiss={()=>{onboardMarkSeen("home-checklist");setChecklistDismissed(true);}} items={[
-          {label:"Press START MATCHING and pick a team",done:false},
-          {label:"Open one of the ten ranked mentors",done:false},
-          {label:"Send a meeting request (REQUEST MATCH)",done:requests.length>0},
-        ]}/>
-      )}
-      <div className="mc-stats">
-        {stats.map(s=>(
-          <div className="mc-stat" key={s.l}>
-            <div className="n">{s.n}</div>
-            <div className="l">{s.l}</div>
-            <div className="s">{s.s}</div>
-          </div>
-        ))}
+      <div className="mc-kpis">
+        <div className="mc-kpi">
+          <div className="l">{t("home.stat.portfolio")}</div>
+          <div className="n">{alumni.length.toLocaleString("en-US")}</div>
+          <div className="s">{t("home.stat.portfolioSub")}</div>
+        </div>
+        <div className="mc-kpi">
+          <div className="l">{t("home.stat.teams")}</div>
+          <div className="n">{totalApps.toLocaleString("en-US")}</div>
+          <div className="s">{t("home.stat.teamsSub")}</div>
+        </div>
+        <div className="mc-kpi is-link" {...pressable(()=>go('scheduling'))} aria-label={`${t("home.card.inProgress")}: ${inProgress}. Open Meetings`}>
+          <div className="l">{t("home.card.inProgress")}</div>
+          <div className="n">{inProgress}</div>
+          <div className="s">{waitingMentor} awaiting mentor · {waitingConfirm} awaiting time{needsAttn>0&&<> · <span className="warn">{needsAttn} {t("home.card.needCoord").toLowerCase()}</span></>}</div>
+        </div>
+        <div className="mc-kpi is-link" {...pressable(()=>go('scheduling'))} aria-label={`${t("home.card.done")}: ${confirmed+doneCount}. Open Meetings`}>
+          <div className="l">{t("home.card.done")}</div>
+          <div className="n">{confirmed+doneCount}</div>
+          <div className="s">{confirmed} time confirmed · {doneCount} met</div>
+        </div>
+        <div className="mc-kpi is-link" {...pressable(()=>go('scheduling'))} aria-label={`${t("home.card.upcoming")}: ${upcoming.length}. Open Meetings`}>
+          <div className="l">{t("home.card.upcoming")}</div>
+          <div className="n">{upcoming.length}</div>
+          <div className="s">{upcomingThisWeek} this week</div>
+        </div>
       </div>
 
+      <div className="mc-homecols">
+      <div className="mc-homemain">
       {actionItems.length>0&&(()=>{
         const picList=actionItems.slice(0,8).map(a=>picContactsDisplay(a.r));
         const sharedPic=picList.every(p=>p===picList[0])?picList[0]:null;
         return (
         <div className="mc-actions">
-          <div className="mc-actions-h">{t("home.actions.h")} <span className="mc-actions-count">{actionItems.length}{t("home.actions.count")}</span>
+          <div className="mc-actions-h"><h2 style={{whiteSpace:"nowrap"}}>{t("home.actions.h")}</h2> <span className="mc-actions-count">{actionItems.length}{t("home.actions.count")}</span>
             {sharedPic&&<span className="mc-actions-sharedpic">{t("home.actions.pic")} {sharedPic}</span>}</div>
           <div className="mc-actions-list">
             {actionItems.slice(0,8).map((a,i)=>(
-              <div key={a.r.id+':'+a.kind} className="mc-actions-item" onClick={()=>onOpenTodo?onOpenTodo(a.r.id):go('scheduling')}>
+              <div key={a.r.id+':'+a.kind} className="mc-actions-item" {...pressable(()=>onOpenTodo?onOpenTodo(a.r.id):go('scheduling'))}>
                 <span className="mc-actions-emoji">{a.emoji}</span>
                 <div className="mc-actions-body">
                   <div className="mc-actions-kind">{a.kind} · {a.r.menteeCompany}↔{a.r.mentorCompany}</div>
@@ -4071,63 +4552,79 @@ function Home({alumni,cohorts,requests=[],matches=[],go,onOpenTodo}){
           </div>
           {actionItems.length>8&&(
             <button type="button" className="mc-actions-more" onClick={()=>go('scheduling')}>
-              {`${actionItems.length-8} more — see all in MEETINGS →`}
+              {`${actionItems.length-8} more — see all in Meetings →`}
             </button>
           )}
         </div>
         );
       })()}
 
-      <div className="mc-homegrid">
-        <div className="mc-homecard" onClick={()=>go('scheduling')}>
-          <div className="mc-homecard-h">{t("home.card.inProgress")}</div>
-          <div className="mc-homecard-n">{inProgress}</div>
-          <div className="mc-homecard-b">
-            <span>{t("home.card.waitMentor")} {waitingMentor}</span>
-            <span>{t("home.card.waitConfirm")} {waitingConfirm}</span>
-            {needsAttn>0&&<span className="warn">{t("home.card.needCoord")} {needsAttn}</span>}
-          </div>
+      <section className="mc-homesec" aria-labelledby="mc-h-upcoming">
+        <div className="mc-homesec-h">
+          <h2 id="mc-h-upcoming">{t("home.card.upcoming")}</h2>
+          <span className="meta">{upcomingThisWeek} this week</span>
+          <button type="button" className="mc-homesec-link" onClick={()=>go('scheduling')}>{"Meetings →"}</button>
         </div>
-        <div className="mc-homecard" onClick={()=>go('scheduling')}>
-          <div className="mc-homecard-h">{t("home.card.done")}</div>
-          <div className="mc-homecard-n">{confirmed+doneCount}</div>
-          <div className="mc-homecard-b">
-            <span>{t("home.card.timeConfirmed")} {confirmed}</span>
-            <span>{t("home.card.meetingDone")} {doneCount}</span>
-          </div>
+        {upcoming.length===0
+          ? <div className="mc-homesec-empty">{t("home.card.noUpcoming")}</div>
+          : <ul className="mc-hrows">
+              {upcoming.slice(0,5).map(r=>(
+                <li key={r.id} className="mc-hrow" {...pressable(()=>onOpenTodo?onOpenTodo(r.id):go('scheduling'))}>
+                  <span className="pair">{r.menteeCompany}<span className="sep" aria-hidden="true">↔</span>{r.mentorCompany}</span>
+                  <span className="when">{slotLabel(r.finalSlot)}</span>
+                </li>
+              ))}
+            </ul>}
+      </section>
+      </div>
+
+      <section className="mc-homesec mc-homeside" aria-labelledby="mc-h-divs">
+        <div className="mc-homesec-h">
+          <h2 id="mc-h-divs">{t("home.card.byDivision")}</h2>
+          <span className="meta">Teams</span>
+          <button type="button" className="mc-homesec-link" onClick={()=>go('teamlist')}>{"Team list →"}</button>
         </div>
-        <div className="mc-homecard" onClick={()=>go('scheduling')}>
-          <div className="mc-homecard-h">{t("home.card.upcoming")}</div>
-          <div className="mc-homecard-n">{upcoming.length}</div>
-          <div className="mc-homecard-b" style={{marginTop:0,marginBottom:upcoming.length?8:0}}>
-            <span>{t("home.card.thisWeek")} {upcomingThisWeek}{t("home.actions.count")}</span>
-          </div>
-          {upcoming.length===0
-            ? <div className="mc-homecard-empty">{t("home.card.noUpcoming")}</div>
-            : <div className="mc-homecard-divs">
-                {upcoming.slice(0,5).map(r=>(
-                  <div key={r.id} className="mc-homecard-divrow">
-                    <span className="mc-homecard-divname">{r.menteeCompany}↔{r.mentorCompany}</span>
-                    <span className="mc-homecard-divn">{slotLabel(r.finalSlot)}</span>
-                  </div>
-                ))}
-              </div>}
-        </div>
-        <div className="mc-homecard" onClick={()=>go('teamlist')}>
-          <div className="mc-homecard-h">{t("home.card.byDivision")}</div>
-          {divStats.length===0
-            ? <div className="mc-homecard-empty">{t("home.card.noTeams")}</div>
-            : <div className="mc-homecard-divs">
-                {divStats.slice(0,5).map(s=>(
-                  <div key={s.division} className="mc-homecard-divrow">
-                    <span className="mc-homecard-divname">{s.division}</span>
-                    <span className="mc-homecard-divn">{s.projectCount} {s.projectCount===1?"project":"projects"} · {s.teamCount} {s.teamCount===1?"team":"teams"}</span>
-                  </div>
-                ))}
-              </div>}
-        </div>
+        {divStats.length===0
+          ? <div className="mc-homesec-empty">{t("home.card.noTeams")}</div>
+          : <DivisionBars rows={divStats} onOpen={()=>go('teamlist')}/>}
+      </section>
       </div>
     </div>
+  );
+}
+
+/* Registrations by division: ranked horizontal bars in one hue, largest first.
+   Every value is printed at its bar's tip; hover or focus adds the project count
+   and share, and a hidden table carries the same figures for screen readers. */
+function DivisionBars({rows,onOpen}){
+  const max=Math.max(1,...rows.map(r=>r.teamCount));
+  const total=rows.reduce((n,r)=>n+r.teamCount,0)||1;
+  return (
+    <div className="mc-dbars">
+      <ul className="mc-dbars-list" aria-hidden="true">
+        {rows.map(r=><DivisionBar key={r.division} r={r} pct={r.teamCount/max} share={r.teamCount/total} onOpen={onOpen}/>)}
+      </ul>
+      <table className="mc-vh">
+        <caption>{"Registered teams by division"}</caption>
+        <thead><tr><th scope="col">{"Division"}</th><th scope="col">{"Teams"}</th><th scope="col">{"Projects"}</th></tr></thead>
+        <tbody>{rows.map(r=><tr key={r.division}><th scope="row">{r.division}</th><td>{r.teamCount}</td><td>{r.projectCount}</td></tr>)}</tbody>
+      </table>
+    </div>
+  );
+}
+function DivisionBar({r,pct,share,onOpen}){
+  const { ref, pos, show, hide } = useHoverTip();
+  return (
+    <li ref={ref} className="mc-dbar" onMouseEnter={show} onMouseLeave={hide} onClick={onOpen}>
+      <span className="name">{r.division}</span>
+      <span className="track">
+        <span className="fill" style={{width:`calc((100% - 3.5em) * ${pct.toFixed(4)})`}}/>
+        <span className="v">{r.teamCount.toLocaleString("en-US")}</span>
+      </span>
+      <HoverBubble pos={pos}>
+        <b>{r.teamCount.toLocaleString("en-US")} {r.teamCount===1?"team":"teams"}</b>{` · ${r.projectCount} ${r.projectCount===1?"project":"projects"} · ${Math.round(share*100)}% of registrations`}
+      </HoverBubble>
+    </li>
   );
 }
 
@@ -4365,7 +4862,7 @@ function DirDetail({rec,kind,onSave,sorted,sortState,onSort,alumMatches,appMatch
             {blocks}
             {noSummary&&(
               <div style={{marginTop:hasAny?12:0,fontSize:12,color:'var(--faint)',lineHeight:1.7}}>
-                {"No summary yet — run \"Prepare matching data\" on the MATCHING screen to fill in the problem, solution and target summaries here."}
+                {"No summary yet — run \"Prepare matching data\" on the Matching screen to fill in the problem, solution and target summaries here."}
               </div>
             )}
             {raws.map(([label,text])=>(
@@ -4467,7 +4964,7 @@ function DirDetail({rec,kind,onSave,sorted,sortState,onSort,alumMatches,appMatch
         const entries=getEntries?getEntries(noteEdit.appId,noteEdit.alumId):[];
         return (
         <div className="mc-noteoverlay" onClick={()=>setNoteEdit(null)}>
-          <div className="mc-notebox" onClick={e=>e.stopPropagation()}>
+          <div className="mc-notebox" role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}>
             <div className="mc-notehd">{"Meeting notes"} · <b>{noteEdit.alumCompany}</b> <span style={{color:'var(--faint)'}}>↔</span> <b>{noteEdit.appCompany}</b></div>
             <div className="mc-notesub">{"This is the shared meeting notes for this mentor–mentee match. Each note is timestamped, and the same record shows up from either company's card."}</div>
             {entries.length===0
@@ -4527,9 +5024,11 @@ function DirDetail({rec,kind,onSave,sorted,sortState,onSort,alumMatches,appMatch
     </div>
   );
 }
-function normalizeCompanyKey(name){
-  return String(name||"").replace(/\b(inc|llc|ltd|limited|corp|co)\b\.?/gi,"").replace(/[\s.,&·-]/g,"").toLowerCase().trim();
-}
+// How many teams a mentor can take. Each mentor record carries its own
+// number; records without one fall back to the programme default.
+const DEFAULT_MENTOR_CAP=3;
+function mentorCap(a){return typeof a?.mentorCapacity==="number"?a.mentorCapacity:DEFAULT_MENTOR_CAP;}
+
 const INVEST_STATUS_LABEL={live:"Active",writeoff:"Written off"};
 function InvestStatusBadge({invest}){
   if(!invest) return null;
@@ -4555,7 +5054,6 @@ function Directory({alumni,cohorts,editAlum,updateApplicant,focus,clearFocus,mat
   const [sorted,setSorted]=useState({});              // {id:{problem,solution,target,history}} verbatim re-bucketed
   const [sortState,setSortState]=useState({});        // {id:'loading'|'error'|'done'}
   // Persist verbatim re-sort across reloads (per-viewer). Load on mount; save (debounced) on change.
-  const [dirHydrated,setDirHydrated]=useState(false);
   useEffect(()=>{
     let go=true;
     (async()=>{
@@ -4565,7 +5063,6 @@ function Directory({alumni,cohorts,editAlum,updateApplicant,focus,clearFocus,mat
           if(go && Object.keys(soShared).length) setSorted(prev=>({...prev,...soShared}));
         }
       }catch(e){}
-      if(go) setDirHydrated(true);
     })();
     return ()=>{go=false;};
   },[]);
@@ -4658,7 +5155,7 @@ function Directory({alumni,cohorts,editAlum,updateApplicant,focus,clearFocus,mat
     <div className="mc-dir">
       {onBackToMatching&&<button className="mc-backfloat" onClick={onBackToMatching}>{t("dir.backToMatching")}</button>}
       <div className="mc-dirhead">
-        <h1 className="mc-drillhead" style={{margin:'0 0 6px'}}>DIRECTORY</h1>
+        <h1 className="mc-drillhead" style={{margin:'0 0 6px'}}>Directory</h1>
         <p className="mc-drillsub" style={{margin:'0 0 4px',maxWidth:720,fontSize:13}}>{t("dir.intro")}</p>
         {topMentors.length>0&&(
           <div className="mc-dirdash">
@@ -4723,7 +5220,7 @@ function Directory({alumni,cohorts,editAlum,updateApplicant,focus,clearFocus,mat
                   {!rec.noProfile&&rec.isMockProfile&&<span className="mc-tag neutral" title={"Problem/solution/target here are generic placeholder text, not this company's real profile."}>{'Unverified'}</span>}
                   {rec._kind==='applicant'&&!rec.imported&&<span className={"mc-tag "+(rec.custom?"add":"demo")}>{rec.custom?"Added":"DEMO"}</span>}
                   {rec._kind==='alum'&&<span className="mc-tag outline">{'Portfolio'}</span>}
-                  {rec._kind==='alum'&&<InvestStatusBadge invest={investStatusFor(rec.company)}/>}
+                  {rec._kind==='alum'&&<InvestStatusBadge invest={investStatusFor(rec)}/>}
                 </div>
                 <div className="sub">{rec._cohort?<><b className="proj">{rec._cohort}</b>{' · '}</>:null}{rec.ceo||'—'} · {displaySector(rec).slice(0,3).join(' / ')||'Unclassified'}
                   {recTech(rec).length>0&&<span style={{color:'var(--c-blue)',fontWeight:600}}>{' · '}{recTech(rec).join(' / ')}</span>}
@@ -4781,9 +5278,10 @@ const picContacts=(req)=>{
 const picContactsDisplay=(req)=>picContacts(req).join(", ");
 const genId=(p)=>p+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function slotLabel(s){
   if(!s) return ""; const [d,t]=s.split(" "); const dt=new Date(d+"T00:00");
-  return `${dt.getMonth()+1}/${dt.getDate()}(${WD[dt.getDay()]}) ${t}`;
+  return `${WD[dt.getDay()]}, ${MON[dt.getMonth()]} ${dt.getDate()} · ${t}`;
 }
 function slotISO(s){ try{ return new Date(s.replace(" ","T")).toISOString(); }catch(e){ return new Date().toISOString(); } }
 
@@ -4837,7 +5335,7 @@ function ReqEmailModal({draft,onClose,onSend}){
   const picsValid=pics.filter(p=>p.email.trim()).length>0 && pics[0].email.trim();
   return (
     <div className="mc-noteoverlay" onClick={onClose}>
-      <div className="mc-notebox" onClick={e=>e.stopPropagation()} style={{maxWidth:'520px',width:'94vw'}}>
+      <div className="mc-notebox" role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()} style={{maxWidth:'520px',width:'94vw'}}>
         <div className="mc-notehd">{t("req.title")} · <b>{draft.alum.company}</b> <span style={{color:'var(--faint)'}}>↔</span> <b>{draft.applicant.company}</b></div>
         <div className="mc-notesub">{t("req.sub")}</div>
         <div className="mc-rp-lbl">{t("req.mentorEmail")} · {draft.alum.company}</div>
@@ -5019,7 +5517,7 @@ function Scheduling({requests,outbox,alumni,cohorts,role,setRole,sel,setSel,sear
           <p>{"Track how mentors and mentees settle on a time after a match request.\nPick a division and project on the left to see that team's progress."}</p>
         </div>
       ) : showDivisionPicker ? (
-        <DivisionGrid cohorts={cohorts||[]} heading="MEETINGS" sub={t("meetings.sub")}
+        <DivisionGrid cohorts={cohorts||[]} heading="Meetings" sub={t("meetings.sub")}
           onSelect={setSchedDivision}
           allOption allMeta={`${requests.filter(r=>r.status!=="Cancelled"&&r.status!=="Completed"&&r.status!=="Missed").length} in progress · ${requests.length} total`}
           metaFn={(d)=>{
@@ -5670,20 +6168,6 @@ const PORTFOLIO_LABEL = "Portfolio companies";
 const PORTFOLIO_DIVISION = "__PORTFOLIO__";
 const normDiv = (s) => String(s || "").replace(/\s+/g, "").replace(/[-–—]/g, "-");
 
-const DIVISION_COLOR = [
-  { test: (d) => normDiv(d).includes("BatchOps"), rgb: "10,191,116", hex: "var(--c-green)" },      // green
-  { test: (d) => normDiv(d).includes("Innovation"), rgb: "255,138,61", hex: "var(--c-orange)" }, // orange
-  { test: (d) => normDiv(d).includes("GroupI"), rgb: "244,114,182", hex: "var(--c-pink)" }, // pink
-  { test: (d) => normDiv(d).includes("GroupII"), rgb: "59,142,240", hex: "var(--c-blue)" },  // blue
-  { test: (d) => normDiv(d).includes("Platform"), rgb: "230,184,0", hex: "var(--c-yellow)" }, // yellow
-];
-function divisionColorStyle(division){
-  const found = DIVISION_COLOR.find(c => c.test(division));
-  const rgb = found ? found.rgb : "107,114,128"; // fallback: neutral gray
-  const hex = found ? found.hex : "var(--faint)";
-  return { background: `rgba(${rgb},.1)`, color: hex, borderColor: `rgba(${rgb},.25)` };
-}
-
 export function toast(msg, type = "info") {
   if (typeof window === "undefined") return;
   window.dispatchEvent(new CustomEvent("mc-toast", { detail: { msg, type, id: Date.now() + Math.random() } }));
@@ -5718,7 +6202,7 @@ function DialogHost() {
   const isAlert = state.opts.mode === "alert";
   return createPortal((
     <div className="mc-noteoverlay" onClick={() => finish(isAlert ? undefined : false)}>
-      <div className="mc-notebox" onClick={e => e.stopPropagation()} style={{ maxWidth: '440px', width: '94vw' }}>
+      <div className="mc-notebox" role="dialog" aria-modal="true" onClick={e => e.stopPropagation()} style={{ maxWidth: '440px', width: '94vw' }}>
         <div className="mc-notehd">{state.opts.title || (isAlert ? "Notice" : "Please confirm")}</div>
         <p style={{ whiteSpace: 'pre-wrap', fontSize: 13, lineHeight: 1.6, margin: '0 0 16px', color: 'var(--tx)' }}>{state.message}</p>
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
@@ -5731,20 +6215,27 @@ function DialogHost() {
 }
 function ToastHost() {
   const [items, setItems] = useState([]);
+  // Leaving toasts fade for 150ms before they are removed, so they never vanish in one frame.
+  const dismiss = useCallback((id) => {
+    setItems((xs) => xs.map((x) => (x.id === id ? { ...x, leaving: true } : x)));
+    setTimeout(() => setItems((xs) => xs.filter((x) => x.id !== id)), 150);
+  }, []);
   useEffect(() => {
     const onToast = (e) => {
       const t = e.detail;
       setItems((xs) => [...xs, t]);
-      setTimeout(() => setItems((xs) => xs.filter((x) => x.id !== t.id)), 4200);
+      setTimeout(() => dismiss(t.id), 4200);
     };
     window.addEventListener("mc-toast", onToast);
     return () => window.removeEventListener("mc-toast", onToast);
-  }, []);
-  if (!items.length) return null;
+  }, [dismiss]);
+  // The host is always mounted so screen readers have a live region to listen
+  // to before the first message arrives. Errors interrupt; everything else waits.
   return (
-    <div className="mc-toasthost">
+    <div className="mc-toasthost" role="status" aria-live="polite">
       {items.map((t) => (
-        <div key={t.id} className={"mc-toast " + t.type} onClick={() => setItems((xs) => xs.filter((x) => x.id !== t.id))}>
+        <div key={t.id} className={"mc-toast " + t.type + (t.leaving ? " leaving" : "")} role={t.type==="err"||t.type==="error"?"alert":undefined}
+          onClick={() => dismiss(t.id)}>
           {t.msg}
         </div>
       ))}
@@ -5757,11 +6248,11 @@ function CommandPalette({alumni,cohorts,onSelect,onNav,onClose}){
   const inputRef=useRef(null);
   useEffect(()=>{ inputRef.current?.focus(); },[]);
   const NAV_CMDS=[
-    {key:"nav-home",label:"Go to HOME",icon:"",run:()=>onNav("home")},
-    {key:"nav-teamlist",label:"Go to TEAM LIST",icon:"",run:()=>onNav("teamlist")},
-    {key:"nav-matching",label:"Go to MATCHING",icon:"",run:()=>onNav("matching")},
-    {key:"nav-scheduling",label:"Go to MEETINGS",icon:"",run:()=>onNav("scheduling")},
-    {key:"nav-directory",label:"Go to DIRECTORY",icon:"",run:()=>onNav("directory")},
+    {key:"nav-home",label:"Go to Home",icon:"",run:()=>onNav("home")},
+    {key:"nav-teamlist",label:"Go to Team list",icon:"",run:()=>onNav("teamlist")},
+    {key:"nav-matching",label:"Go to Matching",icon:"",run:()=>onNav("matching")},
+    {key:"nav-scheduling",label:"Go to Meetings",icon:"",run:()=>onNav("scheduling")},
+    {key:"nav-directory",label:"Go to Directory",icon:"",run:()=>onNav("directory")},
   ];
   const results=useMemo(()=>{
     const t=q.trim().toLowerCase();
@@ -5862,7 +6353,7 @@ const I18N = {
   "role.mentor": "Mentor",
   "role.mentee": "Mentee",
   "role.pic": "PIC",
-  "home.heroTitle": "MENTOR MATCHING CONSOLE",
+  "home.heroTitle": "Mentor Matching Console",
   "home.heroSub": "Match an applicant team to the portfolio-company founders who have actually solved their problem",
   "home.stat.portfolio": "Mentors available",
   "home.stat.portfolioSub": "Portfolio companies and individual mentors",
@@ -5870,7 +6361,7 @@ const I18N = {
   "home.stat.teamsSub": "Matching targets",
   "home.actions.h": "To-do",
   "home.actions.count": "",
-  "home.actions.pic": "PIC:",
+  "home.actions.pic": "Owner:",
   "home.card.inProgress": "Matches in progress",
   "home.card.waitMentor": "Awaiting mentor reply",
   "home.card.waitConfirm": "Awaiting time confirmation",
@@ -5902,7 +6393,7 @@ const I18N = {
   "matching.rowPortfolio": "Portfolio company",
   "matching.rowMatch": "Match →",
   "sched.backDefault": "Back",
-  "sched.noRequests": "No requests in progress yet. Start with REQUEST MATCH in MATCHING.",
+  "sched.noRequests": "No requests in progress yet. Start with Request match in Matching.",
   "req.rematch": "Request again",
   "req.title": "Match request",
   "req.sub": "Pairs this mentor with this team. Check the addresses below — they come from each record and are often out of date — then send. The mentor gets a link to pick their available times. Nothing is delivered in this demo; the message goes to the local outbox.",
@@ -5934,7 +6425,7 @@ const I18N = {
   "mail.origNote": "This is the exact message the console produced, stored as it was generated rather than rebuilt for display. In this demo it is written to a local outbox instead of being delivered.",
   "mail.oldNote": "This is an older record, so its body wasn't stored separately (subject, recipient, and send status are accurate). Recently sent emails keep their body too.",
   "dir.backToMatching": "← Back to matching",
-  "dir.intro": "Search and review portfolio-company and applicant info. Edit individual records with each item's edit button; add teams from TEAM LIST.",
+  "dir.intro": "Search and review portfolio-company and applicant info. Edit individual records with each item's edit button; add teams from Team list.",
   "dir.topMentors": "Most-requested mentors",
   "dir.searchPh": "Search by name, CEO, industry, problem, solution (if not here, you can also search the web below)",
   "dir.allSectors": "All industries",
@@ -5977,6 +6468,7 @@ const STATUS_KEYMAP={ "Requested":"st.requested", "Times proposed":"st.proposed"
 function statusLbl(s){ const k=STATUS_KEYMAP[s]; return k?t(k):s; }
 
 export default function App(){
+  useDialogKeyboard();
   const [theme,setTheme]=useState(()=>{
     try{
       const saved=localStorage.getItem("sc_theme");
@@ -6001,7 +6493,15 @@ export default function App(){
   }, []);
 
   const [view,setView]=useState("home");              // home | console | directory | scheduling | admin
-  const [idleNudgeShow,dismissIdleNudge]=useIdleNudge(view==="matching",25);
+  // A view change is a page change: name it in the tab and move focus to the new
+  // content, so keyboard and screen-reader users land where the page now starts.
+  const firstView=useRef(true);
+  useEffect(()=>{
+    const names={home:"Home",teamlist:"Team list",matching:"Matching",scheduling:"Meetings",mail:"Mail",directory:"Directory",admin:"Admin"};
+    document.title=`${names[view]||"Console"} · Northwind Labs`;
+    if(firstView.current){ firstView.current=false; return; }
+    document.getElementById("mc-main")?.focus({preventScroll:true});
+  },[view]);
   // Both were permission checks in the internal product. The demo has one role
   // and nothing worth restricting, so every action is available.
   const isAdmin = true;
@@ -6026,31 +6526,12 @@ export default function App(){
     window.addEventListener("keydown",onKey);
     return ()=>window.removeEventListener("keydown",onKey);
   },[]);
-  const headerTourFiredRef=useRef(false);
-  useEffect(()=>{
-    if(!member || view!=="home" || headerTourFiredRef.current) return;
-    headerTourFiredRef.current=true;
-    let done=false;
-    try{ done = localStorage.getItem("mc_header_tour_done_v2")==="1"; }catch{}
-    if(!done) setShowHeaderTour(true);
-  },[member,view]);
+  // The header tour and the per-screen guides open only from the Tutorials menu.
   const dismissHeaderTour=(dontShowAgain)=>{
     if(dontShowAgain){ try{ localStorage.setItem("mc_header_tour_done_v2","1"); }catch{} }
     setShowHeaderTour(false);
   };
   const [onboardSteps,setOnboardSteps]=useState(null);
-  const lastOnboardViewRef=useRef(null);
-  const viaHeaderNavRef=useRef(false);
-  useEffect(()=>{
-    if(!member || !ONBOARD_STEPS[view] || showHeaderTour) return;
-    if(lastOnboardViewRef.current===view) return;
-    lastOnboardViewRef.current=view;
-    if(!viaHeaderNavRef.current) return;
-    viaHeaderNavRef.current=false;
-    let skip={};
-    try{ skip=JSON.parse(localStorage.getItem("mc_onboard_skip")||"{}"); }catch{}
-    if(!skip[view]) setOnboardSteps(ONBOARD_STEPS[view]);
-  },[view,member,showHeaderTour]);
   const dismissOnboard=(dontShowAgain)=>{
     if(dontShowAgain){
       let skip={};
@@ -6062,15 +6543,15 @@ export default function App(){
   };
   const [dirFocus,setDirFocus]=useState(null);        // {id,group} to open in directory
   const [dirOverlayOpen,setDirOverlayOpen]=useState(false);
-  const [alumni,setAlumni]=useState(()=>applyIndustryFix(ALUMNI));   // editable in directory → matching recomputes
+  const [alumni,setAlumni]=useState(()=>applyIndustryFix(BOOT().alumni?.length?BOOT().alumni:ALUMNI));   // editable in directory → matching recomputes
   // Investment status. In the internal product this came from a separate fund
   // tracker, reconciled against console company names through an alias table
   // because the two systems spelled companies differently. The demo has no
   // second system: status travels with the record, so the badge and the "not in
   // the fund tracker" filter still behave as built.
-  const investStatusFor = useCallback((company) => INVEST_STATUS[normalizeCompanyKey(company)] || null, []);
+  const investStatusFor = useCallback((rec) => (rec && INVEST_STATUS[rec.id]) || null, []);   // keyed by mentor id, so a rename keeps its status
 
-  const [cohorts,setCohorts]=useState(COHORTS_INIT);
+  const [cohorts,setCohorts]=useState(()=>BOOT().cohorts?.length?BOOT().cohorts.map(c=>({...c,applicants:(c.applicants||[]).map(a=>a.fromFinalistSheet?hydrateFinalist(a):a)})):COHORTS_INIT);
   const [cohortId,setCohortId]=useState(null);
   const [,setAdding]=useState(false);
   const [,setBulkAdding]=useState(false);
@@ -6094,7 +6575,7 @@ export default function App(){
   const [teamPage,setTeamPage]=useState(1);
   const TEAM_PAGE_SIZE=24;
   const [selId,setSel]=useState(APPLICANTS[0].id);
-  const [topicsOn]=useState({sector:true,solution:false,problem:false,target:false,exp:false});
+  const [topicsOn,setTopicsOn]=useState({sector:true,solution:false,problem:false,target:false,exp:false});
   const weights=useMemo(()=>{
     const keys=Object.keys(topicsOn).filter(k=>topicsOn[k]);
     const n=keys.length||1;
@@ -6147,10 +6628,9 @@ export default function App(){
   const [taxReviewRows,setTaxReviewRows]=useState([]);
   // ---- Matching ledger: applicant  alum pairings, persisted across reloads -----------------
   // record: {applicantId, applicantCompany, applicantBatch, alumId, alumCompany, ts}
-  const [matches,setMatches]=useState([]);
+  const [matches,setMatches]=useState(()=>BOOT().matches||[]);
   const [meetingNotes,setMeetingNotes]=useState({});   // {"applicantId::alumId": [{ts,text}, ...]} — dated shared entries per match pair
-  const [matchesLoaded,setMatchesLoaded]=useState(false);
-  const [requests,setRequests]=useState([]);          // match requests moving through the scheduling flow
+  const [requests,setRequests]=useState(()=>BOOT().requests||[]);          // match requests moving through the scheduling flow
   const [outbox,setOutbox]=useState([]);              // in-app simulated emails
   const mailAllStats=useMemo(()=>{
     const src=outbox.filter(m=>m.toRole===mailRoleFilter);
@@ -6176,7 +6656,6 @@ export default function App(){
     return out;
   },[mailAllFiltered]);
   const mailDetailObj=useMemo(()=>outbox.find(m=>m.id===mailDetailId)||null,[outbox,mailDetailId]);
-  const [schedLoaded,setSchedLoaded]=useState(false);
   const [schedRole,setSchedRole]=useState("PIC");
   const [schedSel,setSchedSel]=useState(null);         // selected request id in SCHEDULING
   const [schedBackTo,setSchedBackTo]=useState(null);
@@ -6191,14 +6670,6 @@ export default function App(){
     // eslint-disable-next-line
   },[schedSearch]);
   const [reqDraft,setReqDraft]=useState(null);         // {applicant,alum} awaiting email confirm before sending
-  useEffect(()=>{   // load once on mount from artifact persistent storage
-    let go=true;
-    (async()=>{
-      if(go) setMatchesLoaded(true);
-    })();
-    return ()=>{go=false;};
-  },[]);
-  useEffect(()=>{ setSchedLoaded(true); },[]);
   const pushOutbox=useCallback((e)=>{
     setOutbox(o=>[{id:genId("mail"),ts:new Date().toISOString(),...e},...o]);
     if(SUPA.storageReady) SUPA.insertOutbox(e).catch(err=>console.error("[outbox] save failed:",err));
@@ -6583,7 +7054,6 @@ export default function App(){
     if(typeof window!=="undefined" && window.location) window.location.reload();
   },[]);
   const alumLoad=useMemo(()=>{const m={};matches.forEach(x=>{m[x.alumId]=(m[x.alumId]||0)+1;});return m;},[matches]);   // {alumId: # matches}
-  const MENTOR_CAP=3;   // an alum is "full" once matched to this many startups
   const ALL_COHORT="__all__";
   const isAllCohorts=cohortId===ALL_COHORT;
   const cohort=isAllCohorts?null:(cohorts.find(c=>c.id===cohortId)||cohorts[0]);
@@ -6875,7 +7345,7 @@ export default function App(){
       if(snap.excl.writeOff&&r.a.writeOff)return drop('writeOff');
       r._noInvestRecord=false;
       if(isPortfolioCo){
-        const sInfo=investStatusFor(r.a.company);
+        const sInfo=investStatusFor(r.a);
         if(!sInfo){
           r._noInvestRecord=true;
           if(snap.excl.noInvestRecord) return drop('noInvestRecord');
@@ -6883,7 +7353,7 @@ export default function App(){
       }
       if(snap.exclMajors&&snap.exclMajors.length&&snap.exclMajors.includes(r.a.industryTax?.major))return drop('industry');
       if(snap.exclTech&&snap.exclTech.length&&recTech(r.a).some(t=>snap.exclTech.includes(t)))return drop('tech');
-      if(snap.excl.lowCap&&(alumLoad[r.a.id]||0)>=MENTOR_CAP)return drop('lowCap');   // exclude alumni already at full mentoring load
+      if(snap.excl.lowCap&&(alumLoad[r.a.id]||0)>=mentorCap(r.a))return drop('lowCap');   // exclude mentors already at their own mentoring capacity
       if(snap.excl.competitor&&r.solSimRaw>0.5&&r.sectorSimRaw>0.55)return drop('competitor');
       if(snap.recentYearN&&r.a._kind==='team'&&typeof r.a._year==='number'&&r.a._year<=maxCohortYear-snap.recentYearN)return drop('oldCohort');
       return true;
@@ -6922,7 +7392,7 @@ export default function App(){
       const {map,usage,partial}=await aiRerank(aForAi,candForAi,(snap?.query||"").trim(),{model:MATCH_MODEL,maxTokens:12000});
       setAiCache(c=>({...c,[aiKey]:map})); setAiStateMap(s=>({...s,[aiKey]:"done"})); if(SUPA.storageReady) SUPA.saveAiCacheEntry(aiKey,map);
       const tok=usage?` (tokens ${((usage.input_tokens||0)+(usage.output_tokens||0)).toLocaleString()})`:"";
-      if(partial) toast(`The AI response exceeded the output limit and was cut off — showing the ${partial} complete entries. (Re-running with the same settings gives the same result.)`,"warn");
+      if(partial) toast(`Only ${partial} entries could be scored — showing those. (Re-running with the same settings gives the same result.)`,"warn");
       else toast(`Matching complete${tok}`,"info");
     }catch(e){ setAiErr(String(e&&e.message||e)); setAiStateMap(s=>({...s,[aiKey]:"error"})); }
   },[app,aiKey,ranked,analyzed,snap]);
@@ -7065,7 +7535,7 @@ export default function App(){
     const needEmb=ALL_CANDIDATES.filter(c=>needsReembed(c,embMap[c.id]));
     const needSum=ALL_CANDIDATES.filter(c=>needsResummary(c.id,probSum));
     const todoIds=new Set([...needEmb.map(c=>c.id),...needSum.map(c=>c.id)]);
-    if(!todoIds.size){ alertDialog("Embeddings and AI summaries are already prepared for all candidates."); return; }
+    if(!todoIds.size){ alertDialog("Matching data is already prepared for all candidates."); return; }
     if(!(await confirmDialog(`Prepare matching data for ${todoIds.size} candidates? This runs locally and takes a moment.`))) return;
     setEmbBackfillBusy(true); setEmbBackfillProg({done:0,total:needEmb.length});
     const BATCH=20;
@@ -7109,7 +7579,7 @@ export default function App(){
     };
     await Promise.all(Array.from({length:Math.min(CONCURRENCY,needSum.length)},worker));
     setEmbBackfillBusy(false); setEmbBackfillProg(null);
-    alertDialog(`AI preparation complete\n\nEmbeddings — succeeded ${ok}${fail?` · failed ${fail}`:""}\nSummaries — succeeded ${sumOk}${sumFail?` · failed ${sumFail}`:""}${(fail||sumFail)?"\n\nFailed items can be retried later.":""}`);
+    alertDialog(`Matching data ready\n\nProfiles indexed — succeeded ${ok}${fail?` · failed ${fail}`:""}\nSummaries — succeeded ${sumOk}${sumFail?` · failed ${sumFail}`:""}${(fail||sumFail)?"\n\nFailed items can be retried later.":""}`);
   };
 
   const taxTargets=useMemo(()=>{
@@ -7122,7 +7592,7 @@ export default function App(){
   const runBulkIndustryTax=async()=>{
     const todo=taxTargets;
     if(!todo.length){ alertDialog("All applicants are already classified."); return; }
-    if(!(await confirmDialog(`This will classify ${todo.length} applicant teams (major/sub category, specific vertical) with AI in one run.\n\nExpect about ${Math.max(1,Math.ceil(todo.length*1.5/60))} minutes and API cost (~500 output tokens per team).\n\nAlready-classified teams are left untouched. When it finishes you can download the results as Excel to review and edit.\n\nContinue?`))) return;
+    if(!(await confirmDialog(`This will classify ${todo.length} applicant teams (major/sub category, specific vertical) in one run. It runs locally in your browser and takes a few seconds.\n\nAlready-classified teams are left untouched. When it finishes you can download the results as Excel to review and edit.\n\nContinue?`))) return;
 
     setTaxBulkBusy(true); setTaxBulkProg({done:0,total:todo.length,company:todo[0]?.company||""});
     const rows=[]; let ok=0, fail=0, done=0;
@@ -7252,7 +7722,6 @@ export default function App(){
 
   return (
     <HelpPanelCtx.Provider value={setHelpTopic}>
-    <TourActiveContext.Provider value={showHeaderTour}>
     <div className="mc-splitshell">
     <div className="mc-mainpane">
     <div className="mc-root">
@@ -7261,24 +7730,25 @@ export default function App(){
       <DialogHost/>
       {paletteOpen&&<CommandPalette alumni={alumni} cohorts={cohorts} onSelect={openInDirectory} onNav={setView} onClose={()=>setPaletteOpen(false)}/>}
       <div className="mc-appshell">
+      <a href="#mc-main" className="mc-skip">Skip to content</a>
       <aside className="mc-sidebar">
         <div className="mc-sidebar-brand" onClick={()=>setView("home")}>
           <img className="mc-spark" data-tour="logo" src={LOGO} alt=""/>
-          <div className="mc-sidebar-brandtxt"><b>{BRAND.toUpperCase()}</b><span>{t("brand.tagline")}</span></div>
+          <div className="mc-sidebar-brandtxt"><b>{BRAND}</b><span>{t("brand.tagline")}</span></div>
         </div>
         <div className="mc-sidebar-scroll">
         <div style={{padding:"0 14px 10px"}}>
           <span className="mc-demopill" title="All data in this build is synthetic. Nothing here is a real company, person or meeting.">
-            SYNTHETIC DEMO DATA
+            Synthetic demo data
           </span>
         </div>
         <div className="mc-sidesec-label">{"Menu"}</div>
         <nav className="mc-sidebar-nav">
-          {[["home","HOME",false],["teamlist","TEAM LIST",true],["matching","MATCHING",true],["scheduling","MEETINGS",true],["mail","MAIL",false],["directory","DIRECTORY",false],...(isAdmin?[["admin","ADMIN",true]]:[])].map(([v,l,hasTree])=>{
+          {[["home","Home",false],["teamlist","Team list",true],["matching","Matching",true],["scheduling","Meetings",true],["mail","Mail",false],["directory","Directory",false],...(isAdmin?[["admin","Admin",true]]:[])].map(([v,l,hasTree])=>{
             const active=view===v, expanded=hasTree&&active;
             return (
             <div key={v} className="mc-sidenav-group">
-              <button data-tour={"nav-"+v} className={"mc-sidenav-btn"+(active?" on":"")} onClick={()=>{if(v==="matching"||v==="teamlist"){setTlDivision(null);setCohortId(null);setSel(null);setShowAddPanel(false);setTeamModal(null);setMatchAllSearch(false);setMatchAllQuery("");} if(v==="scheduling"){setSchedDivisionG(null);setSchedCohortIdG(null);} setDirOverlayOpen(false); setSchedOverlayOpen(false); viaHeaderNavRef.current=true; setView(v);}}>
+              <button data-tour={"nav-"+v} className={"mc-sidenav-btn"+(active?" on":"")} onClick={()=>{if(v==="matching"||v==="teamlist"){setTlDivision(null);setCohortId(null);setSel(null);setShowAddPanel(false);setTeamModal(null);setMatchAllSearch(false);setMatchAllQuery("");} if(v==="scheduling"){setSchedDivisionG(null);setSchedCohortIdG(null);} setDirOverlayOpen(false); setSchedOverlayOpen(false);  setView(v);}}>
                 <span className="lb">{l}</span>
                 {hasTree&&<span className={"mc-sidenav-chev"+(expanded?" open":"")}>›</span>}
               </button>
@@ -7348,7 +7818,7 @@ export default function App(){
             <div className="mc-headstatus-badge" data-tour="dbstatus"
               style={{background:dbStatus==="on"?'var(--green-soft)':dbStatus==="loading"?'rgba(59,142,240,.12)':'rgba(0,0,0,.06)',
                 color:dbStatus==="on"?'var(--green)':dbStatus==="loading"?'var(--c-blue)':'var(--faint)'}}>
-              {dbStatus==="on"?t("hdr.db.on"):dbStatus==="loading"?t("hdr.db.loading"):t("hdr.db.off")}
+              <span className="mc-stacklabels">{["on","loading","off"].map(k=><span key={k} aria-hidden={dbStatus!==k||undefined} data-hidden={dbStatus!==k||undefined}>{t("hdr.db."+k)}</span>)}</span>
             </div>
             <div data-tour="legend" className="mc-legend">
               <span><span className="mc-dot" style={{background:'var(--green)'}}/>{t("hdr.legend.real")}</span>
@@ -7383,9 +7853,9 @@ export default function App(){
           canAdd={false}/>
       )}
       <div className="mc-shellmain">
-      <div className="mc-shellcontent">
+      <div className="mc-shellcontent" id="mc-main" tabIndex={-1}>
 
-      {view==="home" && <Home alumni={alumni} cohorts={cohorts} requests={requests} matches={matches} go={v=>{if(v==="matching"){setTlDivision(null);setCohortId(null);setSel(null);} setDirOverlayOpen(false); setSchedOverlayOpen(false); viaHeaderNavRef.current=true; setView(v);}} onOpenTodo={reqId=>openRequest(reqId,null,'home')}/>}
+      {view==="home" && <Home alumni={alumni} cohorts={cohorts} requests={requests} matches={matches} go={v=>{if(v==="matching"){setTlDivision(null);setCohortId(null);setSel(null);} setDirOverlayOpen(false); setSchedOverlayOpen(false);  setView(v);}} onOpenTodo={reqId=>openRequest(reqId,null,'home')}/>}
       {view==="directory" && <Directory summaries={{head:headSum,prob:probSum,sol:solSum,tar:tarSum}} alumni={alumni} cohorts={cohorts} editAlum={editAlum} updateApplicant={updateApplicantAny} focus={dirFocus} clearFocus={()=>setDirFocus(null)} matchesForAlum={matchesForAlum} matchesForApplicant={matchesForApplicant} alumById={alumById} matches={matches} resetAll={resetAll} getEntries={getEntries} addNote={addNote} deleteNote={deleteNote} userEmail={session?.user?.email} userName={member?.name} isAdmin={isAdmin} investStatusFor={investStatusFor} onBackToMatching={null}/>}
       {dirOverlayOpen && (
         <div className="mc-dir-overlay">
@@ -7507,7 +7977,7 @@ export default function App(){
           )}
           {canManageTeams&&newCo!=null&&createPortal((
             <div className="mc-noteoverlay" onClick={()=>{setNewCo(null);resetCohortForm();}}>
-              <div className="mc-notebox" onClick={e=>e.stopPropagation()} style={{maxWidth:'420px',width:'94vw'}}>
+              <div className="mc-notebox" role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()} style={{maxWidth:'420px',width:'94vw'}}>
                 <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:4}}>
                   <div className="mc-notehd" style={{marginBottom:0}}>{t("teamlist.newProjTitle")}</div>
                   <button className="mc-x" onClick={()=>{setNewCo(null);resetCohortForm();}}>×</button>
@@ -7556,7 +8026,7 @@ export default function App(){
         )}
         {confirmCohort&&createPortal((
           <div className="mc-noteoverlay" onClick={()=>setConfirmCohort(false)}>
-            <div className="mc-notebox" onClick={e=>e.stopPropagation()} style={{maxWidth:'420px',width:'94vw'}}>
+            <div className="mc-notebox" role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()} style={{maxWidth:'420px',width:'94vw'}}>
               <div className="mc-notehd">{"Delete project"}</div>
               <p style={{fontSize:13,color:'var(--tx)',lineHeight:1.6,margin:'0 0 16px'}}>{`Delete the project '${cohort.name}' and its ${applicants.length} teams? This cannot be undone.`}</p>
               <div style={{display:'flex',gap:8,justifyContent:'flex-end'}}>
@@ -7568,7 +8038,7 @@ export default function App(){
         ),document.body)}
         {isAdmin&&editCohort&&createPortal((
           <div className="mc-noteoverlay" onClick={()=>{setEditCohort(false);resetCohortForm();}}>
-            <div className="mc-notebox" onClick={e=>e.stopPropagation()} style={{maxWidth:'420px',width:'94vw'}}>
+            <div className="mc-notebox" role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()} style={{maxWidth:'420px',width:'94vw'}}>
               <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:4}}>
                 <div className="mc-notehd" style={{marginBottom:0}}>{`Edit '${cohort.name}'`}</div>
                 <button className="mc-x" onClick={()=>{setEditCohort(false);resetCohortForm();}}>×</button>
@@ -7617,7 +8087,7 @@ export default function App(){
 
               </div>
               <p style={{fontSize:13,color:'var(--faint)',marginTop:-8,marginBottom:14,lineHeight:1.6}}>
-                {addTab==="bulk"&&"Upload an Excel file and AI automatically splits and recognizes each company — this is usually all you need."}
+                {addTab==="bulk"&&"Upload an Excel file and each row is read as a company — this is usually all you need."}
                 {addTab==="single"&&"Use this to quickly add just one team. If you have several, \"Add multiple at once\" on the left is faster."}
 
               </p>
@@ -7693,6 +8163,7 @@ export default function App(){
 
       {view==="matching" && !matchAllSearch && (
         <div className="mc-teamlist-right">
+          <h1 className="mc-vh">Matching</h1>
           {!cohortId && (
             <div className="mc-emptystate">
               <Icon name="match" size={24} />
@@ -7720,44 +8191,44 @@ export default function App(){
             {label:cohort.project||cohort.name},
           ]}/>
           <div style={{display:'flex',alignItems:'center',gap:2}}>
-            <button className={"mc-precomp"+(embBackfillNeedN>0?"":" ok")} disabled={embBackfillBusy} onClick={backfillEmbeddings} style={{flex:1}}>
-              {embBackfillBusy
-                ? `Preparing ${embBackfillProg?.phase==="summary"?"summaries":"vectors"}… ${embBackfillProg?.done ?? 0}/${embBackfillProg?.total ?? 0}`
-                : embBackfillNeedN>0
-                  ? `Prepare matching data · ${embBackfillNeedN} not ready`
-                  : "Matching data ready"}
-            </button>
+            {/* A finished step is reported, not offered: once nothing is left to do
+                it renders as status text rather than as a button that looks live. */}
+            {embBackfillNeedN>0||embBackfillBusy
+              ? <button className="mc-precomp" disabled={embBackfillBusy} onClick={backfillEmbeddings} style={{flex:1}}>
+                  <span>{embBackfillBusy?`Preparing ${embBackfillProg?.phase==="summary"?"summaries":"vectors"}…`:"Prepare matching data"}</span>
+                  <span className="mc-precomp-n">{embBackfillBusy?`${embBackfillProg?.done ?? 0}/${embBackfillProg?.total ?? 0}`:`${embBackfillNeedN.toLocaleString("en-US")} left`}</span>
+                </button>
+              : <span className="mc-prestat"><span className="mc-state pos">{"Matching data ready"}</span></span>}
             <MiniHelp topic={MINI_TOPICS.embBackfill}/>
           </div>
           {!embBackfillBusy&&embBackfillNeedN>0&&(
             <div className="mc-precomp-todo">
-              {`Run this before matching. The ${embBackfillNeedN} not-ready companies get pushed down the list when the wording differs even slightly.`}
+              {`Run this before matching. The ${embBackfillNeedN.toLocaleString("en-US")} not-ready companies get pushed down the list when the wording differs even slightly.`}
             </div>
           )}
           {embBackfillBusy&&embBackfillProg&&(
             <div className="mc-precomp-bar">
-              <i style={{width:(embBackfillProg.total?Math.round(embBackfillProg.done/embBackfillProg.total*100):0)+"%"}}/>
+              <i style={{transform:`scaleX(${embBackfillProg.total?embBackfillProg.done/embBackfillProg.total:0})`}}/>
               <span>{embBackfillProg.phase==="summary"?"Summaries":"Vectors"} {embBackfillProg.done}/{embBackfillProg.total}</span>
             </div>
           )}
-          <div style={{display:'flex',alignItems:'center',gap:2}}>
-            <button className={"mc-precomp"+(taxTargets.length>0?"":" ok")} disabled={taxBulkBusy} onClick={runBulkIndustryTax} style={{flex:1}}>
-              {taxBulkBusy
-                ? `Classifying… ${taxBulkProg?.done ?? 0}/${taxBulkProg?.total ?? 0}`
-                : taxTargets.length>0
-                  ? `Classify applicants · ${taxTargets.length} unclassified`
-                  : "Applicant classification complete"}
-            </button>
+          {(applicants.length>0||taxBulkBusy)&&<div style={{display:'flex',alignItems:'center',gap:2}}>
+            {taxTargets.length>0||taxBulkBusy
+              ? <button className="mc-precomp" disabled={taxBulkBusy} onClick={runBulkIndustryTax} style={{flex:1}}>
+                  <span>{taxBulkBusy?"Classifying…":"Classify applicants"}</span>
+                  <span className="mc-precomp-n">{taxBulkBusy?`${taxBulkProg?.done ?? 0}/${taxBulkProg?.total ?? 0}`:`${taxTargets.length.toLocaleString("en-US")} left`}</span>
+                </button>
+              : <span className="mc-prestat"><span className="mc-state pos">{"All applicants classified"}</span></span>}
             <MiniHelp topic={MINI_TOPICS.bulkTax}/>
-          </div>
+          </div>}
           {!taxBulkBusy&&taxTargets.length>0&&(
             <div className="mc-precomp-todo">
-              {`The ${taxTargets.length} unclassified teams get the penalty but never the same-industry bonus — run this before matching.`}
+              {`The ${taxTargets.length.toLocaleString("en-US")} unclassified teams get the penalty but never the same-industry bonus — run this before matching.`}
             </div>
           )}
           {taxBulkBusy&&taxBulkProg&&(
             <div className="mc-precomp-bar">
-              <i style={{width:(taxBulkProg.total?Math.round(taxBulkProg.done/taxBulkProg.total*100):0)+"%"}}/>
+              <i style={{transform:`scaleX(${taxBulkProg.total?taxBulkProg.done/taxBulkProg.total:0})`}}/>
               <span>{"Classifying"} {taxBulkProg.done}/{taxBulkProg.total}</span>
             </div>
           )}
@@ -7776,23 +8247,23 @@ export default function App(){
           )}
           <div className="mc-applist">
           {(appQuery.trim()?applicants.filter(a=>(((a.company||"")+" "+(a.ceo||"")+" "+(a.sector||[]).join(" ")).toLowerCase().includes(appQuery.trim().toLowerCase()))):applicants).map(a=>(
-            <div key={a.id} className={"mc-app"+(a.id===selId?" sel":"")} onClick={()=>setSel(a.id)}>
-              <div className="body">
-                <div className="nm">{a.company}</div>
-                <div className="meta">{a.ceo||"—"} · {displaySector(a).length?displaySector(a).slice(0,3).join(' / '):"Industry unknown"}</div>
-              </div>
-            </div>
+            <button type="button" key={a.id} className={"mc-app"+(a.id===selId?" sel":"")} aria-pressed={a.id===selId} onClick={()=>setSel(a.id)} title={a.company}>
+              <span className="body">
+                <span className="nm">{a.company}</span>
+                <span className="meta">{[a.ceo,displaySector(a).length?displaySector(a).slice(0,3).join(' / '):"Industry unknown"].filter(Boolean).join(" · ")}</span>
+              </span>
+            </button>
           ))}
           </div>
           {applicants.length>0&&appQuery.trim()&&applicants.filter(a=>(((a.company||"")+" "+(a.ceo||"")+" "+(a.sector||[]).join(" ")).toLowerCase().includes(appQuery.trim().toLowerCase()))).length===0&&<EmptyHint>{`No teams matching '${appQuery}'.`}</EmptyHint>}
-          {applicants.length===0&&<EmptyHint icon="">{"No teams yet."} <button className="mc-link" onClick={()=>setView("teamlist")}>{"Add from TEAM LIST →"}</button></EmptyHint>}
+          {applicants.length===0&&<EmptyHint icon="">{"No teams yet."} <button className="mc-link" onClick={()=>setView("teamlist")}>{"Add from Team list →"}</button></EmptyHint>}
         </aside>
 
         <main className="mc-main">
           {!app && (
             <div className="mc-empty">
               <img src={LOGO} alt="" style={{width:52,height:52,marginBottom:8,opacity:.9}}/>
-              Pick an applicant team on the left to start matching.
+              {applicants.length?"Pick an applicant team on the left to start matching.":<>{"This project has no teams yet."} <button className="mc-link" onClick={()=>setView("teamlist")}>{"Add from Team list →"}</button></>}
             </div>
           )}
           {app ? (<>
@@ -7806,7 +8277,7 @@ export default function App(){
                 <div className="mc-chips">{(displaySector(app).length?displaySector(app):["Unclassified"]).map(s=><span key={s} className="mc-chip sec">{s}</span>)}
                   {recTech(app).map(s=><span key={s} className="mc-chip tech" title={"Technology used"}>{s}</span>)}</div>
                 <div className="mc-profcontact">
-                  <div>{"CEO"} {app.ceo||"—"}</div>
+                  {app.ceo&&<div>{"CEO"} {app.ceo}</div>}
                   {app.email&&<div>{app.email}</div>}
                   {app.phone&&<div>{app.phone}</div>}
                 </div>
@@ -7815,14 +8286,14 @@ export default function App(){
               <div className="mc-profright">
                 {genErr&&<div style={{margin:'0 0 10px',padding:'7px 10px',background:'var(--spark-soft)',border:'1px solid color-mix(in srgb, var(--c-red) 30%, transparent)',borderRadius:8,color:'#B23',fontSize:11,fontFamily:'var(--body)'}}>Summary generation failed: {genErr}</div>}
                 <div className="mc-ps">
-                  <div className="cell"><div className="lab p">Problem <span style={{textTransform:'none',letterSpacing:0,color:'var(--dim)',fontWeight:500,fontSize:10.5}}>{"Summary"}</span></div>
-                    {probSum[app.id]?probSum[app.id]:(probSumLoading?<span className="mc-loadtxt" style={{color:'var(--faint)'}}>{"Generating Summary…"}</span>:app.problem)}
+                  <div className="cell"><div className="lab p">Problem <span style={{textTransform:'none',letterSpacing:0,color:'var(--faint)',fontWeight:400,fontSize:12}}>{"Summary"}</span></div>
+                    {probSum[app.id]||!probSumLoading?<ClampText key={app.id} text={probSum[app.id]||app.problem}/>:<span className="mc-loadtxt" style={{color:'var(--faint)'}}>{"Generating Summary…"}</span>}
                   </div>
-                  <div className="cell"><div className="lab s">Solution <span style={{textTransform:'none',letterSpacing:0,color:'var(--dim)',fontWeight:500,fontSize:10.5}}>{"Summary"}</span></div>
-                    {solSum[app.id]?solSum[app.id]:(solSumLoading?<span className="mc-loadtxt" style={{color:'var(--faint)'}}>{"Generating Summary…"}</span>:app.solution)}
+                  <div className="cell"><div className="lab s">Solution <span style={{textTransform:'none',letterSpacing:0,color:'var(--faint)',fontWeight:400,fontSize:12}}>{"Summary"}</span></div>
+                    {solSum[app.id]||!solSumLoading?<ClampText key={app.id} text={solSum[app.id]||app.solution}/>:<span className="mc-loadtxt" style={{color:'var(--faint)'}}>{"Generating Summary…"}</span>}
                   </div>
-                  <div className="cell"><div className="lab">{"Target customer"} <span style={{textTransform:'none',letterSpacing:0,color:'var(--dim)',fontWeight:500,fontSize:10.5}}>{"Summary"}</span></div>
-                    {tarSum[app.id]?tarSum[app.id]:(tarSumLoading?<span className="mc-loadtxt" style={{color:'var(--faint)'}}>{"Generating Summary…"}</span>:app.target)}
+                  <div className="cell"><div className="lab">{"Target customer"} <span style={{textTransform:'none',letterSpacing:0,color:'var(--faint)',fontWeight:400,fontSize:12}}>{"Summary"}</span></div>
+                    {tarSum[app.id]||!tarSumLoading?<ClampText key={app.id} text={tarSum[app.id]||app.target}/>:<span className="mc-loadtxt" style={{color:'var(--faint)'}}>{"Generating Summary…"}</span>}
                   </div>
                 </div>
               </div>
@@ -7851,14 +8322,27 @@ export default function App(){
             <div className="mc-ctrl-body">
             <div className="mc-ctrl-lbl">{"What do we match on?"}</div>
             <div className="mc-modes">
-              <span className="mc-mode chk on fixed">{"Industry"}
+              <span className="mc-mode chk on fixed" title="Always on">{"Industry"}
                 <span onClick={e=>e.preventDefault()}><MiniHelp topic={MINI_TOPICS.topicSector}/></span>
               </span>
+              {[["solution","Solution","topicSolution"],["problem","Problem","topicProblem"],["target","Target customer","topicTarget"],["exp","Experience","topicExp"]].map(([k,l,tk])=>(
+                <label key={k} className={"mc-mode chk"+(topicsOn[k]?" on":"")}>
+                  <input type="checkbox" checked={topicsOn[k]} onChange={e=>setTopicsOn(t=>({...t,[k]:e.target.checked}))}/>{l}
+                  <span onClick={e=>e.preventDefault()}><MiniHelp topic={MINI_TOPICS[tk]}/></span>
+                </label>
+              ))}
               <MiniHelp topic={MINI_TOPICS.mode}/>
             </div>
             <div className="mc-topicnow">
               {<>Candidates in the <b>same industry category</b> as the team are listed first, regardless of score.
                     If none in that industry are usable, the search widens to all batches.</>}
+              {(()=>{
+                const extra=[["solution","solution"],["problem","problem"],["target","target customer"],["exp","experience"]].filter(([k])=>topicsOn[k]).map(([,l])=>l);
+                if(!extra.length) return null;
+                const all=["industry",...extra];
+                const list=all.length===2?all.join(" and "):all.slice(0,-1).join(", ")+" and "+all[all.length-1];
+                return <> Within that order, the score weighs {list} equally ({Math.round(100/all.length)}% each).</>;
+              })()}
             </div>
             <div className="mc-exclhd" style={{marginTop:18}}>{"Preferred matching criteria (optional)"}<MiniHelp topic={MINI_TOPICS.matchQuery}/></div>
             <div className="mc-row" style={{marginTop:0}}>
@@ -7887,7 +8371,7 @@ export default function App(){
               <div>
                 <div className="mc-exclhd">{"Exclusion conditions"}<MiniHelp topic={MINI_TOPICS.weights}/></div>
                 <div className="mc-toggles">
-                  {[["writeOff","Exclude write-off teams","exclWriteOff"],["exited","Exclude exited teams","exclExited"],["competitor","Exclude same-industry","exclCompetitor"],["mockProfile","Exclude unverified profiles","exclMock"],["noInvestRecord","Exclude companies with no investment record","exclNoSlab"]].map(([k,l,tk])=>(
+                  {[["writeOff","Exclude write-off teams","exclWriteOff"],["exited","Exclude exited teams","exclExited"],["competitor","Exclude same-industry","exclCompetitor"],["mockProfile","Exclude unverified profiles","exclMock"],["noInvestRecord","Exclude companies with no investment record","exclNoSlab"],["lowCap","Exclude mentors at capacity","exclLowCap"]].map(([k,l,tk])=>(
                     <label key={k} className="mc-tg"><input type="checkbox" checked={excl[k]} onChange={e=>setExcl(x=>({...x,[k]:e.target.checked}))}/>{l}
                       <span onClick={e=>e.preventDefault()}><MiniHelp topic={MINI_TOPICS[tk]}/></span>
                     </label>
@@ -7941,11 +8425,17 @@ export default function App(){
             </div>
           </section>
 
+          {analyzed&&snap&&JSON.stringify(snap.weights)!==JSON.stringify(weights)&&(
+            <div className="mc-rerun" role="status">
+              <span>{"Matching criteria changed. The results below still use the previous criteria."}</span>
+              <button type="button" className="mc-btn primary" onClick={runMatch}>{"Run again"}</button>
+            </div>
+          )}
           {!analyzed ? (
             <div className="mc-matchprompt">
               <div className="mc-matchprompt-ic"></div>
               <p>{"Run the match to rank every eligible mentor for this team."}</p>
-              <button className="mc-btn primary" onClick={runMatch}><Icon name="spark" size={15} />{"Run matching"}</button>
+              <button className="mc-btn primary" onClick={runMatch}>{"Run matching"}</button>
             </div>
           ) : (aiState==="loading") ? (
             <div className="mc-res">
@@ -7976,20 +8466,14 @@ export default function App(){
             <h2 style={{margin:0}}>{"Top 10 best matches"}</h2>
             <MiniHelp topic={MINI_TOPICS.aiRank}/>
             <button className="mc-btn sm" onClick={runMatch}><Icon name="refresh" size={14} />{"Re-match"}</button>
-            {display.length>0&&<button className="mc-btn sm" onClick={exportMatchesCsv} title={"Downloads scores, per-dimension scores and the AI's reasoning as CSV (opens directly in Excel)"}>{"⬇ Export CSV"}</button>}
+            {display.length>0&&<button className="mc-btn sm" onClick={exportMatchesCsv} title={"Downloads scores, per-dimension scores and the reasoning as CSV (opens directly in Excel)"}>{"⬇ Export CSV"}</button>}
             <span style={{color:'var(--faint)'}}>· {`${ranked.length} candidates evaluated`}</span>
-            {idleNudgeShow&&(
-              <div className="mc-idlenudge">
-                {"Not sure what to click? Press the "}<b>?</b>{"button on the right for an easy explanation of this screen."}
-                <button type="button" onClick={dismissIdleNudge}>{"Got it"}</button>
-              </div>
-            )}
           </div>
           {poolSummary&&(
             <div className="mc-poolsum">
               <b>{`${poolSummary.total} candidates → ${poolSummary.kept} passed filters → ${poolSummary.scored} ranked`}</b>
               {poolSummary.reasons.length>0&&<span className="why">{"Filtered out: "}{poolSummary.reasons.join(' · ')}</span>}
-              {poolSummary.kept<10&&<span className="warn">{"Fewer than 10 candidates passed the filters — if results look weak, the candidate pool is the likely cause, not the AI. Try relaxing the exclusions or widening the scope."}</span>}
+              {poolSummary.kept<10&&<span className="warn">{"Fewer than 10 candidates passed the filters — if results look weak, the candidate pool is the likely cause, not the scoring. Try relaxing the exclusions or widening the scope."}</span>}
               {allBatches&&(
                 <span className="warn" style={{display:'block',marginTop:6}}>
                   {batchWidened
@@ -8024,10 +8508,10 @@ export default function App(){
             {directCompareResult&&directCompareResult.noAI&&(
               <div className="mc-directcheck">
                 {directCheckState==="idle"&&(<>
-                  <p>{"This mentor wasn't scored in this 'AI match' (AI only evaluates top candidates). If this mentor still looks good, you can ask AI separately."}</p>
-                  <button className="mc-btn sm" onClick={checkDirectAI}>{"Check just this mentor with AI"}</button>
+                  <p>{"This mentor wasn't in the ranked set (only the top candidates are scored). If this mentor still looks good, you can score it on its own."}</p>
+                  <button className="mc-btn sm" onClick={checkDirectAI}>{"Score this mentor on its own"}</button>
                 </>)}
-                {directCheckState==="loading"&&<p style={{color:'var(--faint)'}}>{"AI is analyzing this mentor…"}</p>}
+                {directCheckState==="loading"&&<p style={{color:'var(--faint)'}}>{"Scoring this mentor…"}</p>}
                 
                 {directCheckState==="error"&&<p style={{color:'var(--spark2)'}}>{"Analysis failed."} <button className="mc-reveal" onClick={checkDirectAI}>{"Retry"}</button></p>}
                 {directCheckState==="done"&&directCheckResult&&(
@@ -8035,7 +8519,7 @@ export default function App(){
                     {(()=>{
                       const dScore=Math.round(weightedAiScore(directCheckResult,weights) ?? directCheckResult.score);
                       const madeIt=top10MinScore!=null && dScore>=top10MinScore;
-                      return <p><b>{`AI analysis result: ${dScore} pts`}</b>{top10MinScore!=null
+                      return <p><b>{`Score: ${dScore} pts`}</b>{top10MinScore!=null
                         ? (madeIt
                             ? ` — Higher than the current TOP 10 cutoff (${top10MinScore} pts). It may appear in the list once the candidate pool changes.`
                             : ` — The current TOP 10 cutoff is ${top10MinScore} pts, so this didn't make the cut.`)
@@ -8056,13 +8540,13 @@ export default function App(){
                 confirmedCount={app?matches.filter(m=>m.applicantId===app.id&&m.alumId===directCompareResult.r.a.id).length:0}
                 onRequest={()=>app&&setReqDraft({applicant:app,alum:directCompareResult.r.a})}
                 onMore={()=>openInDirectory(directCompareResult.r.a.id,directCompareResult.r.a._kind==='team'?"applicant":"alum",true)}
-                experienceCount={alumLoad[directCompareResult.r.a.id]||0} investInfo={investStatusFor(directCompareResult.r.a.company)}
+                experienceCount={alumLoad[directCompareResult.r.a.id]||0} investInfo={investStatusFor(directCompareResult.r.a)}
                 whyCache={whyCache} onWhySaved={saveWhy}/>
             </div>
           )}
 
           <div className="mc-res">
-            {display.map((x,i)=><ResultCard key={x.r.a.id} r={x.r} pct={x.pct} rank={i+1} ai={x.ai} app={app} reqStatus={app?((openReqForPair(app.id,x.r.a.id)||{}).status||null):null} confirmedCount={app?matches.filter(m=>m.applicantId===app.id&&m.alumId===x.r.a.id).length:0} experienceCount={alumLoad[x.r.a.id]||0} investInfo={investStatusFor(x.r.a.company)} sameIndustry={x.sameIndustry} nearIndustry={x.nearIndustry} crossIndustry={x.crossIndustry} crossByTaxonomy={x.crossByTaxonomy} industryUnknown={x.industryUnknown} industryInferred={x.industryInferred} notes={x.notes} onRequest={()=>app&&setReqDraft({applicant:app,alum:x.r.a})} onMore={()=>openInDirectory(x.r.a.id,x.r.a._kind==='team'?"applicant":"alum",true)} whyCache={whyCache} onWhySaved={saveWhy}/>)}
+            {display.map((x,i)=><ResultCard key={x.r.a.id} r={x.r} pct={x.pct} rank={i+1} ai={x.ai} app={app} reqStatus={app?((openReqForPair(app.id,x.r.a.id)||{}).status||null):null} confirmedCount={app?matches.filter(m=>m.applicantId===app.id&&m.alumId===x.r.a.id).length:0} experienceCount={alumLoad[x.r.a.id]||0} investInfo={investStatusFor(x.r.a)} sameIndustry={x.sameIndustry} nearIndustry={x.nearIndustry} crossIndustry={x.crossIndustry} crossByTaxonomy={x.crossByTaxonomy} industryUnknown={x.industryUnknown} industryInferred={x.industryInferred} notes={x.notes} onRequest={()=>app&&setReqDraft({applicant:app,alum:x.r.a})} onMore={()=>openInDirectory(x.r.a.id,x.r.a._kind==='team'?"applicant":"alum",true)} whyCache={whyCache} onWhySaved={saveWhy}/>)}
             {display.length===0&&<EmptyHint icon="">{"Too many exclusion conditions. Please turn some off."}</EmptyHint>}
           </div>
 
@@ -8109,8 +8593,8 @@ export default function App(){
       </div>
       </div>
       <nav className="mc-bottomnav">
-        {[["home","home","HOME"],["teamlist","teams","TEAMS"],["matching","match","MATCH"],["scheduling","calendar","MEET"],["mail","mail","MAIL"],["directory","book","FIND"]].map(([v,ic,l])=>(
-          <button key={v} className={"mc-bottomnav-b"+(view===v?" on":"")} onClick={()=>{if(v==="matching"||v==="teamlist"){setTlDivision(null);setCohortId(null);setSel(null);setShowAddPanel(false);setTeamModal(null);setMatchAllSearch(false);setMatchAllQuery("");} if(v==="scheduling"){setSchedDivisionG(null);setSchedCohortIdG(null);} setDirOverlayOpen(false); setSchedOverlayOpen(false); viaHeaderNavRef.current=true; setView(v);}}>
+        {[["home","home","Home"],["teamlist","teams","Teams"],["matching","match","Match"],["scheduling","calendar","Meet"],["mail","mail","Mail"],["directory","book","Find"]].map(([v,ic,l])=>(
+          <button key={v} className={"mc-bottomnav-b"+(view===v?" on":"")} onClick={()=>{if(v==="matching"||v==="teamlist"){setTlDivision(null);setCohortId(null);setSel(null);setShowAddPanel(false);setTeamModal(null);setMatchAllSearch(false);setMatchAllQuery("");} if(v==="scheduling"){setSchedDivisionG(null);setSchedCohortIdG(null);} setDirOverlayOpen(false); setSchedOverlayOpen(false);  setView(v);}}>
             <span className="ic"><Icon name={ic} size={19} /></span><span className="lb">{l}</span>
           </button>
         ))}
@@ -8121,7 +8605,6 @@ export default function App(){
     {showHeaderTour && <HeaderTour onClose={dismissHeaderTour}/>}
     {!showHeaderTour && onboardSteps && <OnboardingModal key={view} view={view} steps={onboardSteps} onClose={dismissOnboard}/>}
     </div>
-    </TourActiveContext.Provider>
     </HelpPanelCtx.Provider>
   );
 }

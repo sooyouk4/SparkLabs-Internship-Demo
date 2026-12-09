@@ -1927,13 +1927,13 @@ export const COHORTS = [
 export const APPLICANTS = APPLICANTS_2026;
 
 /**
- * Fund-tracker status, keyed by normalised company name. In the original this
+ * Fund-tracker status, keyed by mentor id so a renamed company keeps its status. In the original this
  * came from an internal portfolio service; here it is derived from the records
  * themselves so the investment-status badge and its filter still work.
  */
 export const INVEST_STATUS = ALUMNI.reduce((map, a) => {
   if (a.investStatus) {
-    map[String(a.company).toLowerCase().replace(/[^a-z0-9]/g, "")] = {
+    map[a.id] = {
       name: a.company,
       status: a.investStatus,
     };

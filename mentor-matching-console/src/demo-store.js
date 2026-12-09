@@ -14,9 +14,23 @@
 //  re-seeds, which is the intended way out of any state you get yourself into.
 // ============================================================================
 
-import { ALUMNI, COHORTS, DIVISIONS } from "./demo-data.js";
+import { ALUMNI as DEMO_ALUMNI, COHORTS as DEMO_COHORTS, DIVISIONS } from "./demo-data.js";
+import { worstCaseData } from "./demo-data-worst.js";
 
-const NS = "mmc_demo:";
+// Dev-only dataset switch for stress-testing layouts: ?data=worst|empty|one|huge.
+// Each dataset keeps its own storage namespace so the normal demo is untouched.
+// Production builds ignore the parameter.
+const DATASET = (() => {
+  if (!import.meta.env.DEV || typeof location === "undefined") return "";
+  return new URLSearchParams(location.search).get("data") || "";
+})();
+const FIXTURE = DATASET ? worstCaseData(DATASET) : null;
+export const ACTIVE_DATASET = FIXTURE ? DATASET : "";
+const ALUMNI = FIXTURE ? FIXTURE.alumni : DEMO_ALUMNI;
+const COHORTS = FIXTURE ? FIXTURE.cohorts : DEMO_COHORTS;
+const keepRequest = FIXTURE ? FIXTURE.keepRequest : () => true;
+
+const NS = FIXTURE ? `mmc_demo_${DATASET}:` : "mmc_demo:";
 const nowISO = () => new Date().toISOString();
 const daysAgo = (n) => new Date(Date.now() - n * 86400000).toISOString();
 const daysAhead = (n) => new Date(Date.now() + n * 86400000).toISOString();
@@ -51,6 +65,21 @@ function write(table, value) {
     // rest of the session — so this is deliberately not surfaced as an error.
   }
   return value;
+}
+
+/**
+ * The stored rows as they are right now. The store is synchronous
+ * localStorage behind an async API, so the first render can start from exactly
+ * what the async fetches will return a moment later, and nothing on screen
+ * moves when they land.
+ */
+export function readInitialState() {
+  return {
+    requests: read("requests", seedRequests),
+    matches: read("matches", seedMatches),
+    cohorts: read("cohort_state", () => COHORTS),
+    alumni: read("alumni_state", () => ALUMNI),
+  };
 }
 
 /** Wipe the mirror. The next read re-seeds from demo-data.js. */
@@ -118,6 +147,9 @@ const alumById = Object.fromEntries(ALUMNI.map((a) => [a.id, a]));
 const menteeOf = (id) => COHORTS.flatMap((c) => c.applicants).find((a) => a.id === id);
 
 function seedRequests() {
+  return seedRequestRows().filter((r) => keepRequest(r));
+}
+function seedRequestRows() {
   const mk = (r) => {
     const mentor = alumById[r.mentorId] || {};
     const mentee = menteeOf(r.menteeId) || {};
@@ -211,6 +243,16 @@ function seedRequests() {
 }
 
 function seedMatches() {
+  const kept = new Set(read("requests", seedRequests).map((r) => r.id));
+  return seedMatchRows()
+    .filter((m) => kept.has(m.requestId))
+    .map((m) => ({
+      ...m,
+      applicantCompany: menteeOf(m.applicantId)?.company ?? m.applicantCompany,
+      alumCompany: alumById[m.alumId]?.company ?? m.alumCompany,
+    }));
+}
+function seedMatchRows() {
   return [
     {
       applicantId: "a26-halston",
