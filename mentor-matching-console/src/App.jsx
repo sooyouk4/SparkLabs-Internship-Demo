@@ -1288,7 +1288,9 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-btn.sm.danger{border-color:var(--line2);background:transparent;color:var(--spark2)}
 .mc-btn.sm.danger:hover{border-color:var(--spark);background:var(--spark);color:#fff}
 .mc-notebox .mc-btn.sm.danger{border-color:var(--spark);background:var(--spark);color:#fff}
-.mc-listbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 10px}
+.mc-listbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:18px 0 10px}
+.mc-listbar>:first-child{min-width:0}
+.mc-listbar>:nth-child(2){margin-left:auto}
 .mc-listbar-t{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--muted)}
 .mc-btn.sm.prim{border-color:var(--c-blue);background:var(--c-blue);color:#fff}
 .mc-mhwrap{display:flex;flex-direction:column;gap:3px;margin-bottom:6px}
