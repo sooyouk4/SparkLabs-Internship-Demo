@@ -127,7 +127,6 @@ const CSS = `
   /* roles */
   --accent:#3B5BDB; --accent-strong:#3049B8; --accent-soft:#E9EDFC; --accent-tint:#F5F7FE;
   --accent-fill:#3B5BDB; --accent-fill-strong:#3049B8;
-  --action:#E5484D; --action-strong:#D13A3F;
   --danger:#D6403A; --danger-soft:#FDEEEC; --warn-tx:#9A6700;
   --spark:var(--accent); --spark2:var(--accent-strong); --spark-soft:var(--accent-soft); --spark-tint:var(--accent-tint);
   --select:var(--accent);
@@ -163,7 +162,6 @@ const CSS = `
   --ink:#E9EBF0; --headbg:#171A21;
   --accent:#8EA2F7; --accent-strong:#A9B8FA; --accent-soft:#222A52; --accent-tint:#1A1E36;
   --accent-fill:#4C63D9; --accent-fill-strong:#5A71E3;
-  --action:#E5484D; --action-strong:#EF5A5F;
   --danger:#F07A72; --danger-soft:#3A1C1B; --warn-tx:#E8C74A;
   --ai-dim:#24406E;
   --green-soft:#0D2E23; --blue-soft:#152740; --amber-soft:#332B0F; --orange-soft:#332114; --pink-soft:#331B29;
@@ -508,7 +506,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mc-mode.on{background:var(--elev2);border-color:var(--tx);color:var(--tx);font-weight:550}
 .mc-mode.chk{display:inline-flex;align-items:center;cursor:pointer;gap:2px}
 .mc-mode.chk input{cursor:pointer;accent-color:var(--tx);width:13px;height:13px}
-.mc-mode.chk.fixed{cursor:default}
+.mc-mode.chk:has(input:disabled),.mc-mode.chk input:disabled{cursor:default}
 .mc-sublabelblock{margin-top:11px}
 .mc-sublabelblock:first-child{margin-top:0}
 .mc-sublabel{font-size:11px;font-weight:700;letter-spacing:.01em;color:var(--faint);margin-bottom:2px}
@@ -1172,7 +1170,7 @@ html,body{overflow-x:hidden;max-width:100vw}
   background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--accent) 14%,transparent),color-mix(in srgb,var(--accent) 8%,transparent) 70%);
   animation:mcOnbPop .4s var(--ease-out) both}
 .mc-onbmock{width:100%;margin-bottom:16px;margin-top:14px;animation:mcOnbPop .35s var(--ease-out) both;pointer-events:none;user-select:none}
-.mc-mockptr{display:inline-block;margin-top:6px;background:var(--c-red);color:#fff;font-size:10.5px;font-weight:700;
+.mc-mockptr{display:inline-block;margin-top:6px;background:var(--accent-fill);color:#fff;font-size:10.5px;font-weight:700;
   padding:4px 9px;border-radius:20px;box-shadow:0 3px 8px -2px color-mix(in srgb,var(--accent) 50%,transparent);white-space:nowrap}
 .mc-onbhd{font-family:var(--disp);font-size:19px;font-weight:700;margin-bottom:12px;color:var(--ink)}
 .mc-onbbody{font-size:13.5px;line-height:1.75;color:var(--tx);text-align:left;white-space:pre-line;margin-bottom:22px}
@@ -1547,7 +1545,6 @@ button,input,select,textarea{font-family:inherit}
 .mc-grouptab button.on,.mc-admside-btn.on,.mc-subsidebar-item.on,.mc-sidectx-item.on,
 .mc-mailrow.on,.mc-app.sel{--spark:var(--tx);--spark2:var(--tx);--spark-soft:var(--elev2);--spark-tint:var(--elev2)}
 /* The single red control. */
-.mc-matchbtn.req{--spark:var(--action);--spark2:var(--action-strong);--shadow-spark:0 6px 18px -8px rgba(229,72,77,.55)}
 /* Errors and destructive actions keep a red of their own. */
 .mc-adminb.danger,.mc-btn.sm.danger,.mc-mini.danger,.mc-tag.danger,.mc-diagnote.bad,.mc-hstat.bad,
 .mc-drow-meta.urgent,.mc-spill.urgent,.mc-waitband.urgent,.mc-dangerbanner,.mc-maildetail-err,
@@ -2154,6 +2151,8 @@ function sectorShare(W){
   return ((W&&W.sector)||0)/total;
 }
 function industryAdjust(rel, W){
+  // Industry switched off in the matching criteria: no boost and no penalty.
+  if(W && !W.sector) return {factor:1, bonus:0};
   const e = INDUSTRY_ADJ[rel];
   if(!e) return {factor:1, bonus:0};
   const t = Math.max(0, Math.min(1, (sectorShare(W)-0.2)/0.8));
@@ -3543,7 +3542,7 @@ function MiniMock({ view, step }) {
                 <div style={{ fontSize: 8.5, color: T.faint, marginTop: 3 }}>{"Key insight: same Data Analytics sector…"}</div>
               </MockCard>
             </MockHi>
-            <MockHi on={stage === 5} label={"Confirm in the popup to send"}><div style={{ fontSize: 10.5, fontWeight: 700, color: "#fff", background: "var(--action)", textAlign: "center", padding: "8px 0", borderRadius: 7 }}>Request match</div></MockHi>
+            <MockHi on={stage === 5} label={"Confirm in the popup to send"}><div style={{ fontSize: 10.5, fontWeight: 700, color: "#fff", background: "var(--accent-fill)", textAlign: "center", padding: "8px 0", borderRadius: 7 }}>Request match</div></MockHi>
           </div>
         </div>
       </MockChrome>
@@ -5355,7 +5354,7 @@ function ReqEmailModal({draft,onClose,onSend}){
         <button type="button" className="mc-btn sm" style={{borderColor:'var(--line2)',color:'var(--muted)',marginBottom:10}} onClick={()=>setPics(ps=>[...ps,{name:"",email:""}])}>{t("req.addPic")}</button>
         <div style={{display:'flex',gap:8,justifyContent:'flex-end',marginTop:4}}>
           <button className="mc-btn sm" onClick={onClose}>{t("act.cancel")}</button>
-          <button className="mc-btn sm" style={{borderColor:'var(--c-red)',color:'#fff',background:'var(--c-red)',opacity:(me.trim()&&mte.trim()&&picsValid)?1:.5}} disabled={!me.trim()||!mte.trim()||!picsValid} onClick={()=>{
+          <button className="mc-btn sm primary" style={{opacity:(me.trim()&&mte.trim()&&picsValid)?1:.5}} disabled={!me.trim()||!mte.trim()||!picsValid} onClick={()=>{
             const filled=pics.filter(p=>p.email.trim());
             onSend(me.trim(),mte.trim(),filled.map(p=>p.email.trim()),filled.map(p=>p.name.trim()));
           }}>{t("req.send")}</button>
@@ -6578,6 +6577,7 @@ export default function App(){
   const TEAM_PAGE_SIZE=24;
   const [selId,setSel]=useState(APPLICANTS[0].id);
   const [topicsOn,setTopicsOn]=useState({sector:true,solution:false,problem:false,target:false,exp:false});
+  const lastOn=Object.values(topicsOn).filter(Boolean).length===1;
   const weights=useMemo(()=>{
     const keys=Object.keys(topicsOn).filter(k=>topicsOn[k]);
     const n=keys.length||1;
@@ -8324,26 +8324,25 @@ export default function App(){
             <div className="mc-ctrl-body">
             <div className="mc-ctrl-lbl">{"What do we match on?"}</div>
             <div className="mc-modes">
-              <span className="mc-mode chk on fixed" title="Always on">{"Industry"}
-                <span onClick={e=>e.preventDefault()}><MiniHelp topic={MINI_TOPICS.topicSector}/></span>
-              </span>
-              {[["solution","Solution","topicSolution"],["problem","Problem","topicProblem"],["target","Target customer","topicTarget"],["exp","Experience","topicExp"]].map(([k,l,tk])=>(
-                <label key={k} className={"mc-mode chk"+(topicsOn[k]?" on":"")}>
-                  <input type="checkbox" checked={topicsOn[k]} onChange={e=>setTopicsOn(t=>({...t,[k]:e.target.checked}))}/>{l}
+              {[["sector","Industry","topicSector"],["solution","Solution","topicSolution"],["problem","Problem","topicProblem"],["target","Target customer","topicTarget"],["exp","Experience","topicExp"]].map(([k,l,tk])=>(
+                <label key={k} className={"mc-mode chk"+(topicsOn[k]?" on":"")} title={lastOn&&topicsOn[k]?"At least one criterion stays on":undefined}>
+                  <input type="checkbox" checked={topicsOn[k]} disabled={lastOn&&topicsOn[k]} onChange={e=>setTopicsOn(t=>({...t,[k]:e.target.checked}))}/>{l}
                   <span onClick={e=>e.preventDefault()}><MiniHelp topic={MINI_TOPICS[tk]}/></span>
                 </label>
               ))}
               <MiniHelp topic={MINI_TOPICS.mode}/>
             </div>
             <div className="mc-topicnow">
-              {<>Candidates in the <b>same industry category</b> as the team are listed first, regardless of score.
-                    If none in that industry are usable, the search widens to all batches.</>}
               {(()=>{
-                const extra=[["solution","solution"],["problem","problem"],["target","target customer"],["exp","experience"]].filter(([k])=>topicsOn[k]).map(([,l])=>l);
-                if(!extra.length) return null;
-                const all=["industry",...extra];
-                const list=all.length===2?all.join(" and "):all.slice(0,-1).join(", ")+" and "+all[all.length-1];
-                return <> Within that order, the score weighs {list} equally ({Math.round(100/all.length)}% each).</>;
+                const names={sector:"industry",solution:"solution",problem:"problem",target:"target customer",exp:"experience"};
+                const on=Object.keys(names).filter(k=>topicsOn[k]);
+                const list=(a)=>a.length<=2?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+                if(on.length===1&&on[0]==="sector") return <>Candidates in the <b>same industry category</b> as the team are listed first, regardless of score.
+                    If none in that industry are usable, the search widens to all batches.</>;
+                const share=Math.round(100/on.length);
+                const weigh=on.length===1?<>The score is based on <b>{names[on[0]]}</b> alone.</>:<>The score weighs <b>{list(on.map(k=>names[k]))}</b> equally ({share}% each).</>;
+                if(!topicsOn.sector) return <>{weigh} Industry is ignored: candidates from other industries get no penalty and same-industry candidates no boost.</>;
+                return <>{weigh} Candidates in the same or a nearby industry get a score boost, and ones from unrelated industries are marked down.</>;
               })()}
             </div>
             <div className="mc-exclhd" style={{marginTop:18}}>{"Preferred matching criteria (optional)"}<MiniHelp topic={MINI_TOPICS.matchQuery}/></div>
