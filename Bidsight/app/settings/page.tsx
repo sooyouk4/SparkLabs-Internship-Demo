@@ -103,7 +103,7 @@ export default async function SettingsPage() {
         keyword list and a rubric in a narrow column — this screen is scanned
         and edited, not read, so wider is better.
       */}
-      <main className="space-y-5 pb-24 pt-5">
+      <main id="main" tabIndex={-1} className="space-y-5 pb-24 pt-5">
         <Outcomes rows={outcomes} ourNames={[tenant.name]} />
         <KeywordSettings initial={keywords} />
         <DocumentSettings

@@ -22,7 +22,7 @@ export default function PageHeader({
   right?: React.ReactNode;
 }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-ink-200 bg-white/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-ink-200 bg-surface/85 backdrop-blur-xl">
       {/*
         Height and padding match the dashboard header exactly. A header that
         shifts between screens makes them look like different tools.
@@ -35,8 +35,12 @@ export default function PageHeader({
         >
           <Mark />
           <div className="leading-tight">
-            <span className="tight block text-[16px] font-extrabold text-ink-900">{brand.name}</span>
-            <span className="block text-[12px] text-ink-400">{brand.tagline}</span>
+            <span className="tight block text-[16px] font-semibold text-ink-900">
+              {brand.name}
+            </span>
+            <span className="hidden text-[12px] text-ink-500 sm:block">
+              {brand.tagline}
+            </span>
           </div>
         </Link>
 
@@ -45,14 +49,16 @@ export default function PageHeader({
         {/* Where you are. Detail goes in the tooltip — four stacked lines in a
             header is heavy. */}
         <div className="min-w-0" title={subtitle}>
-          <h1 className="tight truncate text-[15px] font-bold text-ink-800">{title}</h1>
+          <h1 className="truncate text-[14px] font-medium text-ink-800">
+            {title}
+          </h1>
         </div>
 
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           {right}
           <Link
             href="/"
-            className="shrink-0 whitespace-nowrap rounded-lg border border-ink-200 bg-white px-3 py-[7px] text-xs font-semibold text-ink-700 transition hover:border-ink-300 hover:bg-ink-50"
+            className="shrink-0 whitespace-nowrap rounded-lg border border-ink-200 bg-surface px-3 py-2 text-xs font-semibold text-ink-700 transition hover:border-ink-300 hover:bg-ink-50"
           >
             ← Tender list
           </Link>
@@ -65,11 +71,28 @@ export default function PageHeader({
 /** The same crosshair as the dashboard logo, at the same size. */
 function Mark() {
   return (
-    <span className="grid h-8 w-8 place-items-center rounded-[10px] bg-ink-900">
+    <span
+      className="grid h-8 w-8 place-items-center rounded-lg"
+      style={{ background: "var(--color-mark-bg)" }}
+    >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-        <circle cx="12" cy="12" r="8.5" stroke="white" strokeOpacity=".3" strokeWidth="1.6" />
-        <circle cx="12" cy="12" r="4.2" stroke="white" strokeOpacity=".65" strokeWidth="1.6" />
-        <circle cx="12" cy="12" r="1.9" fill="#818cf8" />
+        <circle
+          cx="12"
+          cy="12"
+          r="8.5"
+          stroke="var(--color-mark-fg)"
+          strokeOpacity=".3"
+          strokeWidth="1.5"
+        />
+        <circle
+          cx="12"
+          cy="12"
+          r="4.2"
+          stroke="var(--color-mark-fg)"
+          strokeOpacity=".65"
+          strokeWidth="1.5"
+        />
+        <circle cx="12" cy="12" r="1.9" fill="var(--color-brand-400)" />
       </svg>
     </span>
   );
@@ -85,7 +108,7 @@ export function BackToDashboard() {
     <div className="pt-2 text-center">
       <Link
         href="/"
-        className="inline-block rounded-lg border border-ink-200 bg-white px-4 py-2 text-xs font-semibold text-ink-600 transition hover:border-ink-300 hover:bg-ink-50 hover:text-ink-900"
+        className="inline-block rounded-lg border border-ink-200 bg-surface px-4 py-2 text-xs font-semibold text-ink-600 transition hover:border-ink-300 hover:bg-ink-50 hover:text-ink-900"
       >
         ← Back to the tender list
       </Link>

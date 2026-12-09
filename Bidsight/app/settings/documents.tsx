@@ -98,7 +98,7 @@ export default function DocumentSettings({
 
   return (
     <section className="border-t border-ink-100 pt-8">
-      <h2 className="px-6 text-base font-bold text-ink-900">{tenantName} — screening documents</h2>
+      <h2 className="px-6 text-base font-medium text-ink-900">{tenantName} — screening documents</h2>
       <p className="mt-1.5 max-w-2xl px-6 text-sm text-ink-500">
         These two documents are what screening reads. To change how tenders are scored, change them
         here — no code and no deploy.
@@ -107,12 +107,13 @@ export default function DocumentSettings({
       {usingFiles && (
         <p className="mt-4 border-y border-ink-200 bg-ink-100 px-6 py-3 text-sm text-ink-700">
           Currently reading{" "}
-          <code className="rounded bg-white px-1.5 py-px font-mono text-xs">criteria/*.md</code> from
+          <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-xs">criteria/*.md</code> from
           the repository. Saving here stores a copy on the workspace, which then{" "}
           <b>takes precedence over the file</b>.
         </p>
       )}
 
+      <div role={flash?.tone === "error" ? "alert" : "status"} aria-live="polite">
       {flash && (
         <p
           className="mt-4 border-y px-6 py-3 text-sm"
@@ -124,15 +125,16 @@ export default function DocumentSettings({
                   color: "var(--color-s5-text)",
                 }
               : {
-                  borderColor: "var(--color-s1)",
-                  background: "var(--color-s1-tint)",
-                  color: "var(--color-s1-text)",
+                  borderColor: "var(--color-danger)",
+                  background: "var(--color-danger-tint)",
+                  color: "var(--color-danger-text)",
                 }
           }
         >
           {flash.text}
         </p>
       )}
+      </div>
 
       <div className="mt-6 space-y-5">
         <Doc
@@ -203,19 +205,19 @@ function Doc({
   const current = sections[Math.min(open, sections.length - 1)];
 
   return (
-    <div className="border-y border-ink-200 bg-white">
+    <div className="border-y border-ink-200 bg-surface">
       <div className="flex flex-wrap items-start gap-x-4 gap-y-2 border-b border-ink-100 px-6 py-4">
         <div className="min-w-0 flex-1">
-          <div className="text-sm font-bold text-ink-900">{label}</div>
+          <div className="text-sm font-medium text-ink-900">{label}</div>
           <p
-            className="mt-0.5 text-[12.5px]"
+            className="mt-0.5 text-[13px]"
             style={warn ? { color: "var(--color-s3-text)" } : { color: "var(--color-ink-500)" }}
           >
             {hint}
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[12px] text-ink-400">
+          <span className="text-[12px] text-ink-500">
             {value.length.toLocaleString("en-US")} characters
           </span>
           {!readOnly &&
@@ -224,14 +226,14 @@ function Doc({
                 <button
                   onClick={onCancel}
                   disabled={busy}
-                  className="rounded-lg border border-ink-200 px-3 py-1.5 text-[12.5px] font-semibold text-ink-600 transition hover:bg-ink-50"
+                  className="rounded-lg border border-ink-200 px-3 py-1.5 text-[13px] font-semibold text-ink-600 transition hover:bg-ink-50"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={onSave}
                   disabled={busy || !dirty}
-                  className="rounded-lg bg-brand-600 px-3.5 py-1.5 text-[12.5px] font-semibold text-white transition hover:bg-brand-700 disabled:bg-ink-300"
+                  className="rounded-lg bg-brand-600 px-3.5 py-1.5 text-[13px] font-semibold text-on-solid transition hover:bg-brand-700 disabled:bg-ink-300"
                 >
                   {busy ? "Saving…" : "Save"}
                 </button>
@@ -239,7 +241,7 @@ function Doc({
             ) : (
               <button
                 onClick={onEdit}
-                className="rounded-lg border border-ink-300 bg-white px-3.5 py-1.5 text-[12.5px] font-semibold text-ink-700 transition hover:bg-ink-50"
+                className="rounded-lg border border-ink-300 bg-surface px-3.5 py-1.5 text-[13px] font-semibold text-ink-700 transition hover:bg-ink-50"
               >
                 Edit
               </button>
@@ -249,7 +251,7 @@ function Doc({
 
       {editing ? (
         <div className="px-6 py-4">
-          <p className="mb-2 text-[12px] text-ink-400">
+          <p className="mb-2 text-[12px] text-ink-500">
             Markdown source. This is exactly what screening reads.
           </p>
           <textarea
@@ -262,7 +264,7 @@ function Doc({
           />
         </div>
       ) : value.trim() === "" ? (
-        <p className="px-6 py-10 text-center text-[13px] text-ink-400">
+        <p className="px-6 py-10 text-center text-[13px] text-ink-500">
           Empty. Press <b className="text-ink-600">Edit</b> to fill it in.
         </p>
       ) : (
@@ -274,7 +276,7 @@ function Doc({
                   <button
                     key={n}
                     onClick={() => setOpen(n)}
-                    className={`whitespace-nowrap rounded-lg px-2.5 py-2 text-left text-[12.5px] font-semibold transition lg:whitespace-normal ${
+                    className={`whitespace-nowrap rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold transition lg:whitespace-normal ${
                       n === open
                         ? "bg-brand-50 text-brand-700"
                         : "text-ink-500 hover:bg-ink-50 hover:text-ink-700"
@@ -288,7 +290,7 @@ function Doc({
           )}
           <div className="min-w-0 flex-1 px-6 py-4">
             {sections.length > 1 && (
-              <div className="mb-3 text-[15px] font-extrabold text-ink-900">{current.title}</div>
+              <div className="mb-3 text-[14px] font-semibold text-ink-900">{current.title}</div>
             )}
             <Markdown text={sections.length > 1 ? current.body : value} />
           </div>

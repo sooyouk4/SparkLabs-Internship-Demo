@@ -123,8 +123,33 @@ function countSignals(
 }
 
 function shorten(s: string, max = 110): string {
-  const t = s.replace(/\s+/g, " ").trim();
-  return t.length <= max ? t : `${t.slice(0, max - 1)}…`;
+  let t = s.replace(/\s+/g, " ").trim();
+  // A quoted line ends where the document wrapped, not where the sentence did,
+  // so a clause like "Monthly progress reporting by" was being shown whole and
+  // reading as a bug. If the line holds a complete sentence, quote that.
+  const lastStop = t.lastIndexOf(". ");
+  if (lastStop > 24 && lastStop < t.length - 2) t = t.slice(0, lastStop + 1);
+  if (t.length <= max) return t;
+  // Cut on a word, not mid-syllable, and drop trailing punctuation so the
+  // ellipsis does not follow a stray comma. A quote that stops in the middle
+  // of a word reads as a bug rather than an excerpt.
+  const cut = t.slice(0, max - 1);
+  const at = cut.lastIndexOf(" ");
+  return `${(at > max * 0.6 ? cut.slice(0, at) : cut).replace(/[\s,;:.]+$/, "")}…`;
+}
+
+/**
+ * Join clauses that each already end in a full stop.
+ *
+ * Without this the generated rationale produced `…share of total 62%".; on-site`
+ * — the quote's own full stop, then the separator. Strip the end punctuation
+ * from every clause and let the separator do the work.
+ */
+function joinClauses(parts: string[], sep = "; "): string {
+  return parts
+    .map((x) => x.trim().replace(/[.;,]+$/, ""))
+    .filter(Boolean)
+    .join(sep);
 }
 
 /* ── Exclusion rules ──────────────────────────────────────────────────── */
@@ -417,7 +442,7 @@ function readPeriod(lines: string[]): string {
   if (anchor >= 0) {
     for (const l of lines.slice(anchor + 1, anchor + 3)) {
       const t = l.replace(/^\d+(\.\d+)?\s*/, "").trim();
-      if (t.length > 3) return shorten(t, 70);
+      if (t.length > 3) return shorten(t, 150);
     }
   }
   const l =
@@ -425,7 +450,7 @@ function readPeriod(lines: string[]): string {
     findLine(lines, /\bfrom\s*(?:contract\s*)?signature\s*(?:to|until)\b/i) ??
     findLine(lines, /\bfrom\s*signature\s*to\b/i);
   if (!l) return "";
-  return shorten(l.replace(/^\d+(\.\d+)?\s*/, ""), 70);
+  return shorten(l.replace(/^\d+(\.\d+)?\s*/, ""), 150);
 }
 
 function readNotes(lines: string[]): string {
@@ -623,8 +648,8 @@ function buildRecommendation(v: {
   push(v.scores.trackRecord, "track record", v.trackReason);
 
   const parts = [`${verdict} — ${v.total}/${v.maxPossible}.`];
-  if (strengths.length) parts.push(`In its favour: ${strengths.slice(0, 3).join("; ")}.`);
-  if (weaknesses.length) parts.push(`Against it: ${weaknesses.slice(0, 3).join("; ")}.`);
+  if (strengths.length) parts.push(`In its favour: ${joinClauses(strengths.slice(0, 3))}.`);
+  if (weaknesses.length) parts.push(`Against it: ${joinClauses(weaknesses.slice(0, 3))}.`);
   if (v.kpi) parts.push(`Watch the committed target: ${v.kpi}.`);
   if (v.needsReview) parts.push(`Flagged for review — ${v.needsReviewReason}`);
   return parts.join(" ");
@@ -708,10 +733,10 @@ export function screenNotice(
   } else if (strongHits.length > 0) {
     relevant = true;
     relevantReason = hasReadableDoc
-      ? `In scope. Core keyword${strongHits.length > 1 ? "s" : ""} ${strongHits.join(", ")} in the title, ` +
+      ? `Core keyword${strongHits.length > 1 ? "s" : ""} ${strongHits.join(", ")} in the title, ` +
         `and the scope of work shows ${scope.programmeHits} programme-delivery signal${scope.programmeHits === 1 ? "" : "s"} ` +
         `against ${scope.beneficiaryHits} beneficiary signal${scope.beneficiaryHits === 1 ? "" : "s"}.`
-      : `Kept in scope on the core keyword${strongHits.length > 1 ? "s" : ""} ${strongHits.join(", ")} alone — ` +
+      : `Kept on the list by the core keyword${strongHits.length > 1 ? "s" : ""} ${strongHits.join(", ")} alone — ` +
         `no attachment could be read, so there is no scope-of-work evidence either way. ` +
         `Keeping it costs a place on the list; dropping it means nobody sees it.`;
   } else {

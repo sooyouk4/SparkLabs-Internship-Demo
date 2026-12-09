@@ -90,7 +90,7 @@ export default function Comments({ noticeId }: { noticeId: string }) {
 
   return (
     <div>
-      <h4 className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-ink-400">
+      <h4 className="mb-2 flex items-center gap-2 text-[12px] font-medium text-ink-500">
         Team view
         {rows && rows.length > 0 && (
           <span className="flex items-center gap-1.5 normal-case tracking-normal">
@@ -100,11 +100,11 @@ export default function Comments({ noticeId }: { noticeId: string }) {
         )}
       </h4>
 
-      <div className="rounded-[10px] border border-ink-200 bg-white">
+      <div className="rounded-lg border border-ink-200 bg-surface">
         {rows === null ? (
-          <div className="px-3 py-3 text-[12px] text-ink-400">Loading…</div>
+          <div className="px-3 py-3 text-[12px] text-ink-500">Loading…</div>
         ) : rows.length === 0 ? (
-          <div className="px-3 py-3 text-[12px] text-ink-400">
+          <div className="px-3 py-3 text-[12px] text-ink-500">
             Nothing yet. Read the rationale above and record what you think.
           </div>
         ) : (
@@ -120,27 +120,27 @@ export default function Comments({ noticeId }: { noticeId: string }) {
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline gap-1.5">
-                      <span className="text-[12px] font-bold text-ink-700">
+                      <span className="text-[12px] font-medium text-ink-700">
                         {c.author_name || c.author}
                       </span>
                       <span
-                        className="rounded px-1.5 py-[1px] text-[11px] font-bold"
+                        className="rounded px-1.5 py-0.5 text-[12px] font-medium"
                         style={{ background: s.tint, color: s.text }}
                       >
                         {s.label}
                       </span>
-                      <span className="text-[11.5px] text-ink-300">{when(c.created_at)}</span>
+                      <span className="text-[12px] text-ink-500">{when(c.created_at)}</span>
                       {me && c.author === me && (
                         <button
                           onClick={() => remove(c.id)}
                           title="Delete your comment. This cannot be undone"
-                          className="ml-auto text-[11.5px] text-ink-300 hover:text-ink-600"
+                          className="ml-auto text-[12px] text-ink-500 hover:text-ink-600"
                         >
                           Delete
                         </button>
                       )}
                     </div>
-                    <p className="prose-body mt-0.5 whitespace-pre-wrap text-[12.5px] text-ink-700">
+                    <p className="prose-body mt-0.5 whitespace-pre-wrap text-[13px] text-ink-700">
                       {c.body}
                     </p>
                   </div>
@@ -157,11 +157,11 @@ export default function Comments({ noticeId }: { noticeId: string }) {
                 key={s.value}
                 onClick={() => setStance(s.value)}
                 title={`Tag this comment as "${s.label}" — the team scans by colour later`}
-                className="rounded-md px-2.5 py-1 text-[12px] font-bold transition"
+                className="rounded-md px-2.5 py-1 text-[12px] font-medium transition"
                 style={
                   stance === s.value
                     ? { background: s.tint, color: s.text, boxShadow: `inset 0 0 0 1px ${s.tone}` }
-                    : { background: "transparent", color: "var(--color-ink-400)" }
+                    : { background: "transparent", color: "var(--color-ink-500)" }
                 }
               >
                 {s.label}
@@ -184,19 +184,19 @@ export default function Comments({ noticeId }: { noticeId: string }) {
                   ? "What is the problem with it?"
                   : "Anything worth recording"
             }
-            className="w-full resize-y rounded-lg border border-ink-200 px-2.5 py-2 text-[13px] leading-relaxed transition placeholder:text-ink-300 hover:border-ink-300 focus:border-brand-500"
+            className="w-full resize-y rounded-lg border border-ink-200 px-2.5 py-2 text-[13px] leading-relaxed transition placeholder:text-ink-500 hover:border-ink-300 focus:border-brand-500"
           />
           <div className="mt-1.5 flex items-center gap-2">
             <button
               onClick={submit}
               disabled={busy || !text.trim()}
               title="Post a comment the team can see (Ctrl/Cmd+Enter also works)"
-              className="rounded-lg bg-ink-900 px-3 py-1.5 text-[12px] font-semibold text-white transition hover:bg-ink-700 disabled:opacity-35"
+              className="rounded-lg bg-ink-900 px-3 py-1.5 text-[12px] font-semibold text-on-solid transition hover:bg-ink-700 disabled:opacity-35"
             >
               {busy ? "Saving…" : "Post"}
             </button>
-            <span className="text-[11.5px] text-ink-300">Ctrl/Cmd+Enter</span>
-            {error && <span className="text-[12px] text-[var(--color-s1-text)]">{error}</span>}
+            <span className="text-[12px] text-ink-500">Ctrl/Cmd+Enter</span>
+            {error && <span className="text-[12px] text-[var(--color-danger-text)]">{error}</span>}
           </div>
         </div>
       </div>
@@ -208,7 +208,7 @@ function Tally({ n, s }: { n: number; s: (typeof STANCES)[number] }) {
   if (n === 0) return null;
   return (
     <span
-      className="tnum rounded px-1.5 py-[1px] text-[11px] font-bold"
+      className="tnum rounded px-1.5 py-0.5 text-[12px] font-medium"
       style={{ background: s.tint, color: s.text }}
     >
       {s.label} {n}

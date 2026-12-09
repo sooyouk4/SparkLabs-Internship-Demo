@@ -104,10 +104,10 @@ export default function DocumentPanel({ row }: { row: DashboardRow }) {
 
   return (
     <div>
-      <h4 className="mb-2 flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-ink-400">
+      <h4 className="mb-2 flex flex-wrap items-center gap-2 text-[12px] font-medium text-ink-500">
         Documents
         {docs && (
-          <span className="normal-case tracking-normal text-ink-400">
+          <span className="normal-case tracking-normal text-ink-500">
             {docs.length === 0
               ? "none attached"
               : `${parsedCount} of ${docs.length} readable`}
@@ -115,11 +115,11 @@ export default function DocumentPanel({ row }: { row: DashboardRow }) {
         )}
       </h4>
 
-      <div className="overflow-hidden rounded-[10px] border border-ink-200 bg-white">
+      <div className="overflow-hidden rounded-lg border border-ink-200 bg-surface">
         {docs === null ? (
-          <p className="px-3.5 py-3 text-[12px] text-ink-400">Loading…</p>
+          <p className="px-3.5 py-3 text-[12px] text-ink-500">Loading…</p>
         ) : docs.length === 0 ? (
-          <p className="px-3.5 py-3 text-[12px] text-ink-400">
+          <p className="px-3.5 py-3 text-[12px] text-ink-500">
             No documents attached — screened on the tender record alone.
           </p>
         ) : (
@@ -133,16 +133,16 @@ export default function DocumentPanel({ row }: { row: DashboardRow }) {
                     <span
                       aria-hidden
                       className="mt-[6px] h-1.5 w-1.5 shrink-0 rounded-full"
-                      style={{ background: doc.parsed ? "var(--color-s5)" : "var(--color-s1)" }}
+                      style={{ background: doc.parsed ? "var(--color-s5)" : "var(--color-danger)" }}
                     />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[12.5px] font-semibold text-ink-800">
+                      <span className="block text-[13px] font-semibold text-ink-800">
                         {doc.name}
                       </span>
                       <span className="mt-1 flex flex-wrap items-center gap-1.5">
                         <span
                           title={origin.hint}
-                          className="rounded px-1.5 py-[1px] text-[11px] font-bold"
+                          className="rounded px-1.5 py-0.5 text-[12px] font-medium"
                           style={
                             origin.tone === "ok"
                               ? { background: "var(--color-s5-tint)", color: "var(--color-s5-text)" }
@@ -153,22 +153,22 @@ export default function DocumentPanel({ row }: { row: DashboardRow }) {
                         >
                           {origin.label}
                         </span>
-                        <span className="text-[11px] uppercase text-ink-400">
+                        <span className="text-[12px] text-ink-500">
                           {doc.ext || "file"}
                         </span>
                         {doc.bytes > 0 && (
-                          <span className="tnum text-[11px] text-ink-400">
+                          <span className="tnum text-[12px] text-ink-500">
                             {Math.max(1, Math.round(doc.bytes / 1024))} KB
                           </span>
                         )}
                         {!doc.parsed && (
-                          <span className="text-[11px] font-semibold text-[var(--color-s1-text)]">
+                          <span className="text-[12px] font-semibold text-[var(--color-danger-text)]">
                             not readable
                           </span>
                         )}
                       </span>
                       {doc.note && (
-                        <span className="prose-body mt-1 block text-[11.5px] text-ink-500">
+                        <span className="prose-body mt-1 block text-[12px] text-ink-500">
                           {doc.note}
                         </span>
                       )}
@@ -176,14 +176,14 @@ export default function DocumentPanel({ row }: { row: DashboardRow }) {
                     <span className="flex shrink-0 gap-1.5">
                       <button
                         onClick={() => setOpenDoc(isOpen ? null : doc.name)}
-                        className="rounded-lg border border-ink-200 px-2 py-1 text-[11.5px] font-semibold text-ink-600 transition hover:border-ink-300 hover:bg-ink-50"
+                        className="rounded-lg border border-ink-200 px-2 py-1 text-[12px] font-semibold text-ink-600 transition hover:border-ink-300 hover:bg-ink-50"
                       >
                         {isOpen ? "Hide text" : "Extracted text"}
                       </button>
                       {doc.origin !== "simulated" && (
                         <a
                           href={doc.url}
-                          className="rounded-lg border border-ink-200 px-2 py-1 text-[11.5px] font-semibold text-ink-600 transition hover:border-ink-300 hover:bg-ink-50"
+                          className="rounded-lg border border-ink-200 px-2 py-1 text-[12px] font-semibold text-ink-600 transition hover:border-ink-300 hover:bg-ink-50"
                           title="Download the file the extractor read"
                         >
                           Download
@@ -192,7 +192,7 @@ export default function DocumentPanel({ row }: { row: DashboardRow }) {
                     </span>
                   </div>
                   {isOpen && (
-                    <pre className="thin-scroll animate-reveal max-h-64 overflow-auto border-t border-ink-100 bg-ink-50 px-3.5 py-3 text-[11.5px] leading-relaxed text-ink-700">
+                    <pre className="thin-scroll animate-reveal max-h-64 overflow-auto border-t border-ink-100 bg-ink-50 px-3.5 py-3 text-[12px] leading-relaxed text-ink-700">
                       {doc.text?.trim() || "(nothing was extracted from this document)"}
                     </pre>
                   )}
@@ -205,7 +205,7 @@ export default function DocumentPanel({ row }: { row: DashboardRow }) {
         {/* ── Try it with a document of your own ── */}
         <div className="border-t border-ink-100 bg-ink-50 px-3.5 py-3">
           <p className="text-[12px] font-semibold text-ink-700">Attach your own document</p>
-          <p className="prose-body mt-0.5 text-[11.5px] text-ink-500">
+          <p className="prose-body mt-0.5 text-[12px] text-ink-500">
             PDF, DOCX, HWPX, HWP, XLSX, ODT, ZIP, TXT or CSV. It is parsed here, on this machine,
             by the same extractor — then the tender is screened again.
           </p>
@@ -226,13 +226,13 @@ export default function DocumentPanel({ row }: { row: DashboardRow }) {
           </div>
 
           {upload.kind === "error" && (
-            <p className="mt-2 text-[12px] font-semibold text-[var(--color-s1-text)]">
+            <p className="mt-2 text-[12px] font-semibold text-[var(--color-danger-text)]">
               {upload.message}
             </p>
           )}
 
           {upload.kind === "done" && (
-            <div className="animate-reveal mt-2 rounded-[8px] border border-ink-200 bg-white px-3 py-2.5">
+            <div className="animate-reveal mt-2 rounded-[8px] border border-ink-200 bg-surface px-3 py-2.5">
               <p className="text-[12px] font-semibold text-ink-800">
                 {upload.name} —{" "}
                 {upload.parsed ? (
@@ -240,18 +240,18 @@ export default function DocumentPanel({ row }: { row: DashboardRow }) {
                     parsed, {upload.characters.toLocaleString("en-US")} characters
                   </span>
                 ) : (
-                  <span className="text-[var(--color-s1-text)]">nothing extractable</span>
+                  <span className="text-[var(--color-danger-text)]">nothing extractable</span>
                 )}
               </p>
               {upload.note && (
-                <p className="prose-body mt-1 text-[11.5px] text-ink-500">{upload.note}</p>
+                <p className="prose-body mt-1 text-[12px] text-ink-500">{upload.note}</p>
               )}
               {upload.preview && (
-                <pre className="thin-scroll mt-2 max-h-48 overflow-auto rounded bg-ink-50 px-2.5 py-2 text-[11.5px] leading-relaxed text-ink-700">
+                <pre className="thin-scroll mt-2 max-h-48 overflow-auto rounded bg-ink-50 px-2.5 py-2 text-[12px] leading-relaxed text-ink-700">
                   {upload.preview}
                 </pre>
               )}
-              <p className="mt-2 text-[11.5px] text-ink-400">
+              <p className="mt-2 text-[12px] text-ink-500">
                 The tender has been screened again. Refresh the list to see the new score.
               </p>
             </div>

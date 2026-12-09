@@ -6,7 +6,16 @@ import type { DashboardRow } from "@/lib/types";
 import { SYNTHETIC_NOTICE, brand } from "@/lib/brand";
 import NoticeCard, { type ReviewPatch } from "./components/notice-card";
 import TableView from "./components/table-view";
-import { Help, STATUS_OPTIONS, Select, dday, fmtMoney, gradeOf, scoreTone } from "./components/ui";
+import DeadlineRail from "./components/deadline-rail";
+import {
+  Help,
+  STATUS_OPTIONS,
+  Select,
+  dday,
+  fmtMoney,
+  gradeOf,
+  scoreTone,
+} from "./components/ui";
 
 type SortKey = "score" | "deadline" | "budget";
 
@@ -57,7 +66,10 @@ export default function Dashboard({
   const [status, setStatus] = useState("");
   const [sort, setSort] = useState<SortKey>("score");
   const [view, setView] = useState<"card" | "table">("card");
-  const [busy, setBusy] = useState<{ tone: "info" | "error" | "ok"; text: string } | null>(null);
+  const [busy, setBusy] = useState<{
+    tone: "info" | "error" | "ok";
+    text: string;
+  } | null>(null);
   const [loading, setLoading] = useState(false);
   const [remaining, setRemaining] = useState(feedRemaining);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -108,7 +120,8 @@ export default function Dashboard({
     // a ratio, which a minimum-total query cannot express exactly.
     const copy = rows.filter((r) => {
       if (minGrade > 0) {
-        const pct = r.total !== null && r.max_possible ? r.total / r.max_possible : -1;
+        const pct =
+          r.total !== null && r.max_possible ? r.total / r.max_possible : -1;
         if (pct < minGrade) return false;
       }
       if (urgentOnly) {
@@ -119,14 +132,19 @@ export default function Dashboard({
       return true;
     });
     copy.sort((a, b) => {
-      if (sort === "deadline") return (dday(a.closes_at) ?? 9999) - (dday(b.closes_at) ?? 9999);
+      if (sort === "deadline")
+        return (dday(a.closes_at) ?? 9999) - (dday(b.closes_at) ?? 9999);
       if (sort === "budget") {
-        const ba = a.budget_estimate ?? a.budget_amount ?? a.estimated_price ?? 0;
-        const bb = b.budget_estimate ?? b.budget_amount ?? b.estimated_price ?? 0;
+        const ba =
+          a.budget_estimate ?? a.budget_amount ?? a.estimated_price ?? 0;
+        const bb =
+          b.budget_estimate ?? b.budget_amount ?? b.estimated_price ?? 0;
         return bb - ba;
       }
-      const pa = a.total !== null && a.max_possible ? a.total / a.max_possible : -1;
-      const pb = b.total !== null && b.max_possible ? b.total / b.max_possible : -1;
+      const pa =
+        a.total !== null && a.max_possible ? a.total / a.max_possible : -1;
+      const pb =
+        b.total !== null && b.max_possible ? b.total / b.max_possible : -1;
       return pb - pa;
     });
     return copy;
@@ -139,15 +157,24 @@ export default function Dashboard({
    * worth reviewing" feeds a decision in a way a flat list does not.
    */
   const groups = useMemo(() => {
-    if (sort !== "score") return [{ label: null as string | null, rows: sorted }];
-    const order = ["Strong recommend", "Recommend", "Worth reviewing", "Not recommended", "Not screened"];
+    if (sort !== "score")
+      return [{ label: null as string | null, rows: sorted }];
+    const order = [
+      "Strong recommend",
+      "Recommend",
+      "Worth reviewing",
+      "Not recommended",
+      "Not screened",
+    ];
     const map = new Map<string, DashboardRow[]>();
     for (const r of sorted) {
       const g = gradeOf(r.total, r.max_possible).label;
       if (!map.has(g)) map.set(g, []);
       map.get(g)!.push(r);
     }
-    return order.filter((g) => map.has(g)).map((g) => ({ label: g, rows: map.get(g)! }));
+    return order
+      .filter((g) => map.has(g))
+      .map((g) => ({ label: g, rows: map.get(g)! }));
   }, [sorted, sort]);
 
   /**
@@ -167,14 +194,26 @@ export default function Dashboard({
       return d !== null && d >= 0 && d <= 7;
     }).length;
     const recommended = rows.filter(
-      (r) => r.total !== null && r.max_possible && r.total / r.max_possible >= 0.7,
+      (r) =>
+        r.total !== null && r.max_possible && r.total / r.max_possible >= 0.7,
     ).length;
     const flagged = rows.filter((r) => r.needs_review).length;
     const going = rows.filter((r) => r.status === "go").length;
     const budgetSum = rows
       .filter((r) => r.status === "go")
-      .reduce((a, r) => a + (r.budget_estimate ?? r.budget_amount ?? r.estimated_price ?? 0), 0);
-    return { total: rows.length, urgent, recommended, flagged, going, budgetSum };
+      .reduce(
+        (a, r) =>
+          a + (r.budget_estimate ?? r.budget_amount ?? r.estimated_price ?? 0),
+        0,
+      );
+    return {
+      total: rows.length,
+      urgent,
+      recommended,
+      flagged,
+      going,
+      budgetSum,
+    };
   }, [rows]);
 
   const reload = useCallback(async () => {
@@ -223,7 +262,11 @@ export default function Dashboard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(mine ? { mine: true } : {}),
       });
-      const json = await res.json().catch(() => ({ error: `Could not read the response (${res.status})` }));
+      const json = await res
+        .json()
+        .catch(() => ({
+          error: `Could not read the response (${res.status})`,
+        }));
       if (json.error) {
         setBusy({ tone: "error", text: `Failed — ${json.error}` });
         return;
@@ -236,7 +279,9 @@ export default function Dashboard({
         text: mine
           ? `Screened ${json.evaluated} tenders against ${tenant.name}'s rubric.`
           : `Collected ${json.fetched}, read ${json.attached} documents, screened ${json.evaluated}.` +
-            (json.hasMore ? " More in the feed — run it again to continue." : " The feed is empty."),
+            (json.hasMore
+              ? " More in the feed — run it again to continue."
+              : " The feed is empty."),
       });
       await reload();
     } catch (e) {
@@ -298,15 +343,21 @@ export default function Dashboard({
   return (
     <div className="min-h-screen">
       {/* ══ Header ═══════════════════════════════════════════ */}
-      <header className="sticky top-0 z-30 border-b border-ink-200 bg-white/85 backdrop-blur-xl">
-        <div className="flex h-14 items-center gap-4 px-6">
+      <header className="sticky top-0 z-30 border-b border-ink-200 bg-surface/85 backdrop-blur-xl">
+        <div className="flex min-h-14 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 sm:flex-nowrap sm:px-6 sm:py-0">
           {/* The logo goes to the tender list from anywhere — same position and
               same behaviour as on every other screen. */}
-          <Link href="/" title="Tender list" className="flex items-center gap-2.5 transition hover:opacity-70">
+          <Link
+            href="/"
+            title="Tender list"
+            className="flex shrink-0 items-center gap-2.5 transition hover:opacity-70"
+          >
             <Logo />
             <div className="leading-tight">
-              <h1 className="tight text-[16px] font-extrabold text-ink-900">{brand.name}</h1>
-              <p className="text-[12px] text-ink-400">{brand.tagline}</p>
+              <h1 className="tight text-[16px] font-semibold text-ink-900">
+                {brand.name}
+              </h1>
+              <p className="hidden text-[12px] text-ink-500 sm:block">{brand.tagline}</p>
             </div>
           </Link>
 
@@ -315,19 +366,19 @@ export default function Dashboard({
               always visible. */}
           {isOperator && (
             <div className="flex rounded-lg bg-ink-100 p-[3px]">
-              <span className="rounded-[6px] bg-white px-3 py-[5px] text-[12px] font-semibold text-ink-900 shadow-[0_1px_2px_rgba(18,22,29,.08)]">
+              <span className="rounded-[4px] bg-surface px-3 py-[5px] text-[12px] font-semibold text-ink-900 shadow-[var(--shadow-raise)]">
                 {brand.operator}
               </span>
               <Link
                 href="/portfolio"
-                className="rounded-[6px] px-3 py-[5px] text-[12px] font-semibold text-ink-500 transition hover:text-ink-800"
+                className="rounded-[4px] px-3 py-[5px] text-[12px] font-semibold text-ink-500 transition hover:text-ink-800"
               >
                 Portfolio
               </Link>
             </div>
           )}
 
-          <div className="ml-auto flex items-center gap-3">
+          <div className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-2">
             <Link
               href="/settings"
               title="Edit the intake keywords and the scoring rubric"
@@ -341,7 +392,7 @@ export default function Dashboard({
                 <button
                   onClick={() => refresh()}
                   disabled={busy?.tone === "info"}
-                  className="rounded-lg bg-ink-900 px-3 py-[7px] text-[12px] font-semibold text-white transition hover:bg-ink-700 disabled:cursor-not-allowed disabled:bg-ink-300"
+                  className="rounded-lg bg-ink-900 px-3 py-2 text-[12px] font-semibold text-on-solid transition hover:bg-ink-700 disabled:cursor-not-allowed disabled:bg-ink-300"
                 >
                   {busy?.tone === "info" ? "Running…" : "Run intake"}
                 </button>
@@ -369,9 +420,11 @@ export default function Dashboard({
                 <button
                   onClick={() => refresh(true)}
                   disabled={busy?.tone === "info"}
-                  className="rounded-lg bg-brand-600 px-3 py-[7px] text-[12px] font-semibold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-ink-300"
+                  className="rounded-lg bg-brand-600 px-3 py-2 text-[12px] font-semibold text-on-solid transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-ink-300"
                 >
-                  {busy?.tone === "info" ? "Screening…" : `Screen for ${tenant.name}`}
+                  {busy?.tone === "info"
+                    ? "Screening…"
+                    : `Screen for ${tenant.name}`}
                 </button>
                 <Help
                   wide
@@ -391,7 +444,7 @@ export default function Dashboard({
                   window.location.href = "/portfolio";
                 }}
                 title="Back to the matching screen"
-                className="rounded-lg border border-brand-400 bg-brand-50 px-3 py-[7px] text-[12px] font-semibold text-brand-700 transition hover:bg-brand-100"
+                className="rounded-lg border border-brand-400 bg-brand-50 px-3 py-2 text-[12px] font-semibold text-brand-700 transition hover:bg-brand-100"
               >
                 ← Matching
               </button>
@@ -400,7 +453,7 @@ export default function Dashboard({
             <button
               onClick={resetDemo}
               title="Discard everything and rebuild the demo from its fixtures"
-              className="rounded-lg border border-ink-200 px-3 py-[7px] text-[12px] font-semibold text-ink-500 transition hover:border-ink-300 hover:bg-ink-50 hover:text-ink-800"
+              className="rounded-lg border border-ink-200 px-3 py-2 text-[12px] font-semibold text-ink-500 transition hover:border-ink-300 hover:bg-ink-50 hover:text-ink-800"
             >
               Reset demo
             </button>
@@ -408,22 +461,44 @@ export default function Dashboard({
         </div>
       </header>
 
-      <main className="px-6 pb-24 pt-5">
+      <main id="main" tabIndex={-1} className="px-6 pb-24 pt-5">
         <SyntheticBanner />
-        {busy && <Toast tone={busy.tone} text={busy.text} onClose={() => setBusy(null)} />}
+        {/* Always mounted, so a screen reader is already watching when the
+            message arrives. Errors interrupt; progress and results wait. */}
+        <div role="status" aria-live="polite">
+          {busy && busy.tone !== "error" && (
+            <Toast tone={busy.tone} text={busy.text} onClose={() => setBusy(null)} />
+          )}
+        </div>
+        <div role="alert">
+          {busy && busy.tone === "error" && (
+            <Toast tone="error" text={busy.text} onClose={() => setBusy(null)} />
+          )}
+        </div>
 
         {viewingAs && (
-          <div className="mb-4 rounded-[14px] border border-brand-300 bg-brand-50 px-4 py-2.5 text-[13px] font-semibold text-brand-800">
+          <div className="mb-4 rounded-[12px] border border-brand-300 bg-brand-50 px-4 py-2.5 text-[13px] font-semibold text-brand-800">
             Viewing the list through {tenant.name}&rsquo;s rubric.
           </div>
         )}
 
-        {/* ══ Summary ════════════════════════════════════════ */}
-        <section className="mb-4 grid grid-cols-2 gap-px overflow-hidden rounded-[14px] border border-ink-200 bg-ink-200 sm:grid-cols-5">
+        {/* ══ The one chart ══════════════════════════════════ */}
+        {/* Score against closing date. The list cannot show this, and it is the
+            question the product exists to answer. */}
+        <DeadlineRail rows={rows} />
+
+        {/* ══ Counts, which are also the filters ═════════════ */}
+        {/*
+          These were five equal stat cards, which is the template shape and
+          also a lie about what they are — they are filters that happen to
+          carry a count. They now read as one strip of controls: label, figure,
+          and the condition each one applies.
+        */}
+        <section className="mb-4 flex flex-wrap items-stretch overflow-hidden rounded-[12px] border border-ink-200 bg-surface">
           <Stat
             label="All"
             value={stats.total}
-            hint="Everything collected and screened"
+            hint="collected and screened"
             onClick={resetFilters}
             active={!filtersOn}
             showActiveMark={false}
@@ -431,7 +506,6 @@ export default function Dashboard({
           <Stat
             label="Recommended"
             value={stats.recommended}
-            color={scoreTone(5).text}
             hint="70% of the maximum or better"
             onClick={() => showOnly({ minGrade: minGrade === 0.7 ? 0 : 0.7 })}
             active={minGrade === 0.7}
@@ -439,33 +513,35 @@ export default function Dashboard({
           <Stat
             label="Closing soon"
             value={stats.urgent}
-            color={scoreTone(1).text}
-            hint="Within seven days"
+            hint="within seven days"
             onClick={() => showOnly({ urgentOnly: !urgentOnly })}
             active={urgentOnly}
           />
           <Stat
             label="Needs review"
             value={stats.flagged}
-            color={scoreTone(3).text}
-            hint="Screener wants a person to look"
+            hint="screener wants a person"
             onClick={() => showOnly({ needsReviewOnly: !needsReviewOnly })}
             active={needsReviewOnly}
           />
           <Stat
             label="Going ahead"
             value={stats.going}
-            hint={stats.budgetSum > 0 ? `${fmtMoney(stats.budgetSum)} total` : "Marked as go"}
+            hint={
+              stats.budgetSum > 0
+                ? `${fmtMoney(stats.budgetSum)} in total`
+                : "marked as go"
+            }
             onClick={() => showOnly({ status: status === "go" ? "" : "go" })}
             active={status === "go"}
           />
         </section>
 
         {/* ══ Filters ════════════════════════════════════════ */}
-        <section className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-2 rounded-[14px] border border-ink-200 bg-white px-3 py-2">
+        <section className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-2 rounded-[12px] border border-ink-200 bg-surface px-3 py-2">
           <div className="relative">
             <svg
-              className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-400"
+              className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-500"
               viewBox="0 0 20 20"
               fill="currentColor"
             >
@@ -481,10 +557,10 @@ export default function Dashboard({
               onChange={(e) => setQ(e.target.value)}
               placeholder="Tender or buying authority"
               aria-label="Search tenders"
-              className="h-8 w-56 rounded-lg border border-ink-200 pl-8 pr-9 text-[12px] transition placeholder:text-ink-400 hover:border-ink-300 focus:border-brand-500"
+              className="h-8 w-56 rounded-lg border border-ink-200 pl-8 pr-9 text-[12px] transition placeholder:text-ink-500 hover:border-ink-300 focus:border-brand-500"
             />
             {!q && (
-              <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-ink-200 bg-ink-50 px-1 py-px font-medium text-ink-400 micro">
+              <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-ink-200 bg-ink-50 px-1 py-px font-medium text-ink-500 micro">
                 /
               </kbd>
             )}
@@ -508,7 +584,7 @@ export default function Dashboard({
           <Divider />
 
           {/* Grade chips reuse the labels already shown on the cards. */}
-          <span className="text-[12px] font-semibold text-ink-400">Grade</span>
+          <span className="text-[12px] font-semibold text-ink-500">Grade</span>
           <div className="flex items-center gap-1">
             {[
               { v: 0, label: "Any" },
@@ -521,7 +597,9 @@ export default function Dashboard({
                 onClick={() => setMinGrade(minGrade === g.v ? 0 : g.v)}
                 aria-pressed={minGrade === g.v}
                 className={`h-8 rounded-lg px-2.5 text-[12px] font-semibold transition ${
-                  minGrade === g.v ? "bg-brand-50 text-brand-700" : "text-ink-500 hover:bg-ink-100"
+                  minGrade === g.v
+                    ? "bg-brand-50 text-brand-700"
+                    : "text-ink-500 hover:bg-ink-100"
                 }`}
               >
                 {g.label}
@@ -548,14 +626,14 @@ export default function Dashboard({
           {filtersOn && (
             <button
               onClick={resetFilters}
-              className="text-[12px] font-semibold text-ink-400 underline underline-offset-2 transition hover:text-ink-700"
+              className="text-[12px] font-semibold text-ink-500 underline underline-offset-2 transition hover:text-ink-700"
             >
               Clear
             </button>
           )}
 
           <span className="ml-auto flex items-center gap-3">
-            <span className="text-[12px] font-medium text-ink-400">
+            <span className="text-[12px] font-medium text-ink-500">
               {loading ? "Loading…" : `${sorted.length} shown`}
             </span>
             {/* The export is **this filtered list**, so it belongs next to the
@@ -607,8 +685,22 @@ export default function Dashboard({
                     },
                   ]
                 : []),
-              ...(urgentOnly ? [{ label: "Closing within a week", clear: () => setUrgentOnly(false) }] : []),
-              ...(needsReviewOnly ? [{ label: "Needs review", clear: () => setNeedsReviewOnly(false) }] : []),
+              ...(urgentOnly
+                ? [
+                    {
+                      label: "Closing within a week",
+                      clear: () => setUrgentOnly(false),
+                    },
+                  ]
+                : []),
+              ...(needsReviewOnly
+                ? [
+                    {
+                      label: "Needs review",
+                      clear: () => setNeedsReviewOnly(false),
+                    },
+                  ]
+                : []),
               ...(status
                 ? [
                     {
@@ -617,9 +709,21 @@ export default function Dashboard({
                     },
                   ]
                 : []),
-              ...(onlyRelevant ? [] : [{ label: "Including out-of-scope", clear: () => setOnlyRelevant(true) }]),
+              ...(onlyRelevant
+                ? []
+                : [
+                    {
+                      label: "Including out-of-scope",
+                      clear: () => setOnlyRelevant(true),
+                    },
+                  ]),
               ...(includeExpired
-                ? [{ label: "Including closed tenders", clear: () => setIncludeExpired(false) }]
+                ? [
+                    {
+                      label: "Including closed tenders",
+                      clear: () => setIncludeExpired(false),
+                    },
+                  ]
                 : []),
             ]}
           />
@@ -627,8 +731,13 @@ export default function Dashboard({
           <div className="space-y-6">
             {groups.map((g) => (
               <section key={g.label ?? "all"}>
-                {g.label && <GroupHeader label={g.label} count={g.rows.length} />}
-                <div className="space-y-2.5">
+                {g.label && (
+                  <GroupHeader label={g.label} count={g.rows.length} />
+                )}
+                {/* One surface, hairlines between rows. A border and a gap
+                    around every tender drew eleven boxes to say "here is a
+                    list", and the gaps added more height than the content. */}
+                <div className="divide-y divide-ink-200 overflow-hidden rounded-[12px] border border-ink-200 bg-surface">
                   {g.rows.map((r, i) => (
                     <NoticeCard
                       key={r.id}
@@ -655,11 +764,28 @@ export default function Dashboard({
 function Logo() {
   // A single point inside a crosshair — picking one out.
   return (
-    <div className="grid h-8 w-8 place-items-center rounded-[10px] bg-ink-900">
+    <div
+      className="grid h-8 w-8 place-items-center rounded-lg"
+      style={{ background: "var(--color-mark-bg)" }}
+    >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-        <circle cx="12" cy="12" r="8.5" stroke="white" strokeOpacity=".3" strokeWidth="1.6" />
-        <circle cx="12" cy="12" r="4.2" stroke="white" strokeOpacity=".65" strokeWidth="1.6" />
-        <circle cx="12" cy="12" r="1.9" fill="#818cf8" />
+        <circle
+          cx="12"
+          cy="12"
+          r="8.5"
+          stroke="var(--color-mark-fg)"
+          strokeOpacity=".3"
+          strokeWidth="1.5"
+        />
+        <circle
+          cx="12"
+          cy="12"
+          r="4.2"
+          stroke="var(--color-mark-fg)"
+          strokeOpacity=".65"
+          strokeWidth="1.5"
+        />
+        <circle cx="12" cy="12" r="1.9" fill="var(--color-brand-400)" />
       </svg>
     </div>
   );
@@ -678,9 +804,12 @@ function GroupHeader({ label, count }: { label: string; count: number }) {
             : scoreTone(null);
   return (
     <div className="mb-2.5 flex items-center gap-2.5">
-      <span className="h-2 w-2 rounded-full" style={{ background: tone.solid }} />
-      <h2 className="tight text-[13px] font-bold text-ink-800">{label}</h2>
-      <span className="tnum rounded-md bg-ink-100 px-1.5 py-px text-[12px] font-bold text-ink-500">
+      <span
+        className="h-2 w-2 rounded-full"
+        style={{ background: tone.solid }}
+      />
+      <h2 className="text-[13px] font-medium text-ink-800">{label}</h2>
+      <span className="tnum rounded-md bg-ink-100 px-1.5 py-0.5 text-[12px] font-medium text-ink-500">
         {count}
       </span>
       <span className="h-px flex-1 bg-ink-200" />
@@ -691,7 +820,6 @@ function GroupHeader({ label, count }: { label: string; count: number }) {
 function Stat({
   label,
   value,
-  color,
   hint,
   onClick,
   active = false,
@@ -699,13 +827,12 @@ function Stat({
 }: {
   label: string;
   value: number;
-  color?: string;
   hint?: string;
   /**
    * Clicking shows only what the number counts.
    *
-   * Seeing "Closing soon 8" makes people click it. Previously nothing happened,
-   * and matching that view meant setting the filters by hand.
+   * Seeing "Closing soon 8" makes people click it. Previously nothing
+   * happened, and matching that view meant setting the filters by hand.
    */
   onClick?: () => void;
   /** Whether this condition is currently on — you have to be able to switch it off. */
@@ -720,23 +847,33 @@ function Stat({
       onClick={onClick}
       disabled={!clickable}
       aria-pressed={clickable ? active : undefined}
-      className={`w-full bg-white px-4 py-3.5 text-left transition ${
+      // A selected filter is a surface step with a hairline above it, not a
+      // ring drawn around a card. Figures are ink; the deadline rail is where
+      // colour lives now.
+      data-inset-focus
+      data-no-press
+      className={`relative flex min-w-[168px] flex-1 flex-col gap-1 border-r border-ink-200 px-4 py-3 text-left transition-colors last:border-r-0 ${
         clickable ? "cursor-pointer hover:bg-ink-50" : "cursor-default"
-      } ${active ? "ring-2 ring-inset ring-brand-500" : ""}`}
+      } ${active ? "bg-ink-50" : "bg-surface"}`}
     >
-      <div className="flex items-center gap-1 text-[12px] font-semibold text-ink-400">
-        {label}
-        {active && showActiveMark && <span className="text-brand-600">· showing</span>}
-      </div>
-      <div className="mt-1 flex items-baseline gap-1">
+      {active && (
         <span
-          className="tnum tight text-[26px] font-extrabold leading-none"
-          style={{ color: color ?? "var(--color-ink-900)" }}
-        >
+          aria-hidden
+          className="absolute inset-x-0 top-0 h-0.5 bg-brand-600"
+        />
+      )}
+      <span className="flex items-baseline gap-2">
+        <span className="figure text-[20px] leading-none text-ink-900">
           {value}
         </span>
-      </div>
-      <div className="mt-1 h-8 text-[11.5px] leading-tight text-ink-400">{hint ?? ""}</div>
+        <span className="text-[13px] text-ink-700">{label}</span>
+        {active && showActiveMark && (
+          <span className="text-[12px] text-brand-700">showing</span>
+        )}
+      </span>
+      <span className="text-[12px] leading-tight text-ink-500">
+        {hint ?? ""}
+      </span>
     </button>
   );
 }
@@ -757,9 +894,9 @@ function SegmentedControl<T extends string>({
           key={o.value}
           onClick={() => onChange(o.value)}
           title={o.hint}
-          className={`rounded-[6px] px-2.5 py-1 text-[12px] font-semibold transition ${
+          className={`rounded-[4px] px-2.5 py-1 text-[12px] font-semibold transition ${
             value === o.value
-              ? "bg-white text-ink-900 shadow-[0_1px_2px_rgba(18,22,29,.08)]"
+              ? "bg-surface text-ink-900 shadow-[var(--shadow-raise)]"
               : "text-ink-500 hover:text-ink-700"
           }`}
         >
@@ -797,14 +934,16 @@ function Toggle({
     >
       <span
         className={`grid h-3.5 w-3.5 place-items-center rounded-[4px] border transition ${
-          checked ? "border-brand-600 bg-brand-600" : "border-ink-300 bg-white"
+          checked
+            ? "border-brand-600 bg-brand-600"
+            : "border-ink-300 bg-surface"
         }`}
       >
         {checked && (
-          <svg width="9" height="9" viewBox="0 0 12 12" fill="none">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
             <path
               d="M2.5 6.5l2.5 2.5 4.5-5"
-              stroke="white"
+              stroke="var(--color-on-solid)"
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -836,9 +975,19 @@ function Toast({
 }) {
   const style =
     tone === "error"
-      ? { borderColor: "var(--color-s1)", background: "var(--color-s1-tint)", color: "var(--color-s1-text)" }
+      ? {
+          // The only red in the interface. The score ramp used to end in rose,
+          // which left a genuine failure with no colour of its own.
+          borderColor: "var(--color-danger)",
+          background: "var(--color-danger-tint)",
+          color: "var(--color-danger-text)",
+        }
       : tone === "ok"
-        ? { borderColor: "var(--color-s5)", background: "var(--color-s5-tint)", color: "var(--color-s5-text)" }
+        ? {
+            borderColor: "var(--color-s5)",
+            background: "var(--color-s5-tint)",
+            color: "var(--color-s5-text)",
+          }
         : {
             borderColor: "var(--color-brand-200)",
             background: "var(--color-brand-50)",
@@ -857,7 +1006,7 @@ function Toast({
         <button
           onClick={onClose}
           aria-label="Dismiss"
-          className="shrink-0 rounded px-1.5 text-[15px] leading-none opacity-60 transition hover:opacity-100"
+          className="shrink-0 rounded px-1.5 text-[14px] leading-none opacity-60 transition hover:opacity-100"
         >
           ×
         </button>
@@ -868,7 +1017,7 @@ function Toast({
 
 function CardSkeleton() {
   return (
-    <div className="rounded-[14px] border border-ink-200 bg-white p-4">
+    <div className="rounded-[12px] border border-ink-200 bg-surface p-4">
       <div className="flex gap-5">
         <div className="skeleton h-[54px] w-[54px] shrink-0 rounded-full" />
         <div className="flex-1 space-y-2.5">
@@ -890,37 +1039,38 @@ function CardSkeleton() {
 function SyntheticBanner() {
   const [open, setOpen] = useState(false);
   return (
-    <div className="mb-4 rounded-[14px] border border-ink-200 bg-white px-4 py-3">
+    <div className="mb-4 rounded-[12px] border border-ink-200 bg-surface px-4 py-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="rounded-md bg-ink-900 px-1.5 py-[3px] text-[11px] font-bold uppercase leading-none tracking-wide text-white">
+        <span className="rounded-md bg-ink-900 px-1.5 py-0.5 text-[12px] font-medium leading-none text-on-solid">
           Demo
         </span>
         <p className="text-[13px] text-ink-700">{SYNTHETIC_NOTICE}</p>
         <button
           onClick={() => setOpen(!open)}
-          className="ml-auto text-[12px] font-bold text-brand-700 hover:underline"
+          className="ml-auto text-[12px] font-medium text-brand-700 hover:underline"
         >
           {open ? "Hide" : "What is real here?"}
         </button>
       </div>
       {open && (
-        <ul className="animate-reveal mt-2.5 space-y-1.5 border-t border-ink-200 pt-2.5 text-[12.5px] leading-relaxed text-ink-600">
+        <ul className="animate-reveal mt-2.5 space-y-1.5 border-t border-ink-200 pt-2.5 text-[13px] leading-relaxed text-ink-600">
           <li>
-            <b>Real:</b> the screening rules, the scoring maths, the document extractors, the
-            filters, the export. Attachments are generated locally and put through the same
-            parsers the original used.
+            <b>Real:</b> the screening rules, the scoring maths, the document
+            extractors, the filters, the export. Attachments are generated
+            locally and put through the same parsers the original used.
           </li>
           <li>
-            <b>Fictional:</b> every agency, tender, budget, document, person and outcome.
+            <b>Fictional:</b> every agency, tender, budget, document, person and
+            outcome.
           </li>
           <li>
-            <b>Simulated:</b> the tender feed, the hand-off to a portfolio company, and the
-            extraction of the one legacy binary attachment that cannot be generated here. Each is
-            labelled where it appears.
+            <b>Simulated:</b> the tender feed, the hand-off to a portfolio
+            company, and the extraction of the one legacy binary attachment that
+            cannot be generated here. Each is labelled where it appears.
           </li>
           <li>
-            <b>Absent:</b> authentication, databases, hosted models, scheduled jobs and outbound
-            network calls of any kind.
+            <b>Absent:</b> authentication, databases, hosted models, scheduled
+            jobs and outbound network calls of any kind.
           </li>
         </ul>
       )}
@@ -947,47 +1097,71 @@ function EmptyState({
   active: { label: string; clear: () => void }[];
 }) {
   return (
-    <div className="rounded-[14px] border border-dashed border-ink-300 bg-white px-6 py-16 text-center">
-      <div className="mx-auto mb-3.5 grid h-12 w-12 place-items-center rounded-[14px] bg-ink-100">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" className="text-ink-400">
-          <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.6" />
-          <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.6" />
+    <div className="rounded-[12px] border border-dashed border-ink-300 bg-surface px-6 py-16 text-center">
+      <div className="mx-auto mb-3.5 grid h-12 w-12 place-items-center rounded-[12px] bg-ink-100">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          className="text-ink-500"
+        >
+          <circle
+            cx="12"
+            cy="12"
+            r="8.5"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+          <circle
+            cx="12"
+            cy="12"
+            r="3"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
         </svg>
       </div>
 
       {active.length > 0 ? (
         <>
-          <p className="text-[14px] font-bold text-ink-800">Nothing matches the current filters</p>
-          <p className="mt-1 text-[12.5px] text-ink-500">Release them one at a time below.</p>
+          <p className="text-[14px] font-medium text-ink-800">
+            Nothing matches the current filters
+          </p>
+          <p className="mt-1 text-[13px] text-ink-500">
+            Release them one at a time below.
+          </p>
           <div className="mt-4 flex flex-wrap justify-center gap-1.5">
             {active.map((f) => (
               <button
                 key={f.label}
                 onClick={f.clear}
-                className="flex items-center gap-1.5 rounded-lg border border-ink-200 bg-ink-50 px-2.5 py-1.5 text-[12px] font-semibold text-ink-600 transition hover:border-ink-300 hover:bg-white"
+                className="flex items-center gap-1.5 rounded-lg border border-ink-200 bg-ink-50 px-2.5 py-1.5 text-[12px] font-semibold text-ink-600 transition hover:border-ink-300 hover:bg-surface"
               >
                 {f.label}
-                <span className="text-ink-400">×</span>
+                <span className="text-ink-500">×</span>
               </button>
             ))}
           </div>
           <button
             onClick={onReset}
-            className="mt-3.5 text-[12.5px] font-semibold text-brand-700 hover:underline"
+            className="mt-3.5 text-[13px] font-semibold text-brand-700 hover:underline"
           >
             Clear all filters
           </button>
         </>
       ) : (
         <>
-          <p className="text-[14px] font-bold text-ink-800">Nothing screened yet</p>
+          <p className="text-[14px] font-medium text-ink-800">
+            Nothing screened yet
+          </p>
           {/* The instruction has to match the situation — from another
               workspace's view, "Run intake" is the wrong button. */}
-          <p className="mt-1 text-[12.5px] leading-relaxed text-ink-500">
+          <p className="mt-1 text-[13px] leading-relaxed text-ink-500">
             {viewingAs ? (
               <>
-                This workspace is screened <b>on request</b>. Use <b>Screen for {tenantName}</b>{" "}
-                above.
+                This workspace is screened <b>on request</b>. Use{" "}
+                <b>Screen for {tenantName}</b> above.
               </>
             ) : (
               <>

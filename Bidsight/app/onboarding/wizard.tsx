@@ -213,7 +213,7 @@ export default function OnboardingWizard({
   return (
     <div className="mx-auto max-w-3xl px-6 py-12">
       <header className="mb-8">
-        <h1 className="text-2xl font-bold text-ink-900">Set up {tenant.name}</h1>
+        <h1 className="text-2xl font-medium text-ink-900">Set up {tenant.name}</h1>
         <p className="mt-1.5 text-sm text-ink-500">
           Define what a tender worth bidding on looks like. Four steps.
         </p>
@@ -227,12 +227,12 @@ export default function OnboardingWizard({
               i === step
                 ? "border-brand-500 bg-brand-50 text-brand-700"
                 : i < step
-                  ? "border-ink-200 bg-white text-ink-400"
+                  ? "border-ink-200 bg-surface text-ink-500"
                   : "border-ink-100 bg-ink-50 text-ink-300"
             }`}
           >
             {i + 1}. {label}
-            {i < step && " ✓"}
+            
           </li>
         ))}
       </ol>
@@ -241,9 +241,9 @@ export default function OnboardingWizard({
         <p
           className="mb-5 rounded-lg border px-4 py-3 text-sm"
           style={{
-            borderColor: "var(--color-s1)",
-            background: "var(--color-s1-tint)",
-            color: "var(--color-s1-text)",
+            borderColor: "var(--color-danger)",
+            background: "var(--color-danger-tint)",
+            color: "var(--color-danger-text)",
           }}
         >
           {error}
@@ -315,7 +315,7 @@ export default function OnboardingWizard({
                   <span>
                     <span className="block text-sm font-semibold text-ink-800">{p.label}</span>
                     <span className="block text-xs text-ink-500">{p.hint}</span>
-                    <span className="mt-1 block text-[11.5px] text-ink-400">
+                    <span className="mt-1 block text-[12px] text-ink-500">
                       Keywords: {p.keywords.join(" · ")}
                     </span>
                   </span>
@@ -328,7 +328,7 @@ export default function OnboardingWizard({
             onClick={saveStep1}
             disabled={!name.trim() || !!busy}
             title="Save and continue to scoring"
-            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:bg-ink-300"
+            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-on-solid disabled:bg-ink-300"
           >
             {busy ?? "Next — scoring"}
           </button>
@@ -361,7 +361,7 @@ export default function OnboardingWizard({
           ).map(([key, label, hint, phBest, phWorst]) => (
             <div key={key}>
               <p className="text-sm font-semibold text-ink-800">{label}</p>
-              <p className="mb-2 text-xs text-ink-400">{hint}</p>
+              <p className="mb-2 text-xs text-ink-500">{hint}</p>
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="block">
                   <span className="mb-1 block text-xs font-semibold text-ink-600">
@@ -418,7 +418,7 @@ export default function OnboardingWizard({
               onClick={saveScoring}
               disabled={!!busy}
               title="Build the scoring tables from the ends you gave"
-              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:bg-ink-300"
+              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-on-solid disabled:bg-ink-300"
             >
               {busy ?? "Next — track record"}
             </button>
@@ -454,7 +454,7 @@ export default function OnboardingWizard({
               <p className="text-sm font-semibold text-ink-800">Which columns change the score</p>
               <a
                 href="/api/onboarding?action=sample"
-                className="ml-auto rounded-lg border border-ink-200 bg-white px-3 py-1.5 text-xs font-semibold text-ink-700 transition hover:border-ink-300 hover:bg-ink-50"
+                className="ml-auto rounded-lg border border-ink-200 bg-surface px-3 py-1.5 text-xs font-semibold text-ink-700 transition hover:border-ink-300 hover:bg-ink-50"
                 title="Download a blank spreadsheet with these columns"
               >
                 ↓ Blank template (.xlsx)
@@ -466,7 +466,7 @@ export default function OnboardingWizard({
             </p>
             <div className="thin-scroll mt-3 overflow-x-auto">
               <table className="w-full min-w-[520px] text-left text-xs">
-                <thead className="text-ink-400">
+                <thead className="text-ink-500">
                   <tr>
                     <th className="pb-1.5 pr-3 font-semibold">Column</th>
                     <th className="pb-1.5 pr-3 font-semibold">Weight</th>
@@ -527,7 +527,7 @@ export default function OnboardingWizard({
               onClick={generateProfile}
               disabled={(!file && !pasted.trim()) || !!busy}
               title="Read what you uploaded and assemble a profile you can then edit"
-              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:bg-ink-300"
+              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-on-solid disabled:bg-ink-300"
             >
               {busy ?? "Build the profile"}
             </button>
@@ -576,7 +576,7 @@ export default function OnboardingWizard({
               onClick={complete}
               disabled={!!busy}
               title="Save and open the tender list. Tenders will be screened against this"
-              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:bg-ink-300"
+              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-on-solid disabled:bg-ink-300"
             >
               {busy ?? "Finish setup"}
             </button>

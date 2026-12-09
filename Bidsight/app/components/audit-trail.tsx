@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { AuditRow } from "@/lib/types";
+import { Chevron } from "./ui";
 
 /**
  * What happened to this tender, and when.
@@ -34,34 +35,34 @@ export default function AuditTrail({ noticeId }: { noticeId: string }) {
       <button
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ink-400 transition hover:text-ink-700"
+        className="mb-2 flex items-center gap-1.5 text-[12px] font-medium text-ink-500 transition hover:text-ink-700"
       >
         History
-        <span className="text-[9px] normal-case">{open ? "▲" : "▼"}</span>
+        <Chevron up={open} className="h-4 w-4" />
       </button>
 
       {open && (
-        <div className="animate-reveal overflow-hidden rounded-[10px] border border-ink-200 bg-white">
+        <div className="animate-reveal overflow-hidden rounded-lg border border-ink-200 bg-surface">
           {rows === null ? (
-            <p className="px-3.5 py-3 text-[12px] text-ink-400">Loading…</p>
+            <p className="px-3.5 py-3 text-[12px] text-ink-500">Loading…</p>
           ) : rows.length === 0 ? (
-            <p className="px-3.5 py-3 text-[12px] text-ink-400">
+            <p className="px-3.5 py-3 text-[12px] text-ink-500">
               Nothing recorded yet. Decisions, overrides, uploads and hand-offs appear here.
             </p>
           ) : (
             <ol className="divide-y divide-ink-100">
               {rows.map((r) => (
                 <li key={r.id} className="flex gap-3 px-3.5 py-2.5">
-                  <span className="tnum w-[86px] shrink-0 text-[11.5px] text-ink-400">
+                  <span className="tnum w-20 shrink-0 text-[12px] text-ink-500">
                     {new Date(r.at).toLocaleDateString("en-GB", {
                       day: "numeric",
                       month: "short",
                     })}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[12.5px] font-semibold text-ink-800">
+                    <span className="block text-[13px] font-semibold text-ink-800">
                       {r.action}
-                      <span className="ml-1.5 font-normal text-ink-400">{r.actor}</span>
+                      <span className="ml-1.5 font-normal text-ink-500">{r.actor}</span>
                     </span>
                     <span className="prose-body block text-[12px] text-ink-600">{r.detail}</span>
                   </span>

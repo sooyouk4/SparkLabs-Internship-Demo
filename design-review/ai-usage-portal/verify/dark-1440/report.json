@@ -1,0 +1,118 @@
+[
+  {
+    "id": "01-dashboard",
+    "overflow": false,
+    "probe": {
+      "docOverflow": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "sample": []
+    },
+    "errors": []
+  },
+  {
+    "id": "02-usage-claude",
+    "overflow": false,
+    "probe": {
+      "docOverflow": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "sample": []
+    },
+    "errors": []
+  },
+  {
+    "id": "03-approvals",
+    "overflow": false,
+    "probe": {
+      "docOverflow": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "sample": []
+    },
+    "errors": []
+  },
+  {
+    "id": "04-divisions",
+    "overflow": false,
+    "probe": {
+      "docOverflow": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "sample": [
+        "table.w-full.text-sm right=1445",
+        "thead. right=1445",
+        "tr.bg-[var(--surface-muted)].text-left right=1445",
+        "th.px-4.py-3.5 right=1445",
+        "tbody. right=1445"
+      ]
+    },
+    "errors": []
+  },
+  {
+    "id": "05-api-keys",
+    "overflow": false,
+    "probe": {
+      "docOverflow": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "sample": []
+    },
+    "errors": []
+  },
+  {
+    "id": "06-reports",
+    "overflow": false,
+    "probe": {
+      "docOverflow": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "sample": []
+    },
+    "errors": []
+  },
+  {
+    "id": "07-subscriptions",
+    "overflow": false,
+    "probe": {
+      "docOverflow": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "sample": []
+    },
+    "errors": []
+  },
+  {
+    "id": "08-activity-log",
+    "overflow": false,
+    "probe": {
+      "docOverflow": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "sample": []
+    },
+    "errors": []
+  },
+  {
+    "id": "09-projects",
+    "overflow": false,
+    "probe": {
+      "docOverflow": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "sample": []
+    },
+    "errors": []
+  },
+  {
+    "id": "10-openrouter",
+    "overflow": false,
+    "probe": {
+      "docOverflow": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "sample": []
+    },
+    "errors": []
+  }
+]

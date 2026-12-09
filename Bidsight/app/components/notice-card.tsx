@@ -20,6 +20,7 @@ import {
   fmtDateFull,
   fmtMoney,
   gradeOf,
+  tenderName,
 } from "./ui";
 
 export type ReviewPatch = {
@@ -62,15 +63,15 @@ function Meta({
 }) {
   return (
     <span className="inline-flex items-baseline gap-1 whitespace-nowrap">
-      <span className="text-[12px] text-ink-400">{label}</span>
+      <span className="text-[12px] text-ink-500">{label}</span>
       <span
         className={
           strong
-            ? "tnum text-[13px] font-bold text-ink-900"
+            ? "tnum text-[13px] font-medium text-ink-900"
             : warn
               ? "text-[12px] font-semibold text-[var(--color-s3-text)]"
               : muted
-                ? "text-[12px] text-ink-400"
+                ? "text-[12px] text-ink-500"
                 : "text-[12px] font-medium text-ink-700"
         }
       >
@@ -101,12 +102,9 @@ export default function NoticeCard({
 
   return (
     <article
-      className={`animate-rise group relative overflow-hidden rounded-[14px] border bg-white transition-all duration-200
-        ${
-          skipped
-            ? "border-ink-200 bg-ink-50"
-            : "border-ink-200 hover:border-ink-300 hover:shadow-[0_1px_2px_rgba(18,22,29,.04),0_8px_24px_-8px_rgba(18,22,29,.12)]"
-        }`}
+      data-row
+      className={`animate-rise group relative transition-colors duration-150
+        ${skipped ? "bg-ink-50" : "hover:bg-ink-50"}`}
       style={{ animationDelay: `${Math.min(index, 8) * 28}ms` }}
     >
       {/* Grade accent — the only colour signal while scanning down the list. */}
@@ -122,16 +120,15 @@ export default function NoticeCard({
         accident — and nothing indicated that clicking would expand it at all.
         There is one way to expand: the button.
       */}
-      <div className="flex flex-wrap gap-x-5 gap-y-4 py-4 pl-[19px] pr-4 lg:flex-nowrap">
+      <div className="flex flex-wrap gap-x-5 gap-y-4 py-4 pl-5 pr-4 lg:flex-nowrap">
         {/* ── Score ── */}
         {/* Wide enough for "Not recommended" to break between words rather than
             inside one — a hyphenless mid-word break reads as a rendering fault. */}
-        <div className="flex w-[86px] shrink-0 flex-col items-center gap-1.5">
+        <div className="flex w-20 shrink-0 flex-col items-center gap-1.5">
           <ScoreRing total={row.total} max={row.max_possible} />
-          <span
-            className="text-center text-[11px] font-bold leading-tight [overflow-wrap:normal]"
-            style={{ color: grade.tone.text }}
-          >
+          {/* The ring and the rule down the left edge already carry the grade
+              in colour. A third copy in the same hue is not a signal. */}
+          <span className="text-center text-[12px] leading-tight text-ink-500 [overflow-wrap:normal]">
             {grade.label}
           </span>
         </div>
@@ -141,22 +138,27 @@ export default function NoticeCard({
           {/* Row 1: authority and deadline */}
           <div className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
             {skipped && (
-              <span className="rounded-md bg-ink-200 px-1.5 py-[2px] text-[12px] font-bold text-ink-600">
+              <span className="rounded-md bg-ink-200 px-1.5 py-0.5 text-[12px] font-medium text-ink-600">
                 Skipped
               </span>
             )}
-            {row.needs_review && <Badge variant="warn">Needs review</Badge>}
-            {orgType && <Badge variant="outline">{orgType}</Badge>}
+            {row.needs_review && <Badge kind="status" tone="var(--color-s3)">Needs review</Badge>}
+            {orgType && <Badge>{orgType}</Badge>}
             <span className="text-[12px] font-semibold text-ink-600">
               {row.notice_institution || row.demand_institution || "Buying authority unknown"}
             </span>
             <span className="text-ink-200">|</span>
             <DdayChip iso={row.closes_at} />
-            <span className="text-[12px] text-ink-400">closes {fmtDateFull(row.closes_at)}</span>
+            <span className="text-[12px] text-ink-500">closes {fmtDateFull(row.closes_at)}</span>
+            {/* The reference is how a tender is named in every email and
+                proposal about it. It was buried three panels deep. */}
+            <span className="tnum font-mono text-[12px] text-ink-500" title="Tender reference">
+              {row.id}
+            </span>
             {siblings > 0 && (
               <span
                 title="Several tenders share this title. They may be separate lots or a re-issue, so check each one."
-                className="rounded-md bg-ink-100 px-1.5 py-[2px] text-[12px] font-bold text-ink-600"
+                className="rounded-md bg-ink-100 px-1.5 py-0.5 text-[12px] font-medium text-ink-600"
               >
                 {siblings + 1} with this title
               </span>
@@ -164,14 +166,14 @@ export default function NoticeCard({
           </div>
 
           {/* Row 2: title */}
-          <h3 className="tight text-[16px] font-bold leading-snug text-ink-900">
+          <h3 className="tight text-[16px] font-medium leading-snug text-ink-900">
             <a
               href={row.detail_url ?? "#"}
               target="_blank"
               rel="noreferrer"
               className="decoration-ink-300 decoration-1 underline-offset-[3px] hover:underline"
             >
-              {row.title}
+              {tenderName(row.title)}
             </a>
           </h3>
 
@@ -194,14 +196,21 @@ export default function NoticeCard({
             <div className="flex flex-wrap gap-1.5">
               {row.kpi_issue && (
                 <span
-                  className="rounded-md px-2 py-[3px] text-[12px] font-medium"
-                  style={{ background: "var(--color-s3-tint)", color: "var(--color-s3-text)" }}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-ink-200 px-2 py-0.5 text-[12px] text-ink-600"
                 >
+                  {/* A filled amber field made this the brightest thing on a
+                      card that is doing well. It is a "watch this", not a
+                      problem, so the colour shrinks to a dot. */}
+                  <span
+                    aria-hidden
+                    className="h-1.5 w-1.5 shrink-0 rounded-full"
+                    style={{ background: "var(--color-s3)" }}
+                  />
                   KPI · {row.kpi_issue}
                 </span>
               )}
               {row.notes && (
-                <span className="rounded-md bg-ink-100 px-2 py-[3px] text-[12px] text-ink-600">
+                <span className="rounded-md bg-ink-100 px-2 py-0.5 text-[12px] text-ink-600">
                   {row.notes}
                 </span>
               )}
@@ -210,7 +219,7 @@ export default function NoticeCard({
         </div>
 
         {/* ── Review rail ── */}
-        <div className="flex w-full shrink-0 flex-col gap-2 border-t border-ink-100 pt-3.5 lg:w-[176px] lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
+        <div className="flex w-full shrink-0 flex-col gap-2 border-t border-ink-100 pt-3.5 lg:w-[204px] lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
           <Select
             value={row.status ?? "pending"}
             ariaLabel="Decision"
@@ -229,7 +238,7 @@ export default function NoticeCard({
               onClick={() => setOpen(!open)}
               aria-expanded={open}
               title="Show the per-criterion rationale, the documents, team comments and the history"
-              className="flex-1 rounded-lg bg-ink-900 px-2 py-2 text-[12px] font-semibold text-white transition hover:bg-ink-700"
+              className="flex-1 rounded-lg bg-ink-900 px-2 py-2 text-[12px] font-semibold text-on-solid transition hover:bg-ink-700"
             >
               {open ? "Hide detail" : "Show detail"}
             </button>
@@ -241,7 +250,7 @@ export default function NoticeCard({
               title="Open on the source portal"
               className="grid w-9 place-items-center rounded-lg border border-ink-200 text-ink-500 transition hover:border-ink-300 hover:bg-ink-50 hover:text-ink-700"
             >
-              <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
                 <path
                   d="M6 3h7v7M13 3L5.5 10.5M11 13H3V5"
                   stroke="currentColor"
@@ -257,7 +266,7 @@ export default function NoticeCard({
 
       {/* ── Expanded detail ── */}
       {open && (
-        <div className="animate-reveal border-t border-ink-200 bg-ink-50 px-5 py-5 pl-[19px]">
+        <div className="animate-reveal border-t border-ink-200 bg-ink-50 px-5 py-5 pl-5">
           <NoticeDetail row={row} onPatch={onPatch} />
         </div>
       )}
@@ -292,34 +301,36 @@ export function NoticeDetail({
 
         <Section title="Screening rationale">
           <p
-            className="prose-body border-l-2 pl-3.5 text-[13.5px] text-ink-800"
+            className="prose-body border-l-2 pl-3.5 text-[14px] text-ink-800"
             style={{ borderColor: grade.tone.solid }}
           >
             {row.recommendation ?? "Not screened yet."}
           </p>
           {rationale["In scope"] && (
-            <p className="prose-body mt-3 rounded-[10px] border border-ink-200 bg-white px-3.5 py-3 text-[12.5px] text-ink-600">
-              <span className="font-bold text-ink-500">In scope </span>
+            <p className="prose-body mt-3 rounded-lg border border-ink-200 bg-surface px-3.5 py-3 text-[13px] text-ink-600">
+              {/* The label and the sentence ran together as "In scope Core
+                  keyword…". It is a heading, so it sits on its own line. */}
+              <span className="mb-1 block text-[12px] text-ink-500">In scope</span>
               {rationale["In scope"]}
             </p>
           )}
         </Section>
 
         <Section title={`Per criterion · ${row.total ?? "-"} of ${row.max_possible ?? "-"}`}>
-          <ul className="divide-y divide-ink-200 overflow-hidden rounded-[10px] border border-ink-200 bg-white">
+          <ul className="divide-y divide-ink-200 overflow-hidden rounded-lg border border-ink-200 bg-surface">
             {AXES.map((a) => (
               <li key={a.key} className="flex items-start gap-3 px-3.5 py-3">
                 <ScorePill value={row[a.key] as number | null} />
                 <div className="min-w-0 flex-1 pt-[1px]">
-                  <div className="mb-0.5 text-[12px] font-bold text-ink-500">{a.label}</div>
-                  <div className="prose-body text-[12.5px] text-ink-700">
+                  <div className="mb-0.5 text-[12px] font-medium text-ink-500">{a.label}</div>
+                  <div className="prose-body text-[13px] text-ink-700">
                     {rationale[a.rationale] ?? "—"}
                   </div>
                 </div>
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[12px] leading-relaxed text-ink-400">
+          <p className="mt-2 text-[12px] leading-relaxed text-ink-500">
             A criterion with no evidence is left <b>unscored</b> and dropped from the denominator —
             which is why the maximum is not always 30.
           </p>
@@ -361,7 +372,7 @@ export function NoticeDetail({
             <Field label="Closes">
               {fmtDateFull(row.closes_at)}
               {d !== null && (
-                <span className="ml-1 text-ink-400">
+                <span className="ml-1 text-ink-500">
                   ({d < 0 ? "closed" : `${d} days left`})
                 </span>
               )}
@@ -395,7 +406,7 @@ export function NoticeDetail({
             <Field label="Last changed by">
               {row.reviewed_by}
               {row.reviewed_at && (
-                <span className="ml-1 text-ink-400">on {fmtDateFull(row.reviewed_at)}</span>
+                <span className="ml-1 text-ink-500">on {fmtDateFull(row.reviewed_at)}</span>
               )}
             </Field>
           )}
@@ -403,7 +414,7 @@ export function NoticeDetail({
             <Field label="Reviewer override">{row.override_reason}</Field>
           )}
           <div>
-            <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-ink-400">
+            <div className="mb-1 text-[12px] font-medium text-ink-500">
               Internal note
             </div>
             <textarea
@@ -411,7 +422,7 @@ export function NoticeDetail({
               onBlur={(e) => onPatch(row.id, { memo: e.target.value })}
               rows={3}
               placeholder="Saved when you click away"
-              className="w-full resize-y rounded-lg border border-ink-200 px-2.5 py-2 text-[13px] leading-relaxed transition placeholder:text-ink-300 hover:border-ink-300 focus:border-brand-500"
+              className="w-full resize-y rounded-lg border border-ink-200 px-2.5 py-2 text-[13px] leading-relaxed transition placeholder:text-ink-500 hover:border-ink-300 focus:border-brand-500"
             />
           </div>
         </Panel>
@@ -440,27 +451,31 @@ function ReviewFlag({
 
   return (
     <div
-      className="rounded-[10px] border px-3.5 py-3"
+      className="rounded-lg border px-3.5 py-3"
       style={{ borderColor: "var(--color-s3)", background: "var(--color-s3-tint)" }}
     >
-      <p className="text-[12.5px] font-bold" style={{ color: "var(--color-s3-text)" }}>
+      <p className="text-[13px] font-medium" style={{ color: "var(--color-s3-text)" }}>
         The screener flagged this for a person
       </p>
-      <p className="prose-body mt-1 text-[12.5px]" style={{ color: "var(--color-s3-text)" }}>
+      <p className="prose-body mt-1 text-[13px]" style={{ color: "var(--color-s3-text)" }}>
         {/* The flag's own reason, not the generic evidence line — this is the
             text the acknowledgement is recorded against. */}
-        {row.needs_review_reason || row.rationale?.["Evidence"] || "Evidence was incomplete."}
+        {/* The reasons are assembled as clauses, so the first one arrives
+            lowercase. It is a sentence here. */}
+        {capitalise(
+          row.needs_review_reason || row.rationale?.["Evidence"] || "Evidence was incomplete.",
+        )}
       </p>
       <div className="mt-2.5 flex flex-wrap items-center gap-2">
         <button
           onClick={() => onPatch(row.id, { acknowledge: true })}
-          className="rounded-lg bg-ink-900 px-3 py-1.5 text-[12px] font-semibold text-white transition hover:bg-ink-700"
+          className="rounded-lg bg-ink-900 px-3 py-1.5 text-[12px] font-semibold text-on-solid transition hover:bg-ink-700"
         >
           I have checked this
         </button>
         <button
           onClick={() => setOpen(!open)}
-          className="rounded-lg border border-ink-300 bg-white px-3 py-1.5 text-[12px] font-semibold text-ink-700 transition hover:bg-ink-50"
+          className="rounded-lg border border-ink-300 bg-surface px-3 py-1.5 text-[12px] font-semibold text-ink-700 transition hover:bg-ink-50"
         >
           {open ? "Cancel" : "Record an override"}
         </button>
@@ -472,7 +487,7 @@ function ReviewFlag({
             onChange={(e) => setReason(e.target.value)}
             rows={2}
             placeholder="What did you conclude, and on what evidence?"
-            className="w-full resize-y rounded-lg border border-ink-200 bg-white px-2.5 py-2 text-[13px] leading-relaxed placeholder:text-ink-300 focus:border-brand-500"
+            className="w-full resize-y rounded-lg border border-ink-200 bg-surface px-2.5 py-2 text-[13px] leading-relaxed placeholder:text-ink-500 focus:border-brand-500"
           />
           <button
             onClick={() => {
@@ -481,7 +496,7 @@ function ReviewFlag({
               setOpen(false);
             }}
             disabled={!reason.trim()}
-            className="mt-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-[12px] font-semibold text-white transition hover:bg-brand-700 disabled:bg-ink-300"
+            className="mt-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-[12px] font-semibold text-on-solid transition hover:bg-brand-700 disabled:bg-ink-300"
           >
             Save override
           </button>
@@ -514,13 +529,13 @@ function SourceSection({ row }: { row: DashboardRow }) {
 
   return (
     <Section title="Where this came from">
-      <div className="space-y-2.5 rounded-[10px] border border-ink-200 bg-white px-3.5 py-3">
+      <div className="space-y-2.5 rounded-lg border border-ink-200 bg-surface px-3.5 py-3">
         <div>
-          <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-ink-400">
+          <div className="mb-1.5 text-[12px] font-medium text-ink-500">
             Intake route
           </div>
           {unknown ? (
-            <p className="text-[12px] text-ink-400">
+            <p className="text-[12px] text-ink-500">
               Collected before the route was recorded — it will be filled in on the next run.
             </p>
           ) : (
@@ -533,9 +548,10 @@ function SourceSection({ row }: { row: DashboardRow }) {
                       ? "Picked up while sweeping every services tender in the date range"
                       : `Picked up by a title search for "${v}"`
                   }
-                  className={`rounded-md px-2 py-[3px] text-[12px] font-medium ${
-                    v === "Date sweep" ? "bg-ink-100 text-ink-600" : "bg-brand-50 text-brand-700"
-                  }`}
+                  // Both routes are facts about the past, so neither takes the
+                  // accent — that is for things you act on. The keyword is the
+                  // part worth reading, so it carries the only ink.
+                  className="rounded-[4px] border border-ink-200 bg-surface px-2 py-0.5 text-[12px] text-ink-600"
                 >
                   {v === "Date sweep" ? "Whole-range sweep" : `Keyword search · ${v}`}
                 </span>
@@ -545,11 +561,11 @@ function SourceSection({ row }: { row: DashboardRow }) {
         </div>
 
         <div className="border-t border-ink-100 pt-2.5">
-          <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-ink-400">
+          <div className="mb-1.5 text-[12px] font-medium text-ink-500">
             Keywords matching the title · current settings
           </div>
           {matched.length === 0 ? (
-            <p className="text-[12px] text-ink-400">
+            <p className="text-[12px] text-ink-500">
               Nothing matches under the current settings — this may be a tender that stayed after a
               keyword was removed.
             </p>
@@ -558,7 +574,7 @@ function SourceSection({ row }: { row: DashboardRow }) {
               {matched.map((k) => (
                 <span
                   key={k}
-                  className="rounded-md border border-ink-200 px-2 py-[3px] text-[12px] font-semibold text-ink-700"
+                  className="rounded-md border border-ink-200 px-2 py-0.5 text-[12px] font-semibold text-ink-700"
                 >
                   {k}
                 </span>
@@ -577,10 +593,15 @@ function SourceSection({ row }: { row: DashboardRow }) {
   );
 }
 
+/** First letter up, the rest untouched — the clauses carry their own casing. */
+function capitalise(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
 export function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h4 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-ink-400">{title}</h4>
+      <h4 className="mb-2 text-[12px] font-medium text-ink-500">{title}</h4>
       {children}
     </div>
   );
@@ -589,8 +610,8 @@ export function Section({ title, children }: { title: string; children: React.Re
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h4 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-ink-400">{title}</h4>
-      <div className="space-y-3.5 rounded-[10px] border border-ink-200 bg-white p-4">{children}</div>
+      <h4 className="mb-2 text-[12px] font-medium text-ink-500">{title}</h4>
+      <div className="space-y-3.5 rounded-lg border border-ink-200 bg-surface p-4">{children}</div>
     </div>
   );
 }

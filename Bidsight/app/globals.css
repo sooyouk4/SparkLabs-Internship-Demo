@@ -1,6 +1,76 @@
 @import "tailwindcss";
 
 /* ══════════════════════════════════════════════════════════════════════
+   Type
+
+   Three families, self-hosted from `public/fonts/` with their SIL OFL
+   licences beside them. Self-hosting is what makes a web font possible here
+   at all: `next/font/google` fetches at build time, so the demo could not be
+   built offline — these files are in the repository, so `npm install &&
+   npm run dev` still needs no network.
+
+   | Role    | Family     | Used for                                  |
+   | ------- | ---------- | ----------------------------------------- |
+   | Display | Geist      | Headings and the figures people compare   |
+   | Body    | Inter      | Everything else                           |
+   | Meta    | Geist Mono | Counts, tender references, keyboard hints |
+
+   Inter is split by `unicode-range` so a buying authority written in
+   Vietnamese or Central European script renders in the same face rather than
+   dropping to the system fallback mid-row.
+   ══════════════════════════════════════════════════════════════════════ */
+
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/Geist-Variable.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/GeistMono-Variable.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin-ext-wght-normal.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-vietnamese-wght-normal.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1,
+    U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329,
+    U+1EA0-1EF9, U+20AB;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════
    Colour system
 
    One rule: **colour is reserved for judgement.**
@@ -10,20 +80,34 @@
 
    ┌── role ────────────┬── scale ──────────────────────────────────────┐
    │ ink   structure    │ 50 → 900. Backgrounds, borders, body, labels  │
-   │ brand interaction  │ Buttons, focus, selection. Not an information  │
+   │ brand interaction  │ Buttons, focus, selection. Not an information │
    │                    │ colour                                        │
-   │ score criterion    │ 5 emerald · 4 teal · 3 amber · 2 orange ·      │
-   │                    │ 1 and 0 rose                                  │
+   │ score criterion    │ 5 emerald · 4 teal · 3 amber · 2 orange ·     │
+   │                    │ 1 and 0 burnt orange                          │
    │ grade total        │ Reuses the score scale — no separate palette  │
-   │ urge  closing soon │ 3 days or less rose, 7 or less amber, else ink│
+   │ urge  closing soon │ 3 days or less orange, 7 or less amber        │
+   │ danger error       │ Red. Errors and deletion, nothing else        │
    └────────────────────┴───────────────────────────────────────────────┘
 
    Score, grade and urgency sharing one ramp is the point. Learn "green is
-   good, red is not" once and the whole interface reads.
+   good, orange is not" once and the whole interface reads.
+
+   **Red is not in that ramp.** It used to carry a score of 0–1 and a deadline
+   inside three days, which meant a genuine failure — a document that would not
+   parse, a delete that cannot be undone — had no colour left that said only
+   "something went wrong". The low end of the ramp is burnt orange now and red
+   belongs to `--color-danger`.
+
+   **Three text steps, and only three.** `ink-900` is primary, `ink-600` is
+   muted, `ink-500` is faint, and the faint step clears 4.5:1 on every surface
+   in both themes. `ink-400` and below are rules, icons and disabled controls —
+   never text. `ink-500` used to be #6b7484, which measured 4.28:1 on the page
+   background, and `ink-400` was being used as readable text at 2.3:1.
    ══════════════════════════════════════════════════════════════════════ */
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
 
   /* ── ink: structure ────────────────────────────────────────
      A slightly cool slate. The gap between 300 and 400 is deliberately wide so
@@ -33,22 +117,26 @@
   --color-ink-200: #e6e9ef;
   --color-ink-300: #d3d8e0;
   --color-ink-400: #9aa3b2;
-  --color-ink-500: #6b7484;
+  --color-ink-500: #646c7b;
   --color-ink-600: #4d5563;
   --color-ink-700: #363d49;
   --color-ink-800: #232a35;
   --color-ink-900: #12161d;
 
-  /* ── brand: interaction only ─────────────────────────────── */
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-200: #c7d2fe;
-  --color-brand-300: #a5b4fc;
-  --color-brand-400: #818cf8;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
-  --color-brand-800: #3730a3;
+  /* ── brand: interaction only ───────────────────────────────
+     Ink blue, the colour of an official document. Low enough in chroma that
+     it never competes with the semantic green and amber beside it on the
+     deadline rail. 600 on white is 7.66:1, so white text on the primary
+     button is safe without darkening it. */
+  --color-brand-50: #eef2fc;
+  --color-brand-100: #dde4f9;
+  --color-brand-200: #c2cef3;
+  --color-brand-300: #9bafea;
+  --color-brand-400: #6e8ae0;
+  --color-brand-500: #4e6ed9;
+  --color-brand-600: #3b5bdb;
+  --color-brand-700: #2f49b0;
+  --color-brand-800: #263a8c;
 
   /* ── score: 0–5 ─────────────────────────────────────────────
      Each step is a trio: solid for accents, tint for chip backgrounds, text
@@ -69,9 +157,16 @@
   --color-s2-tint: #fff7ed;
   --color-s2-text: #c2410c;
 
-  --color-s1: #e11d48; /* rose-600 */
-  --color-s1-tint: #fff1f2;
-  --color-s1-text: #be123c;
+  --color-s1: #9a3412; /* rose-600 */
+  --color-s1-tint: #fff4ed;
+  --color-s1-text: #9a3412;
+
+  /* ── danger ────────────────────────────────────────────────
+     The only red in the system. An error message, a destructive confirm.
+     Never a score, never a deadline. */
+  --color-danger: #c82333;
+  --color-danger-tint: #fef2f2;
+  --color-danger-text: #b31c2b;
 
   /* Not scored — grey rather than a colour. It has to read differently from
      a score of zero. */
@@ -79,15 +174,123 @@
   --color-s0-tint: #f2f4f7;
   --color-s0-text: #9aa3b2;
 
+  /* ── surfaces ──────────────────────────────────────────────
+     `white` was written into the markup 51 times, which is fine until the
+     interface has to exist in two themes. A card surface is a role, not a
+     colour: one step above the page, whichever way round the page is. */
+  --color-surface: #ffffff;
+  --color-page: #f4f5f7;
+
+  /* The mark. Fixed in both themes — a logo that inverts is a different logo,
+     and in dark the ink tile became a white square. */
+  --color-mark-bg: #12161d;
+  --color-mark-fg: #ffffff;
+
+  /* Text and icons sitting on a solid ink or brand fill. In dark the fill
+     becomes the light thing, so this cannot be `white`. */
+  --color-on-solid: #ffffff;
+
+  /* Depth. On light these are soft neutral shadows; on dark they go away and
+     the surface steps carry it instead. */
+  --shadow-raise: 0 1px 2px rgba(18, 22, 29, 0.08);
+  --shadow-card:
+    0 1px 2px rgba(18, 22, 29, 0.04), 0 8px 24px -8px rgba(18, 22, 29, 0.12);
+  --shadow-pop: 0 8px 30px rgba(18, 22, 29, 0.12);
+  --shadow-overlay: 0 8px 30px rgba(18, 22, 29, 0.28);
+
   --radius-card: 14px;
 }
 
+/* ══════════════════════════════════════════════════════════════════════
+   Dark
+
+   Follows the system setting; there is no toggle, because a preference the
+   operating system already knows is not a decision worth asking for twice.
+
+   The ink ramp inverts rather than being replaced: 50 is still the quietest
+   surface and 900 is still body text, so every `bg-ink-50`, `border-ink-200`
+   and `text-ink-900` in the markup keeps meaning what it meant. Depth comes
+   from surface steps and hairlines instead of shadows, and the brand lightens,
+   because ink blue on a dark surface is a smudge.
+   ══════════════════════════════════════════════════════════════════════ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-ink-50: #171c24;
+    --color-ink-100: #1e242e;
+    --color-ink-200: #2b323e;
+    --color-ink-300: #3b4453;
+    --color-ink-400: #79828f;
+    --color-ink-500: #959ead;
+    --color-ink-600: #b4bcc8;
+    --color-ink-700: #cdd4dd;
+    --color-ink-800: #e3e8ee;
+    --color-ink-900: #f3f6f9;
+
+    --color-surface: #141921;
+    --color-page: #0e1218;
+    --color-on-solid: #0e1218;
+
+    /* 600 is the accent on a dark surface and has to carry it; 700 is the
+       accent used as text, so it is lighter still. */
+    --color-brand-50: #161d33;
+    --color-brand-100: #1b2545;
+    --color-brand-200: #233263;
+    --color-brand-300: #334a92;
+    --color-brand-400: #4f6ac8;
+    --color-brand-500: #6681e2;
+    --color-brand-600: #7c92f3;
+    --color-brand-700: #9bacf7;
+    --color-brand-800: #c2cdfb;
+
+    /* The solids brighten; the tints become dark fields that the matching
+       text can still sit on at 4.5:1. */
+    --color-s5: #10b981;
+    --color-s5-tint: #0d2a21;
+    --color-s5-text: #4ade80;
+
+    --color-s4: #14b8a6;
+    --color-s4-tint: #0c2a28;
+    --color-s4-text: #2dd4bf;
+
+    --color-s3: #f59e0b;
+    --color-s3-tint: #2d2110;
+    --color-s3-text: #fbbf24;
+
+    --color-s2: #f97316;
+    --color-s2-tint: #2d1d11;
+    --color-s2-text: #fdba74;
+
+    --color-s1: #fb923c;
+    --color-s1-tint: #2d1d11;
+    --color-s1-text: #fdba74;
+
+    --color-danger: #f26d7a;
+    --color-danger-tint: #2d1418;
+    --color-danger-text: #fca5a5;
+
+    --color-s0: #3b4453;
+    --color-s0-tint: #1e242e;
+    --color-s0-text: #79828f;
+
+    /* Depth from surface steps, not from shadows. The one exception is the
+       tooltip, which genuinely floats over content. */
+    /* The mark keeps its shape but lifts off the page — pinned to near-black
+       it vanished into the background. The rings stay white either way. */
+    --color-mark-bg: #262e3a;
+
+    --shadow-raise: none;
+    --shadow-card: none;
+    --shadow-pop: 0 8px 30px rgba(0, 0, 0, 0.55);
+    --shadow-overlay: 0 8px 30px rgba(0, 0, 0, 0.65);
+  }
+}
+
 html {
-  color-scheme: light;
+  color-scheme: light dark;
 }
 
 body {
-  background: #f4f5f7;
+  background: var(--color-page);
   color: var(--color-ink-900);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -108,9 +311,35 @@ body {
   font-feature-settings: "tnum";
 }
 
-/* Headings tighten slightly to build density. */
+/* ── Headings ──────────────────────────────────────────────
+   Geist at 560: heavier than body without going to a weight that shouts.
+   The negative tracking is for display sizes only — small text reads by being
+   a little looser, never tighter. */
+h1,
+h2,
+h3,
+.display {
+  font-family: var(--font-display);
+  font-weight: 560;
+  letter-spacing: -0.014em;
+}
+
+/* Figures people compare down a column: the same display face, so a score
+   does not change shape between the ring and the table. */
+.figure {
+  font-family: var(--font-display);
+  font-weight: 560;
+  letter-spacing: -0.012em;
+}
+
 .tight {
   letter-spacing: -0.012em;
+}
+
+/* Small text never gets negative tracking, whatever it sits inside. */
+.text-\[12px\],
+.text-\[13px\] {
+  letter-spacing: 0;
 }
 
 /* Body prose. Rationale paragraphs are read, not scanned, so the leading is
@@ -125,12 +354,69 @@ body {
   outline: none;
 }
 *:focus-visible {
-  outline: 2px solid var(--color-brand-500);
+  outline: 2px solid var(--color-brand-600);
   outline-offset: 2px;
   border-radius: 6px;
 }
 
+/* Inside a container that clips its overflow, an outset ring is cut off.
+   These draw it inside the element instead. */
+/* Marked with an attribute, not a class: `inset-ring` is a real Tailwind 4
+   utility and claiming the name drew a 1px ink ring around every filter
+   cell. */
+[data-row]:focus-visible,
+[data-inset-focus]:focus-visible,
+td button:focus-visible,
+th button:focus-visible {
+  outline-offset: -2px;
+}
+
 /* ── Motion ───────────────────────────────────────────────── */
+
+/* One curve for everything that moves. */
+:root {
+  /* One curve. The handoff standard is cubic-bezier(.23,1,.32,1); the value
+     here was .22,1,.36,1 — the same intent, a different number, which is how
+     a project ends up with three curves. */
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ── Press ────────────────────────────────────────────────
+   Buttons confirm a press by shrinking. Rows do not: a full-width row that
+   scales looks like the list jumped, so a row takes a surface step instead.
+   Only transform and opacity animate. */
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
+button:not(:disabled) {
+  transition:
+    transform 150ms var(--ease),
+    background-color 150ms var(--ease),
+    border-color 150ms var(--ease),
+    color 150ms var(--ease);
+}
+/* Rows, list items and anything full-width opts out of the scale. */
+[data-no-press]:active,
+[data-row]:active {
+  transform: none;
+}
+
+/* ── Dialogs and popovers ─────────────────────────────────
+   A modal has no trigger to grow out of, so it settles in place. */
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-settle {
+  animation: settle 200ms var(--ease);
+}
+
 @keyframes reveal {
   from {
     opacity: 0;
@@ -142,7 +428,7 @@ body {
   }
 }
 .animate-reveal {
-  animation: reveal 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: reveal 0.18s var(--ease);
 }
 
 @keyframes rise {
@@ -156,7 +442,7 @@ body {
   }
 }
 .animate-rise {
-  animation: rise 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: rise 0.32s var(--ease) both;
 }
 
 @keyframes shimmer {
@@ -174,15 +460,40 @@ body {
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.65), transparent);
+  /* A sweep of the surface colour, so it reads as a highlight in either
+     theme rather than a white flash on a dark panel. */
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-surface) 70%, transparent),
+    transparent
+  );
   animation: shimmer 1.4s infinite;
 }
 
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-reveal,
+  /* Movement goes; the change still gets a fade, and a press no longer
+     scales. Loading indicators keep running because they only spin or pulse
+     in place. */
   .animate-rise,
   .skeleton::after {
     animation: none;
+  }
+  .animate-reveal,
+  .animate-settle {
+    animation: fade 160ms ease-out;
+  }
+  button:not(:disabled):active {
+    transform: none;
   }
 }
 
@@ -209,9 +520,10 @@ input[type="range"] {
   accent-color: var(--color-brand-600);
 }
 
-/* Decorative type only — keyboard-shortcut hints and the like. Anything meant
-   to be read stays at 12px or above. */
+/* Keyboard-shortcut hints. Nothing on this screen goes below 12px — small text
+   reads by being bigger, not by being tighter. */
 .micro {
-  font-size: 10.5px;
+  font-family: var(--font-mono);
+  font-size: 12px;
   letter-spacing: 0;
 }

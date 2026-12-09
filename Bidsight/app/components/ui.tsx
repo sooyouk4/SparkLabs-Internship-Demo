@@ -29,6 +29,17 @@ export const RESULT_OPTIONS = [
   "Won",
 ];
 
+/**
+ * What to call a tender that arrived without a title. A notice can reach the
+ * feed with an empty name field, and the heading line simply vanished, which
+ * read as a broken row rather than as missing data. The reference number is
+ * on the row either way, so the tender is still identifiable.
+ */
+export function tenderName(title: string | null | undefined) {
+  const t = (title ?? "").trim();
+  return t || "Untitled tender";
+}
+
 /* ── Formatting ───────────────────────────────────────────── */
 
 export function fmtDate(iso: string | null) {
@@ -45,6 +56,12 @@ export function fmtDateFull(iso: string | null) {
 
 export function fmtMoney(n: number | null) {
   if (!n) return "—";
+  // The scale ran out at a million, so a billion-dollar framework printed as
+  // "$1000M" — four digits where every other figure on the row has three.
+  if (n >= 1_000_000_000) {
+    const b = n / 1_000_000_000;
+    return `$${b >= 10 ? Math.round(b) : b.toFixed(1)}B`;
+  }
   if (n >= 1_000_000) {
     const m = n / 1_000_000;
     return `$${m >= 10 ? Math.round(m) : m.toFixed(1)}M`;
@@ -125,16 +142,16 @@ export function ScoreRing({
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - pct)}
-          style={{ transition: "stroke-dashoffset .5s cubic-bezier(.16,1,.3,1)" }}
+          style={{ transition: "stroke-dashoffset .4s var(--ease)" }}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
         {total === null ? (
-          <span className="text-[12px] text-ink-400">–</span>
+          <span className="text-[12px] text-ink-500">–</span>
         ) : (
           <>
-            <span className="tnum tight text-[17px] font-bold text-ink-900">{total}</span>
-            <span className="tnum text-[9px] font-medium text-ink-400">/{max}</span>
+            <span className="figure tnum text-[16px] text-ink-900">{total}</span>
+            <span className="tnum text-[12px] text-ink-500">/{max}</span>
           </>
         )}
       </div>
@@ -155,22 +172,28 @@ export function ScoreMeter({ row }: { row: Record<string, unknown> }) {
     <div className="flex gap-1">
       {AXES.map((a) => {
         const v = row[a.key] as number | null;
-        const tone = scoreTone(v);
+        // Numbers, not a chart. Six tinted chips put colour on the chrome;
+        // six mini bar groups put a second chart on every card and competed
+        // with the deadline rail. The ring already says how good the tender
+        // is — this says where it loses points, and only that.
+        const weak = v !== null && v <= 2;
         return (
           <div
             key={a.key}
-            className="flex w-[44px] flex-col items-center gap-1"
+            className="flex w-[48px] flex-col items-center gap-0.5"
             title={`${a.label}: ${v === null ? "not scored" : `${v} of 5`}`}
           >
+            <span className="text-[12px] leading-none text-ink-500">{a.short}</span>
             <span
-              className="text-[10.5px] font-semibold leading-none"
-              style={{ color: v === null ? "var(--color-ink-300)" : "var(--color-ink-400)" }}
-            >
-              {a.short}
-            </span>
-            <span
-              className="tnum grid h-[24px] w-full place-items-center rounded-[6px] text-[12px] font-bold leading-none"
-              style={{ background: tone.tint, color: tone.text }}
+              className="tnum text-[14px] leading-none"
+              style={{
+                color: v === null
+                  ? "var(--color-ink-300)"
+                  : weak
+                    ? "var(--color-brand-700)"
+                    : "var(--color-ink-800)",
+                fontWeight: weak ? 600 : 400,
+              }}
             >
               {v === null ? "–" : v}
             </span>
@@ -182,11 +205,21 @@ export function ScoreMeter({ row }: { row: Record<string, unknown> }) {
 }
 
 export function ScorePill({ value }: { value: number | null }) {
-  const tone = scoreTone(value);
+  // Same reasoning as ScoreMeter: the figure, not a colour field. A weak
+  // criterion is the only one worth marking, and it gets the accent.
+  const weak = value !== null && value <= 2;
   return (
     <span
-      className="tnum inline-flex h-[22px] w-[22px] items-center justify-center rounded-[6px] text-[12px] font-bold"
-      style={{ background: tone.tint, color: tone.text }}
+      className="tnum inline-flex h-6 w-6 items-center justify-center rounded-[4px] text-[12px]"
+      style={{
+        background: value === null ? "transparent" : "var(--color-ink-50)",
+        color: value === null
+          ? "var(--color-ink-300)"
+          : weak
+            ? "var(--color-brand-700)"
+            : "var(--color-ink-700)",
+        fontWeight: weak ? 600 : 400,
+      }}
     >
       {value === null ? "–" : value}
     </span>
@@ -195,24 +228,46 @@ export function ScorePill({ value }: { value: number | null }) {
 
 /* ── Small parts ──────────────────────────────────────────── */
 
+/**
+ * Labels come in three kinds, one look each.
+ *
+ * Eleven styles used to share a row, so the eye had to read all of them to
+ * find the two that mattered. The kinds are:
+ *
+ * - **signal** — why this is in front of you. Carries weight.
+ * - **attribute** — what the thing is. Quiet, never competes.
+ * - **status** — where it stands. A dot and a word, never a filled or bordered
+ *   chip: a status that looks like a button invites a click that does nothing.
+ */
 export function Badge({
   children,
-  variant = "quiet",
+  kind = "attribute",
+  tone,
 }: {
   children: ReactNode;
-  variant?: "quiet" | "outline" | "solid" | "warn";
+  kind?: "signal" | "attribute" | "status";
+  /** Only for `status`: the colour of the dot. Defaults to the faint step. */
+  tone?: string;
 }) {
-  const cls = {
-    quiet: "bg-ink-100 text-ink-600",
-    outline: "border border-ink-200 bg-white text-ink-600",
-    solid: "bg-ink-900 text-white",
-    warn: "border border-[var(--color-s3)] bg-[var(--color-s3-tint)] text-[var(--color-s3-text)]",
-  }[variant];
+  if (kind === "status") {
+    return (
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] font-medium leading-none text-ink-600">
+        <span
+          aria-hidden
+          className="h-1.5 w-1.5 shrink-0 rounded-full"
+          style={{ background: tone ?? "var(--color-ink-500)" }}
+        />
+        {children}
+      </span>
+    );
+  }
+  const cls =
+    kind === "signal" ? "bg-ink-900 text-on-solid" : "border border-ink-200 bg-surface text-ink-600";
   return (
     // Badges are short labels and must never wrap — "Public body" was
     // splitting across two lines in narrow table columns.
     <span
-      className={`inline-flex items-center whitespace-nowrap rounded-md px-1.5 py-[3px] text-[12px] font-semibold leading-none ${cls}`}
+      className={`inline-flex items-center whitespace-nowrap rounded-[4px] px-1.5 py-0.5 text-[12px] font-medium leading-none ${cls}`}
     >
       {children}
     </span>
@@ -222,10 +277,10 @@ export function Badge({
 /** Days until the tender closes. */
 export function DdayChip({ iso }: { iso: string | null }) {
   const d = dday(iso);
-  if (d === null) return <span className="text-[12px] text-ink-400">No closing date</span>;
+  if (d === null) return <span className="text-[12px] text-ink-500">No closing date</span>;
   if (d < 0)
     return (
-      <span className="rounded-md bg-ink-100 px-1.5 py-[3px] text-[12px] font-semibold leading-none text-ink-400">
+      <span className="rounded-md bg-ink-100 px-1.5 py-0.5 text-[12px] font-semibold leading-none text-ink-500">
         Closed
       </span>
     );
@@ -235,10 +290,10 @@ export function DdayChip({ iso }: { iso: string | null }) {
   const tone = urgencyTone(d);
   return (
     <span
-      className="tnum rounded-md px-1.5 py-[3px] text-[12px] font-bold leading-none"
+      className="tnum rounded-md px-1.5 py-0.5 text-[12px] font-medium leading-none"
       style={
         urgent
-          ? { background: tone.solid, color: "#fff" }
+          ? { background: tone.solid, color: "var(--color-on-solid)" }
           : soon
             ? { background: tone.tint, color: tone.text }
             : { background: "var(--color-ink-100)", color: "var(--color-ink-500)" }
@@ -274,7 +329,7 @@ export function Select({
           ${
             accent
               ? "border-brand-200 bg-brand-50 text-brand-700 hover:border-brand-500"
-              : "border-ink-200 bg-white text-ink-700 hover:border-ink-300"
+              : "border-ink-200 bg-surface text-ink-700 hover:border-ink-300"
           }`}
       >
         {options.map((o) => (
@@ -284,7 +339,7 @@ export function Select({
         ))}
       </select>
       <svg
-        className="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-ink-400"
+        className="pointer-events-none absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-500"
         viewBox="0 0 12 12"
         fill="none"
       >
@@ -297,7 +352,7 @@ export function Select({
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-ink-400">{label}</div>
+      <div className="mb-1 text-[12px] font-medium text-ink-500">{label}</div>
       <div className="prose-body text-[13px] text-ink-800">{children}</div>
     </div>
   );
@@ -372,10 +427,10 @@ export function Help({ text, wide = false }: { text: string; wide?: boolean }) {
           if (box) setBox(null);
           else place();
         }}
-        className={`grid h-[17px] w-[17px] shrink-0 place-items-center rounded-full border text-[11px] font-bold leading-none transition ${
+        className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border text-[12px] leading-none transition ${
           box
-            ? "border-ink-700 bg-ink-900 text-white"
-            : "border-ink-300 text-ink-400 hover:border-ink-500 hover:text-ink-700"
+            ? "border-ink-700 bg-ink-900 text-on-solid"
+            : "border-ink-300 text-ink-500 hover:border-ink-500 hover:text-ink-700"
         }`}
       >
         ?
@@ -393,12 +448,35 @@ export function Help({ text, wide = false }: { text: string; wide?: boolean }) {
               width,
               transform: box.below ? undefined : "translateY(-100%)",
             }}
-            className="prose-body animate-reveal fixed z-[100] whitespace-pre-line rounded-xl bg-ink-900 px-3.5 py-3 text-[12.5px] font-medium text-white shadow-[0_8px_30px_rgba(18,22,29,.28)]"
+            className="prose-body animate-reveal fixed z-[100] whitespace-pre-line rounded-xl bg-ink-900 px-3.5 py-3 text-[13px] font-medium text-on-solid shadow-[var(--shadow-overlay)]"
           >
             {text}
           </div>,
           document.body,
         )}
     </>
+  );
+}
+
+/** Chevron, used wherever something sorts or expands. */
+export function Chevron({ up = false, className = "" }: { up?: boolean; className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      width="16"
+      height="16"
+      fill="none"
+      aria-hidden
+      className={className}
+      style={up ? { transform: "rotate(180deg)" } : undefined}
+    >
+      <path
+        d="M4.5 6.5 8 10l3.5-3.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }

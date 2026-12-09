@@ -104,23 +104,23 @@ export default function KeywordSettings({ initial }: { initial: KeywordWithStats
     rules instead — rounded corners without side margins read as clipped.
     Padding keeps the text off the edge.
   */
-  const band = "border-y border-ink-200 bg-white px-6 py-5";
+  const band = "border-y border-ink-200 bg-surface px-6 py-5";
 
   return (
     <div className="space-y-5">
       {/* ── What this screen changes ── */}
       <section className={band}>
-        <h2 className="mb-2 text-[13px] font-bold text-ink-900">
+        <h2 className="mb-2 text-[13px] font-medium text-ink-900">
           Collecting on <span className="tnum">{liveTotal}</span> keyword
           {liveTotal === 1 ? "" : "s"}
         </h2>
-        <p className="prose-body text-[12.5px] text-ink-600">
+        <p className="prose-body text-[13px] text-ink-600">
           Intake sweeps every services tender in the date range, then runs a{" "}
           <b>title search for each of these words</b> as a second pass. The second pass exists
           because the sweep can be truncated by the portal&rsquo;s response limit. Only tenders
           matching one of these words go on to screening.
         </p>
-        <p className="prose-body mt-2.5 text-[12.5px] text-ink-600">
+        <p className="prose-body mt-2.5 text-[13px] text-ink-600">
           Changes apply <b>from the next intake run</b>. Tenders already collected do not
           retroactively appear or disappear.
         </p>
@@ -128,10 +128,10 @@ export default function KeywordSettings({ initial }: { initial: KeywordWithStats
 
       {/* ── Add ── */}
       <section className={band}>
-        <h2 className="mb-3 text-[13px] font-bold text-ink-900">Add a keyword</h2>
+        <h2 className="mb-3 text-[13px] font-medium text-ink-900">Add a keyword</h2>
         <div className="flex flex-wrap items-end gap-3">
           <label className="min-w-[160px] flex-1">
-            <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-ink-400">
+            <span className="mb-1 block text-[12px] font-medium text-ink-500">
               Word
             </span>
             <input
@@ -139,11 +139,11 @@ export default function KeywordSettings({ initial }: { initial: KeywordWithStats
               onChange={(e) => setTerm(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && add()}
               placeholder="e.g. accelerator"
-              className="w-full rounded-lg border border-ink-200 px-2.5 py-2 text-[13px] transition placeholder:text-ink-300 hover:border-ink-300 focus:border-brand-500"
+              className="w-full rounded-lg border border-ink-200 px-2.5 py-2 text-[13px] transition placeholder:text-ink-500 hover:border-ink-300 focus:border-brand-500"
             />
           </label>
           <label className="min-w-[200px]">
-            <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-ink-400">
+            <span className="mb-1 block text-[12px] font-medium text-ink-500">
               Tier
             </span>
             <Select
@@ -154,7 +154,7 @@ export default function KeywordSettings({ initial }: { initial: KeywordWithStats
             />
           </label>
           <label className="min-w-[220px] flex-[2]">
-            <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-ink-400">
+            <span className="mb-1 block text-[12px] font-medium text-ink-500">
               Treat these as the same word (comma separated, optional)
             </span>
             <input
@@ -162,30 +162,32 @@ export default function KeywordSettings({ initial }: { initial: KeywordWithStats
               onChange={(e) => setAliases(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && add()}
               placeholder="acceleration, accelerating"
-              className="w-full rounded-lg border border-ink-200 px-2.5 py-2 text-[13px] transition placeholder:text-ink-300 hover:border-ink-300 focus:border-brand-500"
+              className="w-full rounded-lg border border-ink-200 px-2.5 py-2 text-[13px] transition placeholder:text-ink-500 hover:border-ink-300 focus:border-brand-500"
             />
           </label>
           <button
             onClick={add}
             disabled={busy || !term.trim()}
-            className="rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-ink-300"
+            className="rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-on-solid transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-ink-300"
           >
             {busy ? "Saving…" : "Add"}
           </button>
         </div>
-        <p className="mt-2.5 text-[12px] leading-relaxed text-ink-400">
+        <p className="mt-2.5 text-[12px] leading-relaxed text-ink-500">
           Spacing, hyphens and case are ignored — <b>startup</b> alone catches &ldquo;start-up&rdquo;
           and &ldquo;Start Up&rdquo;. Only genuinely different spellings need listing above.
         </p>
+        <div role={flash?.tone === "error" ? "alert" : "status"} aria-live="polite">
         {flash && (
           <p
             className={`mt-2 text-[12px] font-semibold ${
-              flash.tone === "error" ? "text-[var(--color-s1-text)]" : "text-[var(--color-s5-text)]"
+              flash.tone === "error" ? "text-[var(--color-danger-text)]" : "text-[var(--color-s5-text)]"
             }`}
           >
             {flash.text}
           </p>
         )}
+        </div>
       </section>
 
       <TierGroup
@@ -226,17 +228,17 @@ function TierGroup({
 }) {
   return (
     <section>
-      <h2 className="px-6 text-[13px] font-bold text-ink-900">
-        {title} <span className="tnum font-medium text-ink-400">{keywords.length}</span>
+      <h2 className="px-6 text-[13px] font-medium text-ink-900">
+        {title} <span className="tnum font-medium text-ink-500">{keywords.length}</span>
       </h2>
       <p className="prose-body mb-2.5 mt-1 px-6 text-[12px] text-ink-500">{help}</p>
 
       {keywords.length === 0 ? (
-        <p className="border-y border-ink-200 bg-white px-6 py-5 text-[12.5px] text-ink-400">
+        <p className="border-y border-ink-200 bg-surface px-6 py-5 text-[13px] text-ink-500">
           None yet.
         </p>
       ) : (
-        <ul className="divide-y divide-ink-100 border-y border-ink-200 bg-white">
+        <ul className="divide-y divide-ink-100 border-y border-ink-200 bg-surface">
           {keywords.map((k) => (
             <li
               key={k.term}
@@ -247,14 +249,14 @@ function TierGroup({
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span
-                    className={`text-[14px] font-bold ${
-                      k.enabled ? "text-ink-900" : "text-ink-400 line-through"
+                    className={`text-[14px] font-medium ${
+                      k.enabled ? "text-ink-900" : "text-ink-500 line-through"
                     }`}
                   >
                     {k.term}
                   </span>
                   {!k.enabled && (
-                    <span className="rounded-md bg-ink-200 px-1.5 py-[2px] text-[11px] font-bold text-ink-600">
+                    <span className="rounded-md bg-ink-200 px-1.5 py-0.5 text-[12px] font-medium text-ink-600">
                       disabled
                     </span>
                   )}
@@ -265,7 +267,7 @@ function TierGroup({
                       <span
                         key={a}
                         title="Treated as the same word"
-                        className="rounded bg-ink-100 px-1.5 py-[1px] text-[11.5px] text-ink-500"
+                        className="rounded bg-ink-100 px-1.5 py-0.5 text-[12px] text-ink-500"
                       >
                         {a}
                       </span>
@@ -278,11 +280,11 @@ function TierGroup({
               <div className="w-[104px] text-right">
                 {k.liveCount < 0 ? (
                   // Never show an unknown as zero — it reads as "catches nothing".
-                  <div className="text-[13px] font-bold text-ink-300">—</div>
+                  <div className="text-[13px] font-medium text-ink-500">—</div>
                 ) : (
-                  <div className="tnum text-[15px] font-extrabold text-ink-800">{k.liveCount}</div>
+                  <div className="tnum text-[14px] font-semibold text-ink-800">{k.liveCount}</div>
                 )}
-                <div className="text-[11.5px] text-ink-400">open tenders</div>
+                <div className="text-[12px] text-ink-500">open tenders</div>
               </div>
 
               <div className="flex gap-1.5">
@@ -301,7 +303,7 @@ function TierGroup({
                 <button
                   onClick={() => onRemove(k)}
                   disabled={busy}
-                  className="rounded-lg border border-ink-200 px-2.5 py-1.5 text-[12px] font-semibold text-ink-500 transition hover:border-[var(--color-s1)] hover:bg-[var(--color-s1-tint)] hover:text-[var(--color-s1-text)] disabled:opacity-50"
+                  className="rounded-lg border border-ink-200 px-2.5 py-1.5 text-[12px] font-semibold text-ink-500 transition hover:border-[var(--color-danger)] hover:bg-[var(--color-danger-tint)] hover:text-[var(--color-danger-text)] disabled:opacity-50"
                 >
                   Delete
                 </button>

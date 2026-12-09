@@ -31,7 +31,7 @@ function inline(text: string, keyPrefix: string): ReactNode[] {
     if (m.index > last) out.push(text.slice(last, m.index));
     if (m[1] !== undefined) {
       out.push(
-        <b key={`${keyPrefix}-b${i}`} className="font-bold text-ink-900">
+        <b key={`${keyPrefix}-b${i}`} className="font-medium text-ink-900">
           {m[1]}
         </b>,
       );
@@ -112,7 +112,7 @@ export function Markdown({ text }: { text: string }) {
                 {head.map((c, n) => (
                   <th
                     key={n}
-                    className="border-b border-ink-300 px-2.5 py-2 text-left font-bold text-ink-600"
+                    className="border-b border-ink-300 px-2.5 py-2 text-left font-medium text-ink-600"
                   >
                     {inline(c, `th${key}-${n}`)}
                   </th>
@@ -149,10 +149,10 @@ export function Markdown({ text }: { text: string }) {
       const level = h[1].length;
       const size =
         level <= 2
-          ? "text-[15px] font-extrabold text-ink-900"
+          ? "text-[14px] font-semibold text-ink-900"
           : level === 3
-            ? "text-[14px] font-bold text-ink-800"
-            : "text-[13px] font-bold text-ink-600";
+            ? "text-[14px] font-medium text-ink-800"
+            : "text-[13px] font-medium text-ink-600";
       out.push(
         <p key={key++} className={`${size} mt-1`}>
           {inline(h[2], `h${key}`)}
