@@ -6,3 +6,4 @@ node_modules
 
 # TypeScript incremental build cache — changes on every build
 *.tsbuildinfo
+design-review/
