@@ -5,17 +5,7 @@ import { updateGuide } from "@/app/guide/actions";
 import Button from "@/components/ui/Button";
 
 type Item = { text: string; subItems: string[] };
-type Block = { title: string | null; icon: string; items: Item[] };
-
-function iconForTitle(title: string | null) {
-  if (!title) return "🚀";
-  if (title.includes("At a glance")) return "📋";
-  if (title.includes("Start")) return "🚀";
-  if (title.includes("Claude Code")) return "💻";
-  if (title.includes("Claude")) return "💬";
-  if (title.includes("OpenRouter")) return "🔑";
-  return "📌";
-}
+type Block = { title: string | null; items: Item[] };
 
 function parseGuide(content: string): { blocks: Block[]; footnote: string | null } {
   const rawLines = content.split("\n");
@@ -29,7 +19,7 @@ function parseGuide(content: string): { blocks: Block[]; footnote: string | null
 
     const headerMatch = line.match(/^\[(.+)\]$/);
     if (headerMatch) {
-      current = { title: headerMatch[1], icon: iconForTitle(headerMatch[1]), items: [] };
+      current = { title: headerMatch[1], items: [] };
       blocks.push(current);
       continue;
     }
@@ -40,7 +30,7 @@ function parseGuide(content: string): { blocks: Block[]; footnote: string | null
     }
 
     if (!current) {
-      current = { title: null, icon: "🚀", items: [] };
+      current = { title: null, items: [] };
       blocks.push(current);
     }
 
@@ -87,8 +77,7 @@ function GuideContentView({ content }: { content: string }) {
           className="rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] p-5"
         >
           {block.title && (
-            <h3 className="flex items-center gap-2 text-sm font-semibold mb-3">
-              <span>{block.icon}</span>
+            <h3 className="flex items-center gap-2 text-sm font-medium mb-3">
               {block.title}
             </h3>
           )}
@@ -121,7 +110,7 @@ function GuideContentView({ content }: { content: string }) {
             {block.items.map((item, j) => (
               <li key={j} className="text-sm leading-relaxed">
                 <div className="flex items-start gap-2.5">
-                  <span className="mt-0.5 shrink-0 w-5 h-5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-[11px] font-semibold flex items-center justify-center">
+                  <span className="mt-0.5 shrink-0 w-5 h-5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-[11px] font-medium flex items-center justify-center">
                     {j + 1}
                   </span>
                   <span className="text-black/80 dark:text-white/80">{item.text}</span>
@@ -184,7 +173,7 @@ export default function GuideEditor({
           rows={20}
           className="w-full rounded-lg border border-[var(--border-strong)] bg-transparent focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-colors px-3 py-2 text-sm font-mono leading-relaxed"
         />
-        {error && <p className="text-sm text-red-500">{error}</p>}
+        {error && <p className="text-sm text-[var(--alarm)]">{error}</p>}
         <div className="flex gap-2">
           <Button type="button" variant="primary" onClick={handleSave} disabled={isPending}>
             Save

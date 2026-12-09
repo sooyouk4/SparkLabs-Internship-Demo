@@ -71,7 +71,7 @@ export default function ReconciliationForm({
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-sm font-medium">Reconciliation for {periodLabel}</h2>
           {alreadyDoneThisMonth && (
-            <span className="text-xs text-emerald-600 dark:text-emerald-400">Reconciled for this month</span>
+            <span className="text-xs text-[var(--accent)]">Reconciled for this month</span>
           )}
         </div>
         <p className="text-xs text-[var(--text-faint)] mb-3">
@@ -83,7 +83,7 @@ export default function ReconciliationForm({
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex flex-col gap-1 text-xs text-[var(--text-muted)]">
             Portal subscription total (KRW, automatic)
-            <div className="text-lg font-semibold tabular-nums">{formatKrw(trackedTotalKrw)}</div>
+            <div className="u-figure text-[18px]">{formatKrw(trackedTotalKrw)}</div>
             <span className="text-[11px] text-[var(--text-faint)]">{usageUsdNote}</span>
           </div>
           <label className="flex flex-col gap-1 text-xs text-[var(--text-muted)]">
@@ -101,8 +101,8 @@ export default function ReconciliationForm({
             <div className="flex flex-col gap-1 text-xs text-[var(--text-muted)]">
               Difference
               <div
-                className={`text-lg font-semibold ${
-                  Math.abs(diff) < 1 ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"
+                className={`u-figure text-[18px] ${
+ Math.abs(diff) < 1 ? "text-[var(--accent)]" : "text-[var(--text-muted)]"
                 }`}
               >
                 {diff >= 0 ? "+" : ""}
@@ -125,9 +125,9 @@ export default function ReconciliationForm({
             {isPending ? "Saving…" : "Reconciliation record"}
           </Button>
         </div>
-        {error && <p className="text-xs text-red-500 mt-2">{error}</p>}
+        {error && <p className="text-xs text-[var(--alarm)] mt-2">{error}</p>}
         {success && (
-          <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-2">Recorded — it appears in the history below.</p>
+          <p className="text-xs text-[var(--accent)] mt-2">Recorded — it appears in the history below.</p>
         )}
       </Card>
 
@@ -156,9 +156,9 @@ export default function ReconciliationForm({
                     </td>
                     <td
                       className={`px-4 py-2.5 text-right tabular-nums whitespace-nowrap ${
-                        Math.abs(h.diffKrw) < 1
-                          ? "text-emerald-600 dark:text-emerald-400"
-                          : "text-amber-600 dark:text-amber-400"
+ Math.abs(h.diffKrw) < 1
+                          ? "text-[var(--accent)]"
+                          : "text-[var(--text-muted)]"
                       }`}
                     >
                       {h.diffKrw >= 0 ? "+" : ""}

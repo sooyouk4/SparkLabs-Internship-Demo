@@ -130,7 +130,7 @@ export default async function OpenAiUsagePage() {
             data={hasModelCost ? modelCostData : modelTokenPie.data}
             format={hasModelCost ? "usd" : "tokens"}
             size="lg"
-            shape="pie"
+            shape="bars"
             secondaryByLabel={hasModelCost ? modelSecondary : undefined}
           />
           {modelTokenPie.data.length === 0 && !hasModelCost && (
@@ -148,7 +148,7 @@ export default async function OpenAiUsagePage() {
         >
           <Card>
             {hasNonZeroValue(projectPieData) ? (
-              <DonutChart data={projectPieData} format="usd" size="lg" shape="pie" />
+              <DonutChart data={projectPieData} format="usd" size="lg" shape="bars" />
             ) : (
               <p className="text-sm text-[var(--text-faint)]">
                 All {projectPieData.length} registered projects are still at $0 this month.

@@ -8,6 +8,7 @@ import { UsageSection, SyncBadge, EmptyBlock } from "@/components/usage-section"
 import PageHeader from "@/components/ui/PageHeader";
 import Card from "@/components/ui/Card";
 import StatCard from "@/components/ui/StatCard";
+import FigureStrip from "@/components/ui/FigureStrip";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +44,7 @@ export default async function FirefliesUsagePage() {
       <PageHeader title="Fireflies" subtitle="Subscription cost from the corporate card, plus minutes used per person. Cost and seat counts are not available through the API." />
       <UsageSectionTabs items={SUBSCRIPTION_SECTION_TABS} />
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <FigureStrip columns={3}>
         <StatCard
           label="Subscription cost"
           value={subscriptionCostKrw > 0 ? formatKrw(subscriptionCostKrw) : "-"}
@@ -60,7 +61,7 @@ export default async function FirefliesUsagePage() {
           value={totalMinutes > 0 ? <>{totalMinutes.toLocaleString("en-US")} min</> : "-"}
           sub={totalTranscripts > 0 ? <>{totalTranscripts.toLocaleString("en-US")} transcripts</> : "No records yet"}
         />
-      </div>
+      </FigureStrip>
 
       <UsageSection
         title="By person"

@@ -78,7 +78,7 @@ export default function SortableTh({
         onClick={() => onSort(sortKey)}
         aria-label={`Sort by ${typeof label === "string" ? label : sortKey}`}
         className={`group inline-flex items-center gap-1 w-full transition-colors hover:text-[var(--text-strong)] ${
-          align === "right" ? "justify-end" : ""
+ align === "right" ? "justify-end" : ""
         } ${active ? "text-[var(--text-strong)]" : ""}`}
       >
         {label}

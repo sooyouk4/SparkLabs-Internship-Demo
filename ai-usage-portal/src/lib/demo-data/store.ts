@@ -7,6 +7,7 @@
 
 import { buildSeedData } from "@/lib/demo-data/seed";
 import { normaliseRow, type Row } from "@/lib/demo-data/schema";
+import { activeDataset, applyDataset } from "@/lib/demo-data/stress";
 
 type Database = Map<string, Row[]>;
 
@@ -15,7 +16,10 @@ type Database = Map<string, Row[]>;
 const globalRef = globalThis as typeof globalThis & { __demoDatabase?: Database };
 
 function build(): Database {
-  const seeded = buildSeedData();
+  // In a normal run this is the seed data and nothing else; the stress
+  // datasets only exist when DEMO_DATASET is set in development.
+  const dataset = activeDataset();
+  const seeded = dataset ? applyDataset(buildSeedData(), dataset) : buildSeedData();
   const db: Database = new Map();
   for (const [table, rows] of Object.entries(seeded)) {
     db.set(

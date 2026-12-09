@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { CHART_COLORS } from "@/lib/chart-colors";
+import { seriesColor } from "@/lib/chart-colors";
+import ChartTable from "@/components/ui/ChartTable";
 
 export type SupabaseUsageDatum = {
   timestamp: string;
@@ -12,10 +13,10 @@ export type SupabaseUsageDatum = {
 };
 
 const SERIES: { key: "rest" | "auth" | "realtime" | "storage"; label: string; color: string }[] = [
-  { key: "rest", label: "REST", color: CHART_COLORS[0] },
-  { key: "auth", label: "Auth", color: CHART_COLORS[1] },
-  { key: "realtime", label: "Realtime", color: CHART_COLORS[2] },
-  { key: "storage", label: "Storage", color: CHART_COLORS[3] },
+  { key: "rest", label: "REST", color: seriesColor(0) },
+  { key: "auth", label: "Auth", color: seriesColor(1) },
+  { key: "realtime", label: "Realtime", color: seriesColor(2) },
+  { key: "storage", label: "Storage", color: seriesColor(3) },
 ];
 
 const LEGEND_SERIES = [...SERIES].sort((a, b) => a.label.localeCompare(b.label, "ko"));
@@ -45,7 +46,7 @@ export default function SupabaseUsageChart({ data }: { data: SupabaseUsageDatum[
       <div className="flex gap-2" style={{ height: CHART_HEIGHT }}>
         <div className="flex flex-col justify-between text-right pr-2 shrink-0" style={{ width: 52 }}>
           {Array.from({ length: GRID_LINES + 1 }).map((_, i) => (
-            <span key={i} className="text-[10px] text-black/35 dark:text-white/35 tabular-nums leading-none">
+            <span key={i} className="text-[11px] text-black/35 dark:text-white/35 tabular-nums leading-none">
               {Math.round((max * (GRID_LINES - i)) / GRID_LINES).toLocaleString("en-US")}
             </span>
           ))}
@@ -69,8 +70,8 @@ export default function SupabaseUsageChart({ data }: { data: SupabaseUsageDatum[
                 onMouseLeave={() => setHovered(null)}
               >
                 {hovered === i && (
-                  <div className={`absolute top-1/2 -translate-y-1/2 z-10 whitespace-nowrap max-w-[90vw] rounded-lg bg-[#1e1b16] text-white text-xs px-2.5 py-2 shadow-lg flex flex-col gap-1 ${
-                    i > data.length / 2 ? "right-full mr-2" : "left-full ml-2"
+                  <div className={`absolute top-1/2 -translate-y-1/2 z-10 whitespace-nowrap max-w-[90vw] rounded-lg u-tip-in bg-[var(--text-strong)] text-[var(--surface)] text-[12px] px-2.5 py-2 shadow-[var(--shadow-lg)] flex flex-col gap-1 ${
+ i > data.length / 2 ? "right-full mr-2" : "left-full ml-2"
                   }`}>
                     <span className="font-medium">
                       {new Date(d.timestamp).toLocaleString("en-US", {
@@ -103,11 +104,11 @@ export default function SupabaseUsageChart({ data }: { data: SupabaseUsageDatum[
         </div>
       </div>
 
-      <div className="flex gap-2 pl-[60px]">
+      <div className="flex gap-2 pl-[60px]" aria-hidden="true">
         {data.map((d) => (
           <span
             key={d.timestamp}
-            className="flex-1 text-center text-[10px] text-[var(--text-faint)] whitespace-nowrap"
+            className="flex-1 text-center text-[11px] text-[var(--text-faint)] whitespace-nowrap"
           >
             {new Date(d.timestamp).toLocaleDateString("en-US", { month: "numeric", day: "numeric" })}
           </span>
@@ -122,6 +123,15 @@ export default function SupabaseUsageChart({ data }: { data: SupabaseUsageDatum[
           </div>
         ))}
       </div>
+
+      <ChartTable
+        caption="Supabase requests by day and service"
+        columns={["Date", ...LEGEND_SERIES.map((s) => s.label)]}
+        rows={data.map((d) => [
+          new Date(d.timestamp).toISOString().slice(0, 10),
+          ...LEGEND_SERIES.map((s) => Number(d[s.key] ?? 0).toLocaleString("en-US")),
+        ])}
+      />
     </div>
   );
 }

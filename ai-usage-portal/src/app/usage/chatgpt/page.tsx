@@ -8,6 +8,7 @@ import UsageSectionTabs from "@/components/usage-section-tabs";
 import { UsageSection, EmptyBlock } from "@/components/usage-section";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
+import FigureStrip from "@/components/ui/FigureStrip";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +31,7 @@ export default async function ChatGptUsagePage() {
       <PageHeader title="ChatGPT" subtitle="Subscription cost, from corporate card records." />
       <UsageSectionTabs items={SUBSCRIPTION_SECTION_TABS} />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <FigureStrip columns={2}>
         <StatCard
           label="Subscription cost"
           value={subscriptionCostKrw > 0 ? formatKrw(subscriptionCostKrw) : "-"}
@@ -45,7 +46,7 @@ export default async function ChatGptUsagePage() {
               : "Register it on the Subscriptions screen to fill in the amount"
           }
         />
-      </div>
+      </FigureStrip>
 
       <UsageSection title="Usage" hint="Who is using it, and how much">
         <EmptyBlock

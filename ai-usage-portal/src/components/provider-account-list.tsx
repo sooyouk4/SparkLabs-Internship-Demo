@@ -62,11 +62,11 @@ export default function ProviderAccountList({ rows }: { rows: ProviderAccountRow
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-[var(--surface-muted)] text-left text-black/45 dark:text-white/45">
-              <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">Provider</th>
-              <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">Purpose</th>
-              <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">Label</th>
-              <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">Registered by · date</th>
-              <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide text-right">Manage</th>
+              <th className="px-4 py-3.5 text-[11px] font-medium ">Provider</th>
+              <th className="px-4 py-3.5 text-[11px] font-medium ">Purpose</th>
+              <th className="px-4 py-3.5 text-[11px] font-medium ">Label</th>
+              <th className="px-4 py-3.5 text-[11px] font-medium ">Registered by · date</th>
+              <th className="px-4 py-3.5 text-[11px] font-medium text-right">Manage</th>
             </tr>
           </thead>
           <tbody>
@@ -103,7 +103,7 @@ export default function ProviderAccountList({ rows }: { rows: ProviderAccountRow
                       <Button type="button" variant="ghost" size="sm" onClick={() => setEditingId(null)}>
                         Cancel
                       </Button>
-                      {editError && <p className="text-xs text-red-500 w-full">{editError}</p>}
+                      {editError && <p className="text-xs text-[var(--alarm)] w-full">{editError}</p>}
                     </div>
                   </td>
                 ) : (

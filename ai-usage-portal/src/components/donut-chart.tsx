@@ -102,10 +102,10 @@ export default function DonutChart({
           <div
             style={{ top: `${cardTopPct}%` }}
             className={`pointer-events-none absolute z-20 -translate-y-1/2 w-[15rem] max-w-[60vw] rounded-lg bg-[var(--surface)] border border-[var(--border)] shadow-[var(--shadow-lg)] px-4 py-3 flex flex-col gap-2 ${
-              cardOnRight ? "right-0 translate-x-[calc(100%+1.5rem)]" : "left-0 -translate-x-[calc(100%+0.75rem)]"
+ cardOnRight ? "right-0 translate-x-[calc(100%+1.5rem)]" : "left-0 -translate-x-[calc(100%+0.75rem)]"
             }`}
           >
-            <span className="flex items-center gap-2 text-[13px] font-semibold text-[var(--text-strong)]">
+            <span className="flex items-center gap-2 text-[13px] font-medium text-[var(--text-strong)]">
               <span
                 className="w-2.5 h-2.5 rounded-full shrink-0"
                 style={{ background: chartColorAt(active.i) }}
@@ -114,7 +114,7 @@ export default function DonutChart({
             </span>
             <span className="flex items-center justify-between gap-6 text-xs pt-1.5 border-t border-[var(--border)]">
               <span className="text-[var(--text-muted)] tabular-nums">{active.pct.toFixed(1)}%</span>
-              <span className="font-semibold tabular-nums text-[var(--text-strong)]">
+              <span className="font-medium tabular-nums text-[var(--text-strong)]">
                 {formatByKind(active.value, format)}
               </span>
             </span>
@@ -186,7 +186,7 @@ export default function DonutChart({
                 opacity={activeIndex === null || activeIndex === s.i ? 1 : 0.25}
                 onMouseEnter={() => setHovered(s.i)}
                 onMouseLeave={() => setHovered(null)}
-                className="cursor-pointer transition-all duration-300 ease-out"
+                className="cursor-pointer transition-[opacity,fill] duration-150 ease-out"
                 style={{
                   transformOrigin: "center",
                   strokeDasharray: `${s.dash} ${CIRCUMFERENCE - s.dash}`,
@@ -203,11 +203,11 @@ export default function DonutChart({
               style={{ width: HOLE, height: HOLE }}
             >
               {active ? (
-                <span className={`font-semibold tabular-nums ${size === "lg" ? "text-sm" : "text-[10px]"}`}>
+                <span className={`font-medium tabular-nums ${size === "lg" ? "text-sm" : "text-[11px]"}`}>
                   {active.pct.toFixed(0)}%
                 </span>
               ) : (
-                <span className={`text-[var(--text-faint)] ${size === "lg" ? "text-xs" : "text-[10px]"}`}>
+                <span className={`text-[var(--text-faint)] ${size === "lg" ? "text-xs" : "text-[11px]"}`}>
                   {data.length} items
                 </span>
               )}
@@ -233,7 +233,7 @@ export default function DonutChart({
               onMouseLeave={() => setHovered(null)}
               onClick={() => setPinned((cur) => (cur === s.i ? null : s.i))}
               className={`flex items-center gap-1.5 min-w-0 rounded-full px-2.5 py-1 text-left transition-colors hover:bg-[var(--surface-muted)] ${
-                sideLegend ? "w-full" : ""
+ sideLegend ? "w-full" : ""
               } ${denseLegend ? "text-[13px]" : size === "lg" ? "text-sm" : "text-xs"} ${
                 activeIndex === s.i ? "ring-1 ring-inset ring-[var(--border-strong)]" : ""
               }`}

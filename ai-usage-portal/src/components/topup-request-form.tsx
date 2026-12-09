@@ -118,7 +118,7 @@ export default function TopupRequestForm({
         />
       </label>
 
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {error && <p className="text-sm text-[var(--alarm)]">{error}</p>}
 
       <Button type="submit" variant="primary" className="self-start" disabled={isPending}>
         {isPending ? "Submitting…" : "Submit request"}

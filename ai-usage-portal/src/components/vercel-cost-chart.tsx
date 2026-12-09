@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { CHART_COLORS } from "@/lib/chart-colors";
+import { CHART_1 } from "@/lib/chart-colors";
+import ChartTable from "@/components/ui/ChartTable";
 
 export type VercelCostDatum = { date: string; costUsd: number };
 
 const CHART_HEIGHT = 180;
 const GRID_LINES = 4;
-const BAR_COLOR = CHART_COLORS[0];
+const BAR_COLOR = CHART_1;
 
 function formatUsd(n: number) {
   return `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -34,7 +35,7 @@ export default function VercelCostChart({ data }: { data: VercelCostDatum[] }) {
       <div className="flex gap-2" style={{ height: CHART_HEIGHT }}>
         <div className="flex flex-col justify-between text-right pr-2 shrink-0" style={{ width: 52 }}>
           {Array.from({ length: GRID_LINES + 1 }).map((_, i) => (
-            <span key={i} className="text-[10px] text-black/35 dark:text-white/35 tabular-nums leading-none">
+            <span key={i} className="text-[11px] text-black/35 dark:text-white/35 tabular-nums leading-none">
               ${((max * (GRID_LINES - i)) / GRID_LINES).toFixed(2)}
             </span>
           ))}
@@ -57,8 +58,8 @@ export default function VercelCostChart({ data }: { data: VercelCostDatum[] }) {
                 onMouseLeave={() => setHovered(null)}
               >
                 {hovered === i && (
-                  <div className={`absolute top-1/2 -translate-y-1/2 z-10 whitespace-nowrap max-w-[90vw] rounded-lg bg-[#1e1b16] text-white text-xs px-2.5 py-2 shadow-lg flex flex-col gap-0.5 ${
-                    i > data.length / 2 ? "right-full mr-2" : "left-full ml-2"
+                  <div className={`absolute top-1/2 -translate-y-1/2 z-10 whitespace-nowrap max-w-[90vw] rounded-lg u-tip-in bg-[var(--text-strong)] text-[var(--surface)] text-[12px] px-2.5 py-2 shadow-[var(--shadow-lg)] flex flex-col gap-0.5 ${
+ i > data.length / 2 ? "right-full mr-2" : "left-full ml-2"
                   }`}>
                     <span className="font-medium">
                       {new Date(d.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
@@ -75,13 +76,19 @@ export default function VercelCostChart({ data }: { data: VercelCostDatum[] }) {
         </div>
       </div>
 
-      <div className="flex gap-2 pl-[60px]">
+      <div className="flex gap-2 pl-[60px]" aria-hidden="true">
         {data.map((d) => (
-          <span key={d.date} className="flex-1 text-center text-[10px] text-[var(--text-faint)] whitespace-nowrap">
+          <span key={d.date} className="flex-1 text-center text-[11px] text-[var(--text-faint)] whitespace-nowrap">
             {new Date(d.date).toLocaleDateString("en-US", { month: "numeric", day: "numeric" })}
           </span>
         ))}
       </div>
+
+      <ChartTable
+        caption="Vercel cost by day"
+        columns={["Date", "Cost"]}
+        rows={data.map((d) => [d.date, formatUsd(d.costUsd)])}
+      />
     </div>
   );
 }

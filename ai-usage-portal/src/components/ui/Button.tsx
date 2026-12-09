@@ -8,7 +8,7 @@ const variantStyles: Record<Variant, string> = {
     "bg-[var(--accent)] text-white border border-transparent hover:bg-[var(--accent-hover)] shadow-[var(--shadow-sm)]",
   secondary:
     "bg-[var(--surface)] text-[var(--text-strong)] border border-[var(--border-strong)] hover:bg-[var(--surface-muted)]",
-  danger: "bg-transparent text-[var(--up)] border border-[var(--up)]/35 hover:bg-[var(--up)]/10",
+  danger: "bg-transparent text-[var(--alarm)] border border-[var(--alarm)]/35 hover:bg-[var(--alarm)]/10",
   ghost: "bg-transparent text-[var(--text-muted)] border border-transparent hover:bg-[var(--surface-muted)]",
 };
 

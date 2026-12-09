@@ -119,7 +119,7 @@ export default function GlobalSearch() {
           <path d="M20 20l-3.5-3.5" />
         </svg>
         <span className="flex-1 text-left">Search</span>
-        <kbd className="rounded border border-[var(--border-strong)] px-1.5 py-0.5 text-[10px] font-medium tabular-nums">
+        <kbd className="rounded border border-[var(--border-strong)] px-1.5 py-0.5 text-[11px] font-medium tabular-nums">
           ⌘K
         </kbd>
       </button>
@@ -160,7 +160,7 @@ export default function GlobalSearch() {
                 placeholder="Search divisions, projects, keys and menus"
                 className="flex-1 bg-transparent py-3.5 text-sm outline-none placeholder:text-[var(--text-faint)]"
               />
-              <kbd className="rounded border border-[var(--border-strong)] px-1.5 py-0.5 text-[10px] text-[var(--text-faint)]">
+              <kbd className="rounded border border-[var(--border-strong)] px-1.5 py-0.5 text-[11px] text-[var(--text-faint)]">
                 ESC
               </kbd>
             </div>
@@ -183,7 +183,7 @@ export default function GlobalSearch() {
                 return (
                   <div key={`${entry.group}-${entry.href}-${entry.label}-${i}`}>
                     {showGroup && (
-                      <div className="px-3 pt-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-faint)]">
+                      <div className="px-3 pt-2.5 pb-1 text-[11px] font-medium text-[var(--text-faint)]">
                         {entry.group}
                       </div>
                     )}
@@ -193,7 +193,7 @@ export default function GlobalSearch() {
                       onMouseEnter={() => setActiveIndex(i)}
                       onClick={() => go(entry)}
                       className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors ${
-                        i === activeIndex
+ i === activeIndex
                           ? "bg-[var(--accent-soft)] text-[var(--accent)]"
                           : "text-[var(--text-strong)] hover:bg-[var(--surface-muted)]"
                       }`}

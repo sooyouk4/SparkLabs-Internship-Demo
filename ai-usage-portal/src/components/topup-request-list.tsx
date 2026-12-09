@@ -23,9 +23,9 @@ const statusLabel: Record<TopupRow["status"], string> = {
 };
 
 const statusTone: Record<TopupRow["status"], BadgeTone> = {
-  pending: "warning",
-  approved: "success",
-  rejected: "danger",
+  pending: "neutral",
+  approved: "accent",
+  rejected: "alarm",
 };
 
 export default function TopupRequestList({
@@ -43,14 +43,14 @@ export default function TopupRequestList({
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-[var(--surface-muted)] text-left text-black/45 dark:text-white/45">
-              <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">Requester</th>
-              <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">Division</th>
-              <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">Project</th>
-              <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">Reason</th>
-              <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide text-right">Amount</th>
-              <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">Status</th>
-              <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide text-right">Requested</th>
-              {isAdmin && <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">Actions</th>}
+              <th className="px-4 py-3.5 text-[11px] font-medium ">Requester</th>
+              <th className="px-4 py-3.5 text-[11px] font-medium ">Division</th>
+              <th className="px-4 py-3.5 text-[11px] font-medium ">Project</th>
+              <th className="px-4 py-3.5 text-[11px] font-medium ">Reason</th>
+              <th className="px-4 py-3.5 text-[11px] font-medium text-right">Amount</th>
+              <th className="px-4 py-3.5 text-[11px] font-medium ">Status</th>
+              <th className="px-4 py-3.5 text-[11px] font-medium text-right">Requested</th>
+              {isAdmin && <th className="px-4 py-3.5 text-[11px] font-medium ">Actions</th>}
             </tr>
           </thead>
           <tbody>

@@ -11,7 +11,7 @@ export default function Sparkline({
 }) {
   if (points.length === 0) return null;
 
-  const stroke = tone === "onColor" ? "#ffffff" : "var(--accent)";
+  const stroke = tone === "onColor" ? "var(--surface)" : "var(--accent)";
   const fillOpacity = tone === "onColor" ? 0.22 : 0.08;
 
   if (points.length === 1) {

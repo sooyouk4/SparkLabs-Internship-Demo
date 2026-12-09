@@ -14,7 +14,7 @@ export default function UsageSectionTabs({ items }: { items: { href: string; lab
             key={item.href}
             href={item.href}
             className={`relative pb-2 whitespace-nowrap text-sm font-medium transition-colors ${
-              active ? "text-[var(--text-strong)]" : "text-[var(--text-faint)] hover:text-[var(--text-strong)]"
+ active ? "text-[var(--text-strong)]" : "text-[var(--text-faint)] hover:text-[var(--text-strong)]"
             }`}
           >
             {item.label}

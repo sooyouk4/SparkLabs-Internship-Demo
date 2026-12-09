@@ -40,7 +40,7 @@ export default function TimeSavedCard({
 
   return (
     <Card>
-      <h3 className="flex items-center gap-1 text-[13px] font-semibold tracking-[-0.01em] text-[var(--text-strong)]">
+      <h3 className="flex items-center text-[13px] font-medium tracking-[-0.01em] text-[var(--text-strong)]">
         <span>Estimated time saved</span>
         <HelpTip text="Recorded activity — conversations, coding sessions, pull requests — multiplied by how long each task would otherwise have taken. Unlike the self-reported savings figure, this leaves activity counts as evidence. The per-task durations are deliberately conservative; adjust them to your own standards. Setting one to zero removes it from the calculation." />
       </h3>
@@ -52,10 +52,10 @@ export default function TimeSavedCard({
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-[var(--text-faint)]">
-              <th className="pb-2 text-[11px] font-medium uppercase tracking-[0.06em]">Activity</th>
-              <th className="pb-2 text-[11px] font-medium uppercase tracking-[0.06em] text-right">Count</th>
-              <th className="pb-2 text-[11px] font-medium uppercase tracking-[0.06em] text-right">Min per task</th>
-              <th className="pb-2 text-[11px] font-medium uppercase tracking-[0.06em] text-right">Subtotal</th>
+              <th className="pb-2 text-[11px] font-medium ">Activity</th>
+              <th className="pb-2 text-[11px] font-medium text-right">Count</th>
+              <th className="pb-2 text-[11px] font-medium text-right">Min per task</th>
+              <th className="pb-2 text-[11px] font-medium text-right">Subtotal</th>
             </tr>
           </thead>
           <tbody>
@@ -83,7 +83,7 @@ export default function TimeSavedCard({
                   </td>
                   <td
                     className={`py-2.5 text-right tabular-nums whitespace-nowrap ${
-                      excluded ? "text-[var(--text-faint)]" : "font-medium text-[var(--text-strong)]"
+ excluded ? "text-[var(--text-faint)]" : "font-medium text-[var(--text-strong)]"
                     }`}
                   >
                     {subtotal === 0 ? "-" : <>{subtotal.toLocaleString("en-US")} min</>}
@@ -97,8 +97,8 @@ export default function TimeSavedCard({
 
       <div className="mt-5 pt-5 border-t border-[var(--border)] flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--text-faint)]">Time saved</div>
-          <div className="text-[28px] leading-none font-semibold tracking-[-0.025em] tabular-nums mt-2 text-[var(--text-strong)]">
+          <div className="text-[11px] font-medium text-[var(--text-faint)]">Time saved</div>
+          <div className="u-figure text-[22px] leading-none mt-2 text-[var(--text-strong)]">
             {totalHours >= 1 ? (
               <>about {totalHours.toFixed(totalHours < 10 ? 1 : 0)} hrs</>
             ) : (
@@ -108,14 +108,14 @@ export default function TimeSavedCard({
         </div>
 
         <div className="flex items-center gap-2">
-          {saved && <span className="text-xs text-emerald-600 dark:text-emerald-400">Saved</span>}
+          {saved && <span className="text-xs text-[var(--accent)]">Saved</span>}
           <Button type="button" variant="secondary" size="sm" onClick={handleSave} disabled={isSaving}>
             {isSaving ? "Saving…" : "Save rates"}
           </Button>
         </div>
       </div>
 
-      {error && <p className="text-sm text-red-500 mt-2">{error}</p>}
+      {error && <p className="text-sm text-[var(--alarm)] mt-2">{error}</p>}
     </Card>
   );
 }

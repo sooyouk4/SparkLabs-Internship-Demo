@@ -4,6 +4,7 @@ import { isAdminEmail } from "@/lib/admins";
 import { supabaseAdmin } from "@/lib/supabase";
 import PageHeader from "@/components/ui/PageHeader";
 import Badge from "@/components/ui/Badge";
+import { formatDateTime } from "@/lib/format-datetime";
 
 export const dynamic = "force-dynamic";
 
@@ -22,17 +23,6 @@ type ActivityRow = {
   actor: string;
   detail: string;
   at: string;
-};
-
-const TYPE_TONE: Record<ActivityRow["type"], "neutral" | "accent" | "danger" | "warning" | "success"> = {
-  "Sign in": "neutral",
-  "Register project": "success",
-  "Project approved or rejected": "accent",
-  "Project renamed": "warning",
-  "Key copied": "neutral",
-  "Emergency issue used": "danger",
-  "Emergency issue reviewed": "success",
-  "Top-up request": "warning",
 };
 
 export default async function ActivityLogPage() {
@@ -155,20 +145,20 @@ export default async function ActivityLogPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-[var(--surface-muted)] text-left text-black/45 dark:text-white/45">
-                <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">Time</th>
-                <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">Type</th>
-                <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">Who</th>
-                <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">Detail</th>
+                <th className="px-4 py-3.5 text-[11px] font-medium ">Time</th>
+                <th className="px-4 py-3.5 text-[11px] font-medium ">Type</th>
+                <th className="px-4 py-3.5 text-[11px] font-medium ">Who</th>
+                <th className="px-4 py-3.5 text-[11px] font-medium ">Detail</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r, i) => (
                 <tr key={i} className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--surface-muted)] transition-colors">
                   <td className="px-4 py-3 whitespace-nowrap text-[var(--text-muted)]">
-                    {new Date(r.at).toLocaleString("en-US")}
+                    {formatDateTime(r.at)}
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap">
-                    <Badge tone={TYPE_TONE[r.type]}>{r.type}</Badge>
+                    <Badge>{r.type}</Badge>
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap font-medium">{r.actor}</td>
                   <td className="px-4 py-3 text-[var(--text-strong)]">{r.detail}</td>

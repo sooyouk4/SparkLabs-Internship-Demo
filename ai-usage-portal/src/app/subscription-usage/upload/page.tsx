@@ -30,7 +30,7 @@ function UploadStep({
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
           <h2 className="flex items-center gap-2 text-sm font-medium text-[var(--text-strong)]">
-            <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[var(--accent-soft)] text-[11px] font-semibold text-[var(--accent)] tabular-nums">
+            <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[var(--accent-soft)] text-[11px] font-medium text-[var(--accent)] tabular-nums">
               {step}
             </span>
             {title}

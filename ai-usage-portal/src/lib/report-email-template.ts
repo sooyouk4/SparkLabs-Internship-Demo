@@ -83,7 +83,7 @@ function barList(points: ChartPoint[], format: (n: number) => string) {
 }
 
 function sectionTitle(text: string) {
-  return `<div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:${C.faint};margin:0 0 12px;">${text}</div>`;
+  return `<div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform: ;color:${C.faint};margin:0 0 12px;">${text}</div>`;
 }
 
 function panel(title: string, inner: string) {
@@ -158,7 +158,7 @@ function metricCard(label: string, value: string, note: string) {
   return `
   <td width="50%" valign="top" style="width:50%;padding:0;">
     <div style="background:${C.surface};border:1px solid ${C.border};border-radius:12px;padding:16px 18px;">
-      <div style="font-size:11px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:${C.faint};">${label}</div>
+      <div style="font-size:11px;font-weight:600;letter-spacing:0.05em;text-transform: ;color:${C.faint};">${label}</div>
       <div style="font-size:21px;font-weight:600;color:${C.strong};margin-top:6px;letter-spacing:-0.02em;">${value}</div>
       <div style="font-size:12px;color:${C.faint};margin-top:4px;">${note}</div>
     </div>
@@ -235,7 +235,7 @@ export function buildReportEmailHtml({
   ${anomalyHtml}
 
   <div style="background:${C.surface};border:1px solid ${C.border};border-radius:14px;padding:24px;margin-bottom:16px;">
-    <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:${C.faint};">
+    <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform: ;color:${C.faint};">
       ${periodLabel} total spend
     </div>
     <div style="font-size:38px;font-weight:600;color:${C.strong};margin-top:8px;letter-spacing:-0.03em;line-height:1.1;">

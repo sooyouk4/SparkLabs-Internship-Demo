@@ -125,14 +125,14 @@ export default function ProxyKeyTable({
           <thead>
             <tr className="bg-[var(--surface-muted)] text-left text-black/45 dark:text-white/45">
               {showTeamColumn && (
-                <SortableTh className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide" label="Division" sortKey="teamName" sort={sort} onSort={toggle} />
+                <SortableTh className="px-4 py-3.5 text-[11px] font-medium " label="Division" sortKey="teamName" sort={sort} onSort={toggle} />
               )}
-              <SortableTh className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide" label="Issued to" sortKey="projectName" sort={sort} onSort={toggle} />
-              <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">Key (masked)</th>
-              <SortableTh className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide" label="Monthly limit" sortKey="limitUsd" sort={sort} onSort={toggle} />
-              <SortableTh className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide" label="Status" sortKey="status" sort={sort} onSort={toggle} />
-              <SortableTh className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide" label="Issued by · date" sortKey="createdOn" sort={sort} onSort={toggle} />
-              {isAdmin && <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide text-right">Manage</th>}
+              <SortableTh className="px-4 py-3.5 text-[11px] font-medium " label="Issued to" sortKey="projectName" sort={sort} onSort={toggle} />
+              <th className="px-4 py-3.5 text-[11px] font-medium ">Key (masked)</th>
+              <SortableTh className="px-4 py-3.5 text-[11px] font-medium " label="Monthly limit" sortKey="limitUsd" sort={sort} onSort={toggle} />
+              <SortableTh className="px-4 py-3.5 text-[11px] font-medium " label="Status" sortKey="status" sort={sort} onSort={toggle} />
+              <SortableTh className="px-4 py-3.5 text-[11px] font-medium " label="Issued by · date" sortKey="createdOn" sort={sort} onSort={toggle} />
+              {isAdmin && <th className="px-4 py-3.5 text-[11px] font-medium text-right">Manage</th>}
             </tr>
           </thead>
           <tbody>
@@ -146,7 +146,7 @@ export default function ProxyKeyTable({
                 )}
                 <td className="px-4 py-3.5 whitespace-nowrap">
                   {r.projectName ? (
-                    <span className="text-emerald-600 dark:text-emerald-400">{r.projectName}</span>
+                    <span className="text-[var(--accent)]">{r.projectName}</span>
                   ) : (
                     <span className="text-[var(--text-faint)]">Division-wide</span>
                   )}
@@ -168,7 +168,7 @@ export default function ProxyKeyTable({
                   {r.limitUsd != null ? `$${r.limitUsd.toLocaleString("en-US")}` : "No limit"}
                 </td>
                 <td className="px-4 py-3.5 whitespace-nowrap">
-                  <Badge tone={r.status === "active" ? "success" : "neutral"}>
+                  <Badge kind="status" tone={r.status === "active" ? "accent" : "neutral"}>
                     {r.status === "active" ? "Active" : "Revoked"}
                   </Badge>
                 </td>

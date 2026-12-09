@@ -22,7 +22,7 @@ export default function ProjectForm({
   if (createdName) {
     return (
       <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] p-5 flex flex-col gap-3">
-        <p className="text-sm text-emerald-600 dark:text-emerald-400">
+        <p className="text-sm text-[var(--accent)]">
           &quot;{createdName}&quot; has been registered. Business Support has been notified, and the owner
           will get an email once it is approved. After that you can copy the key from the{" "}
           <Link href="/api-keys" className="font-medium text-[var(--accent)] hover:underline">
@@ -162,7 +162,7 @@ export default function ProjectForm({
         </div>
       </div>
 
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {error && <p className="text-sm text-[var(--alarm)]">{error}</p>}
 
       <Button type="submit" variant="primary" className="self-start" disabled={isPending}>
         {isPending ? "Registering…" : "Register"}
@@ -212,7 +212,7 @@ function ServiceRequestRow({
             defaultValue={RECOMMENDED_LIMIT_USD}
             className="rounded-lg border border-[var(--border-strong)] bg-transparent focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-colors px-2 py-1.5 text-sm w-36 disabled:opacity-30"
           />
-          <span className="text-[10px] text-black/35 dark:text-white/35">Monthly limit $ · suggested {RECOMMENDED_LIMIT_USD}</span>
+          <span className="text-[11px] text-black/35 dark:text-white/35">Monthly limit $ · suggested {RECOMMENDED_LIMIT_USD}</span>
         </label>
       )}
     </div>

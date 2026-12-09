@@ -22,7 +22,7 @@ export default async function ApiKeysTeamPage({ params }: { params: Promise<{ te
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h2 className="text-lg font-semibold">{team.name}</h2>
+        <h2 className="text-[18px]">{team.name}</h2>
         <p className="text-sm text-[var(--text-muted)] mt-1">
           Proxy keys for this division, by project. Keys are issued as part of Business Support approving the
           project, and the owner is emailed once that happens. If you cannot wait, anyone can use the

@@ -64,7 +64,7 @@ export default function ProjectLinksEditor({
           <button
             type="button"
             onClick={() => removeLink(i)}
-            className="text-xs text-[var(--text-faint)] hover:text-red-500 shrink-0"
+            className="text-xs text-[var(--text-faint)] hover:text-[var(--alarm)] shrink-0"
           >
             Delete
           </button>

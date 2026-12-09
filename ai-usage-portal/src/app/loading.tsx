@@ -1,4 +1,5 @@
 import { SkeletonPageHeader, SkeletonStatCard, SkeletonPanel, SkeletonBar } from "@/components/ui/Skeleton";
+import FigureStrip from "@/components/ui/FigureStrip";
 
 export default function Loading() {
   return (
@@ -9,11 +10,11 @@ export default function Loading() {
         <SkeletonBar className="h-11 w-56" />
         <SkeletonBar className="h-4 w-28 mt-3" />
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <FigureStrip columns={3}>
         <SkeletonStatCard />
         <SkeletonStatCard />
         <SkeletonStatCard />
-      </div>
+      </FigureStrip>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <SkeletonPanel />
         <SkeletonPanel />

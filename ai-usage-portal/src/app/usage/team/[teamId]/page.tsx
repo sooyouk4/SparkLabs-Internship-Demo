@@ -16,6 +16,7 @@ import Card from "@/components/ui/Card";
 import StatCard from "@/components/ui/StatCard";
 import UsageTotalSummary from "@/components/usage-total-summary";
 import { getAdminCostKey } from "@/lib/provider-accounts";
+import FigureStrip from "@/components/ui/FigureStrip";
 
 export const dynamic = "force-dynamic";
 
@@ -165,7 +166,7 @@ export default async function TeamUsagePage({ params }: { params: Promise<{ team
         ]}
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <FigureStrip columns={3}>
         <StatCard label="Spend, last 30 days" value={formatUsd(totalUsd)} />
         <StatCard label="Requests" value={formatRequests(totalRequests)} />
         <StatCard label="Active proxy keys" value={<>{(proxyKeys ?? []).length}</>} />
@@ -183,7 +184,7 @@ export default async function TeamUsagePage({ params }: { params: Promise<{ team
             value={formatUsd(openaiProjectCost)}
           />
         )}
-      </div>
+      </FigureStrip>
 
       <section>
         <h2 className="text-sm font-medium mb-1">
@@ -197,7 +198,7 @@ export default async function TeamUsagePage({ params }: { params: Promise<{ team
             </p>
           )}
           {pie.data.length > 0 ? (
-            <DonutChart data={pie.data} format={pie.byRequests ? "requests" : "usd"} shape="pie" />
+            <DonutChart data={pie.data} format={pie.byRequests ? "requests" : "usd"} shape="bars" />
           ) : (
             <p className="text-sm text-[var(--text-faint)]">
               {(proxyKeys ?? []).length === 0
@@ -221,7 +222,7 @@ export default async function TeamUsagePage({ params }: { params: Promise<{ team
               <DonutChart
                 data={anthropicModelEntries.map((e) => ({ label: e.model, value: e.costUsd }))}
                 format="usd"
-                shape="pie"
+                shape="bars"
               />
             ) : (
               <p className="text-sm text-[var(--text-faint)]">
@@ -245,7 +246,7 @@ export default async function TeamUsagePage({ params }: { params: Promise<{ team
               <DonutChart
                 data={openaiModelEntries.map((e) => ({ label: e.model, value: e.costUsd }))}
                 format="usd"
-                shape="pie"
+                shape="bars"
               />
             ) : (
               <p className="text-sm text-[var(--text-faint)]">

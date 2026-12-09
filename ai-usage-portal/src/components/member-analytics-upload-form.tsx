@@ -80,13 +80,13 @@ export default function MemberAnalyticsUploadForm() {
 
       {error && (
         <Card tone="danger">
-          <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+          <p className="text-sm text-[var(--alarm)]">{error}</p>
         </Card>
       )}
 
       {result && (
         <Card tone="success">
-          <p className="text-sm text-emerald-700 dark:text-emerald-400">
+          <p className="text-sm text-[var(--accent)]">
             {result.month} saved — {result.seatCount} members. You can see it on the Claude usage screen.
           </p>
         </Card>
@@ -106,17 +106,17 @@ export default function MemberAnalyticsUploadForm() {
             </p>
             <div className="flex flex-wrap gap-6 text-sm">
               <span>
-                Seats <span className="font-semibold tabular-nums">{preview.seatCount}</span>
+                Seats <span className="font-medium tabular-nums">{preview.seatCount}</span>
               </span>
               <span>
-                Active <span className="font-semibold tabular-nums">{preview.activeCount}</span>
+                Active <span className="font-medium tabular-nums">{preview.activeCount}</span>
               </span>
-              <span className={preview.idleCount > 0 ? "text-amber-600 dark:text-amber-400" : ""}>
-                Idle <span className="font-semibold tabular-nums">{preview.idleCount}</span>
+              <span className={preview.idleCount > 0 ? "text-[var(--text-muted)]" : ""}>
+                Idle <span className="font-medium tabular-nums">{preview.idleCount}</span>
               </span>
               <span>
                 Estimated spend{" "}
-                <span className="font-semibold tabular-nums">${preview.totalSpendUsd.toFixed(2)}</span>
+                <span className="font-medium tabular-nums">${preview.totalSpendUsd.toFixed(2)}</span>
               </span>
             </div>
             <Button type="button" variant="primary" size="sm" className="self-start" onClick={handleSave} disabled={isSaving}>

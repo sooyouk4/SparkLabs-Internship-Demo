@@ -11,6 +11,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import Card from "@/components/ui/Card";
 import StatCard from "@/components/ui/StatCard";
 import { hasProviderAccount } from "@/lib/provider-accounts";
+import FigureStrip from "@/components/ui/FigureStrip";
 
 export const dynamic = "force-dynamic";
 
@@ -52,7 +53,7 @@ export default async function SupabaseUsagePage() {
       <PageHeader title="Supabase" subtitle="Subscription cost from the corporate card, plus activity levels." />
       <UsageSectionTabs items={SUBSCRIPTION_SECTION_TABS} />
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <FigureStrip columns={3}>
         <StatCard
           label="Subscription cost"
           value={subscriptionCostKrw > 0 ? formatKrw(subscriptionCostKrw) : "-"}
@@ -69,7 +70,7 @@ export default async function SupabaseUsagePage() {
           value={chartData.length > 0 ? <>{weekTotal.toLocaleString("en-US")}</> : "-"}
           sub="Auth, realtime, REST and storage combined"
         />
-      </div>
+      </FigureStrip>
 
       <UsageSection
         title="Activity"
@@ -78,7 +79,7 @@ export default async function SupabaseUsagePage() {
       >
         {error ? (
           <Card>
-            <p className="text-sm text-red-500">{error}</p>
+            <p className="text-sm text-[var(--alarm)]">{error}</p>
           </Card>
         ) : chartData.length === 0 ? (
           <EmptyBlock

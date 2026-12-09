@@ -130,7 +130,7 @@ export default function SubscriptionTable({
               type="button"
               onClick={() => setGroupBy(opt.key)}
               className={`relative pb-2 text-sm font-medium transition-colors ${
-                groupBy === opt.key
+ groupBy === opt.key
                   ? "text-[var(--text-strong)]"
                   : "text-[var(--text-faint)] hover:text-[var(--text-strong)]"
               }`}
@@ -162,14 +162,14 @@ export default function SubscriptionTable({
               onClick={() => toggleGroup(group.key)}
               className="w-full flex items-center justify-between gap-3 px-6 py-5 text-left hover:bg-[var(--surface-muted)] transition-colors"
             >
-              <span className="flex items-center gap-2.5 font-semibold text-base">
+              <span className="flex items-center gap-2.5 font-medium text-base">
                 <ChevronIcon open={!isCollapsed} />
                 {group.key}
                 <span className="text-sm font-normal text-black/35 dark:text-white/35">
                   {group.rows.length}
                 </span>
               </span>
-              <span className="text-base font-semibold tabular-nums">{formatKrw(group.total)}</span>
+              <span className="text-base font-medium tabular-nums">{formatKrw(group.total)}</span>
             </button>
             {!isCollapsed && (
               <div className="overflow-x-auto border-t border-[var(--border)]">

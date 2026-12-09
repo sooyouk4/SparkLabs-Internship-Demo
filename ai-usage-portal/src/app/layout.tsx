@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import Nav from "@/components/nav";
 import AssistantChat from "@/components/assistant-chat";
-import OnboardingModal from "@/components/onboarding-modal";
+import ToastRegion from "@/components/toast-region";
 import { auth } from "@/auth";
 import { isAdminEmail, isExecEmail } from "@/lib/admins";
 import { getTeamLeadTeamIds } from "@/lib/team-leads";
@@ -45,7 +45,19 @@ export default async function RootLayout({
 
   return (
     <html lang="en" className="h-full antialiased">
+      <head>
+        {/* The two faces that render above the fold. The Inter subsets load on
+            demand through their unicode-range, so they are not preloaded. */}
+        <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      </head>
       <body className="h-full flex overflow-hidden">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:z-[200] focus:top-3 focus:left-3 focus:rounded-lg focus:bg-[var(--accent)] focus:px-3 focus:py-2 focus:text-[13px] focus:font-medium focus:text-white"
+        >
+          Skip to content
+        </a>
         <Nav
           userEmail={session.user.email}
           userName={session.user.name}
@@ -60,11 +72,15 @@ export default async function RootLayout({
         />
         {/* On mobile the sidebar is a drawer and takes no horizontal space, but
             the fixed top bar (h-14) still has to be cleared. */}
-        <main className="flex-1 min-w-0 h-full overflow-y-auto px-4 pt-[72px] pb-6 lg:px-8 lg:pt-8 lg:pb-8">
+        <main
+          id="main"
+          tabIndex={-1}
+          className="flex-1 min-w-0 h-full overflow-y-auto px-4 pt-[72px] pb-6 lg:px-8 lg:pt-8 lg:pb-8"
+        >
           {children}
         </main>
         <AssistantChat />
-        <OnboardingModal />
+        <ToastRegion />
       </body>
     </html>
   );

@@ -63,8 +63,8 @@ export default function ExchangeRateCard({ current, manualValue }: { current: st
         </Button>
       </div>
 
-      {message && <p className="text-xs text-emerald-600 dark:text-emerald-400">{message}</p>}
-      {error && <p className="text-xs text-red-500">{error}</p>}
+      {message && <p className="text-xs text-[var(--accent)]">{message}</p>}
+      {error && <p className="text-xs text-[var(--alarm)]">{error}</p>}
     </div>
   );
 }

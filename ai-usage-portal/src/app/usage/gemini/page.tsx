@@ -10,6 +10,7 @@ import { UsageSection, SyncBadge } from "@/components/usage-section";
 import PageHeader from "@/components/ui/PageHeader";
 import UsageTotalSummary from "@/components/usage-total-summary";
 import Card from "@/components/ui/Card";
+import { formatDateTime } from "@/lib/format-datetime";
 
 export const dynamic = "force-dynamic";
 
@@ -73,7 +74,7 @@ export default async function GeminiUsagePage() {
 
       {fetchError && (
         <Card>
-          <p className="text-sm text-red-500">Cost lookup failed: {fetchError}</p>
+          <p className="text-sm text-[var(--alarm)]">Cost lookup failed: {fetchError}</p>
         </Card>
       )}
 
@@ -84,7 +85,7 @@ export default async function GeminiUsagePage() {
         source={<SyncBadge label="This month" />}
       >
         <Card>
-          <DonutChart data={skuPie.data} format="usd" size="lg" shape="pie" />
+          <DonutChart data={skuPie.data} format="usd" size="lg" shape="bars" />
           {skuPie.data.length === 0 && <p className="text-sm text-[var(--text-faint)]">No Gemini API usage data yet.</p>}
         </Card>
       </UsageSection>
@@ -98,7 +99,7 @@ export default async function GeminiUsagePage() {
         >
           <Card>
             {hasNonZeroValue(teamPieData) ? (
-              <DonutChart data={teamPieData} format="usd" size="lg" shape="pie" />
+              <DonutChart data={teamPieData} format="usd" size="lg" shape="bars" />
             ) : (
               <p className="text-sm text-[var(--text-faint)]">
                 All {teamPieData.length} registered divisions are still at $0 this month.
@@ -110,7 +111,7 @@ export default async function GeminiUsagePage() {
       <UsageSection title="Billing data check" hint="For working out why everything reads $0">
       <Card>
         {diagError ? (
-          <p className="text-sm text-red-500 mt-2">Billing export lookup failed: {diagError}</p>
+          <p className="text-sm text-[var(--alarm)] mt-2">Billing export lookup failed: {diagError}</p>
         ) : diag ? (
           <div className="mt-3 flex flex-col gap-3 text-sm">
             <p className="text-[var(--text-muted)]">
@@ -129,7 +130,7 @@ export default async function GeminiUsagePage() {
               Billing data last populated at{" "}
               <strong className="text-[var(--text-strong)]">
                 {diag.latestUsageTime
-                  ? new Date(diag.latestUsageTime).toLocaleString("en-US")
+                  ? formatDateTime(diag.latestUsageTime)
                   : "None"}
               </strong>
               <span className="text-[var(--text-faint)]"> — anything used after this is not yet reflected.</span>
@@ -141,7 +142,7 @@ export default async function GeminiUsagePage() {
                   {" "}— amounts shown are converted to USD at the export&apos;s own rate.
                 </span>
                 {diag.unconvertibleRows > 0 && (
-                  <span className="text-amber-600 dark:text-amber-400">
+                  <span className="text-[var(--text-muted)]">
                     {" "}{diag.unconvertibleRows.toLocaleString("en-US")} rows were excluded because no rate was available.
                   </span>
                 )}
@@ -164,7 +165,7 @@ export default async function GeminiUsagePage() {
                           <span className="font-mono">{r.projectId}</span>
                           <span className="flex items-center gap-2 whitespace-nowrap">
                             <span className="tabular-nums text-[var(--text-muted)]">${r.costUsd.toFixed(4)}</span>
-                            <span className={matched ? "text-[var(--text-faint)]" : "text-amber-600 dark:text-amber-400"}>
+                            <span className={matched ? "text-[var(--text-faint)]" : "text-[var(--text-muted)]"}>
                               {matched ? projectTeamName.get(r.projectId) : "Not registered in the portal — excluded"}
                             </span>
                           </span>

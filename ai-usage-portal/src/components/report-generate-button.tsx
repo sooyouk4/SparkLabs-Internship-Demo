@@ -24,7 +24,7 @@ export default function ReportGenerateButton() {
       >
         {isPending ? "Generating… (up to 30 seconds)" : "Generate report now"}
       </Button>
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {error && <p className="text-sm text-[var(--alarm)]">{error}</p>}
     </div>
   );
 }

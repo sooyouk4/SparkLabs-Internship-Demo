@@ -13,6 +13,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import Card from "@/components/ui/Card";
 import StatCard from "@/components/ui/StatCard";
 import { hasProviderAccount } from "@/lib/provider-accounts";
+import FigureStrip from "@/components/ui/FigureStrip";
 
 export const dynamic = "force-dynamic";
 
@@ -58,7 +59,7 @@ export default async function VercelUsagePage() {
       <PageHeader title="Vercel" subtitle="Cost synced from the billing API, plus deployment activity." />
       <UsageSectionTabs items={SUBSCRIPTION_SECTION_TABS} />
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <FigureStrip columns={3}>
         <StatCard
           label="Billed this month"
           value={monthCost !== null ? formatUsd(monthCost) : "-"}
@@ -74,7 +75,7 @@ export default async function VercelUsagePage() {
           value={busiestDay ? <>{busiestDay.count.toLocaleString("en-US")}</> : "-"}
           sub={busiestDay ? busiestDay.date : "No deployments in the last 30 days"}
         />
-      </div>
+      </FigureStrip>
 
       <UsageSection
         title="Daily charges"
@@ -83,7 +84,7 @@ export default async function VercelUsagePage() {
       >
         {chartError ? (
           <Card>
-            <p className="text-sm text-red-500">{chartError}</p>
+            <p className="text-sm text-[var(--alarm)]">{chartError}</p>
           </Card>
         ) : dailyCosts.length === 0 ? (
           <EmptyBlock what="charges this month" how="Usage usually stays within the free allowance, so this is most often $0." />
@@ -101,7 +102,7 @@ export default async function VercelUsagePage() {
       >
         {deployError ? (
           <Card>
-            <p className="text-sm text-red-500">{deployError}</p>
+            <p className="text-sm text-[var(--alarm)]">{deployError}</p>
           </Card>
         ) : deploymentCounts.length === 0 ? (
           <EmptyBlock what="deployments in the last 30 days" />

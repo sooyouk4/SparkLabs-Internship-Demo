@@ -9,11 +9,12 @@ import ReportContentView from "@/components/report-content-view";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import { formatDateTime } from "@/lib/format-datetime";
 
 export const dynamic = "force-dynamic";
 
 function formatKst(iso: string) {
-  return new Date(iso).toLocaleString("en-US");
+  return formatDateTime(iso);
 }
 
 export default async function ReportsPage() {
@@ -95,8 +96,8 @@ export default async function ReportsPage() {
       />
 
       {anomalies.length > 0 && (
-        <div className="rounded-2xl border border-red-500/30 bg-red-500/5 p-5">
-          <h2 className="text-sm font-semibold text-red-600 dark:text-red-400 mb-2">
+        <div className="rounded-2xl border border-[var(--alarm)]/35 bg-[var(--alarm-soft)] p-5">
+          <h2 className="text-sm font-medium text-[var(--alarm)] mb-2">
             Usage anomaly detected — possible key exposure
           </h2>
           <div className="flex flex-col gap-2">
@@ -109,7 +110,7 @@ export default async function ReportsPage() {
                   {a.projectName && ` · ${a.projectName}`})
                 </span>
                 <p className="text-xs text-[var(--text-muted)] mt-0.5">{a.reason}</p>
-                <p className="text-xs text-red-600 dark:text-red-400 mt-0.5">
+                <p className="text-xs text-[var(--alarm)] mt-0.5">
                   → We recommend revoking and reissuing this key on the API Keys screen.
                 </p>
               </div>

@@ -3,13 +3,14 @@
 import { useState } from "react";
 import { CHART_COLORS, chartColorAt } from "@/lib/chart-colors";
 import type { ModelUsageDatum } from "@/lib/usage-view";
+import ChartTable from "@/components/ui/ChartTable";
 
 export type UsageMetric = "usd" | "tokens";
 
 const CHART_HEIGHT = 220;
 const GRID_LINES = 4;
 const OTHER_LABEL = "Other";
-const OTHER_COLOR = "#9ca3af";
+const OTHER_COLOR = "var(--text-dim)";
 
 const PALETTE = CHART_COLORS;
 
@@ -78,7 +79,7 @@ export default function ModelUsageChart({
           {Array.from({ length: GRID_LINES + 1 }).map((_, i) => {
             const v = (max * (GRID_LINES - i)) / GRID_LINES;
             return (
-              <span key={i} className="text-[10px] text-black/35 dark:text-white/35 tabular-nums leading-none">
+              <span key={i} className="text-[11px] text-black/35 dark:text-white/35 tabular-nums leading-none">
                 {metric === "usd" ? formatUsd(v, v >= 10 ? 0 : 1) : formatTokens(Math.round(v))}
               </span>
             );
@@ -105,10 +106,10 @@ export default function ModelUsageChart({
                 {hovered === i && (
                   <div
                     className={`absolute top-1/2 -translate-y-1/2 z-10 whitespace-nowrap max-w-[90vw] rounded-lg bg-white dark:bg-neutral-900 border border-[var(--border)] text-black dark:text-white text-xs px-4 py-3 shadow-xl flex flex-col gap-2 ${
-                      i > chartData.length / 2 ? "right-full mr-2" : "left-full ml-2"
+ i > chartData.length / 2 ? "right-full mr-2" : "left-full ml-2"
                     }`}
                   >
-                    <span className="font-semibold text-[13px]">
+                    <span className="font-medium text-[13px]">
                       {new Date(d.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                     </span>
                     <div className="flex flex-col gap-1.5">
@@ -124,13 +125,13 @@ export default function ModelUsageChart({
                               />
                               {m}
                             </span>
-                            <span className="font-semibold tabular-nums">{formatValue(valueOf(d.byModel[m]))}</span>
+                            <span className="font-medium tabular-nums">{formatValue(valueOf(d.byModel[m]))}</span>
                           </div>
                         ))}
                     </div>
                     <div className="flex items-center justify-between gap-6 pt-1.5 border-t border-[var(--border)]">
                       <span className="text-[var(--text-strong)]">Total</span>
-                      <span className="font-semibold tabular-nums">{formatValue(total)}</span>
+                      <span className="font-medium tabular-nums">{formatValue(total)}</span>
                     </div>
                     {metric === "usd" && (
                       <div className="flex items-center justify-between gap-6 text-[var(--text-faint)]">
@@ -142,7 +143,7 @@ export default function ModelUsageChart({
                     )}
                   </div>
                 )}
-                <div className="w-full flex flex-col-reverse rounded-t-md overflow-hidden" style={{ height: barHeight }}>
+                <div className="w-full flex flex-col-reverse gap-[2px] rounded-t-md overflow-hidden" style={{ height: barHeight }}>
                   {models.map((m) => {
                     const v = valueOf(d.byModel[m]);
                     if (!v) return null;
@@ -163,11 +164,11 @@ export default function ModelUsageChart({
         </div>
       </div>
 
-      <div className="flex gap-1 pl-[72px]">
+      <div className="flex gap-1 pl-[72px]" aria-hidden="true">
         {chartData.map((d) => (
           <span
             key={d.date}
-            className="flex-1 text-center text-[9px] text-[var(--text-faint)] whitespace-nowrap overflow-hidden"
+            className="flex-1 text-center text-[11px] text-[var(--text-faint)] whitespace-nowrap overflow-hidden"
           >
             {new Date(d.date).getDate()}
           </span>
@@ -186,10 +187,19 @@ export default function ModelUsageChart({
         ))}
       </div>
       {folded.length > 0 && (
-        <p className="text-[11px] text-black/35 dark:text-white/35 pl-[72px] -mt-2">
+        <p className="text-[11px] text-[var(--text-faint)] pl-[72px] -mt-2">
           Other = {folded.join(", ")} — grouped together because usage is low
         </p>
       )}
+
+      <ChartTable
+        caption="Spend by day and model"
+        columns={["Date", ...models]}
+        rows={chartData.map((d) => [
+          d.date,
+          ...models.map((m) => formatUsd(Number(d.byModel?.[m] ?? 0))),
+        ])}
+      />
     </div>
   );
 }

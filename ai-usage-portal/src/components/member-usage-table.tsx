@@ -3,6 +3,7 @@
 import { useCallback } from "react";
 import Badge from "@/components/ui/Badge";
 import Card from "@/components/ui/Card";
+import FigureStrip from "@/components/ui/FigureStrip";
 import HelpTip from "@/components/help-tip";
 import SortableTh, { useTableSort, type SortValue } from "@/components/ui/SortableTh";
 import type { MemberAnalyticsPreview } from "@/app/subscription-usage/upload/member-analytics-actions";
@@ -45,36 +46,36 @@ export default function MemberUsageTable({
   return (
     <div className="flex flex-col gap-4">
       {showSummary && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <FigureStrip columns={4}>
           {[
             { label: "Seats", value: fmt(data.seatCount), tone: "" },
             { label: "People active", value: fmt(data.activeCount), tone: "" },
             {
               label: "Idle seats",
               value: fmt(data.idleCount),
-              tone: data.idleCount > 0 ? "text-amber-600 dark:text-amber-400" : "",
+              tone: data.idleCount > 0 ? "text-[var(--text-muted)]" : "",
             },
             { label: "Forecast spend", value: `$${data.totalSpendUsd.toFixed(2)}`, tone: "" },
           ].map((s) => (
-            <Card key={s.label}>
-              <div className="text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--text-faint)]">
+            <div key={s.label} className="px-5 py-4">
+              <div className="text-[11px] font-medium text-[var(--text-faint)]">
                 {s.label}
               </div>
               <div
-                className={`text-[26px] leading-none font-semibold tracking-[-0.025em] tabular-nums mt-2.5 ${
+                className={`u-figure text-[22px] leading-none mt-2 ${
                   s.tone || "text-[var(--text-strong)]"
                 }`}
               >
                 {s.value}
               </div>
-            </Card>
+            </div>
           ))}
-        </div>
+        </FigureStrip>
       )}
 
       {idle.length > 0 && (
         <Card tone="warning">
-          <h3 className="text-[13px] font-semibold tracking-[-0.01em] text-[var(--text-strong)]">
+          <h3 className="text-[13px] font-medium tracking-[-0.01em] text-[var(--text-strong)]">
             {idle.length} seats went completely unused in this period
           </h3>
           <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">
@@ -85,7 +86,7 @@ export default function MemberUsageTable({
 
       <Card padded={false}>
         <div className="px-4 pt-4 pb-3">
-          <h3 className="flex items-center gap-1 text-[13px] font-semibold tracking-[-0.01em] text-[var(--text-strong)]">
+          <h3 className="flex items-center text-[13px] font-medium tracking-[-0.01em] text-[var(--text-strong)]">
             <span>Usage by member</span>
             <HelpTip text="Taken straight from the member analytics export. The estimated spend is the provider's own estimate and may differ from what is actually billed." />
           </h3>
@@ -165,7 +166,7 @@ export default function MemberUsageTable({
                   </td>
                   <td
                     className={`px-4 py-2.5 text-right tabular-nums whitespace-nowrap ${
-                      m.daysActive === 0 ? "text-amber-600 dark:text-amber-400 font-medium" : "text-[var(--text-muted)]"
+ m.daysActive === 0 ? "text-[var(--text-muted)] font-medium" : "text-[var(--text-muted)]"
                     }`}
                   >
                     {m.daysActive === 0 ? "Idle" : fmt(m.daysActive)}

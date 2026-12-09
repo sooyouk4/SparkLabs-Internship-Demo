@@ -21,9 +21,9 @@ const statusLabel: Record<ProjectListRow["approvalStatus"], string> = {
   rejected: "Rejected",
 };
 const statusTone: Record<ProjectListRow["approvalStatus"], BadgeTone> = {
-  pending: "warning",
-  approved: "success",
-  rejected: "danger",
+  pending: "neutral",
+  approved: "accent",
+  rejected: "alarm",
 };
 
 export default function ProjectList({
@@ -39,12 +39,12 @@ export default function ProjectList({
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-[var(--surface-muted)] text-left text-black/45 dark:text-white/45">
-              {showTeamColumn && <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">Division</th>}
-              <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">Project</th>
-              <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">Owner</th>
-              <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">Description</th>
-              <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">Status</th>
-              <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide text-right">Estimated savings</th>
+              {showTeamColumn && <th className="px-4 py-3.5 text-[11px] font-medium ">Division</th>}
+              <th className="px-4 py-3.5 text-[11px] font-medium ">Project</th>
+              <th className="px-4 py-3.5 text-[11px] font-medium ">Owner</th>
+              <th className="px-4 py-3.5 text-[11px] font-medium ">Description</th>
+              <th className="px-4 py-3.5 text-[11px] font-medium ">Status</th>
+              <th className="px-4 py-3.5 text-[11px] font-medium text-right">Estimated savings</th>
               <th className="w-12"></th>
             </tr>
           </thead>
@@ -72,7 +72,7 @@ export default function ProjectList({
                 <td className="px-4 py-3.5 whitespace-nowrap">
                   <Badge tone={statusTone[p.approvalStatus]}>{statusLabel[p.approvalStatus]}</Badge>
                 </td>
-                <td className="px-4 py-3.5 text-right tabular-nums whitespace-nowrap text-emerald-600 dark:text-emerald-400">
+                <td className="px-4 py-3.5 text-right tabular-nums whitespace-nowrap text-[var(--accent)]">
                   {p.estimatedSavingsKrw ? formatKrw(p.estimatedSavingsKrw) : "-"}
                 </td>
                 <td className="px-2 py-3 text-right whitespace-nowrap">

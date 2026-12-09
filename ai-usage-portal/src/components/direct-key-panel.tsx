@@ -268,7 +268,7 @@ export default function DirectKeyPanel({
                   {isCreating && creatingForProjectId === p.id ? "Creating…" : <>+ Create for {p.name}</>}
                 </Button>
                 {justCreatedProjectId === p.id && (
-                  <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">Created</span>
+                  <span className="text-xs font-medium text-[var(--accent)]">Created</span>
                 )}
               </div>
             ))}
@@ -313,12 +313,12 @@ export default function DirectKeyPanel({
             </select>
           </label>
           {service !== "Resend" && (
-            <label className="flex items-center gap-1.5 text-xs text-red-600 dark:text-red-400 pb-1.5">
+            <label className="flex items-center gap-1.5 text-xs text-[var(--alarm)] pb-1.5">
               <input
                 type="checkbox"
                 checked={isEmergencyKey}
                 onChange={(e) => setIsEmergencyKey(e.target.checked)}
-                className="accent-red-600"
+                className="accent-[var(--alarm)]"
               />
               Emergency key — division-wide, available to anyone through emergency issue
             </label>
@@ -362,19 +362,19 @@ export default function DirectKeyPanel({
         </div>
       )}
 
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {error && <p className="text-sm text-[var(--alarm)]">{error}</p>}
 
       <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-[var(--surface-muted)] text-left text-black/45 dark:text-white/45">
-                <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">Project</th>
-                <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">Label</th>
-                <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">Key</th>
-                <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">Status</th>
-                <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">Registered</th>
-                {isAdmin && <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide text-right">Manage</th>}
+                <th className="px-4 py-3.5 text-[11px] font-medium ">Project</th>
+                <th className="px-4 py-3.5 text-[11px] font-medium ">Label</th>
+                <th className="px-4 py-3.5 text-[11px] font-medium ">Key</th>
+                <th className="px-4 py-3.5 text-[11px] font-medium ">Status</th>
+                <th className="px-4 py-3.5 text-[11px] font-medium ">Registered</th>
+                {isAdmin && <th className="px-4 py-3.5 text-[11px] font-medium text-right">Manage</th>}
               </tr>
             </thead>
             <tbody>
@@ -382,7 +382,7 @@ export default function DirectKeyPanel({
                 <tr key={r.id} className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--surface-muted)] transition-colors">
                   <td className="px-4 py-3.5 whitespace-nowrap">
                     {r.projectName ? (
-                      <Badge tone="accent">{r.projectName}</Badge>
+                      <Badge>{r.projectName}</Badge>
                     ) : (
                       <span className="text-[var(--text-faint)]">Division-wide</span>
                     )}
@@ -417,16 +417,16 @@ export default function DirectKeyPanel({
                               setEditingLabelRowId(r.id);
                               setLabelValue(r.label);
                             }}
-                            className="text-[10px] font-normal text-[var(--text-faint)] hover:text-[var(--accent)] hover:underline"
+                            className="text-[11px] font-normal text-[var(--text-faint)] hover:text-[var(--accent)] hover:underline"
                             aria-label="Edit label"
                           >
-                            ✎
+                            <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11.2 2.8a1.7 1.7 0 0 1 2.4 2.4L5.4 13.4l-3.2.8.8-3.2z" /></svg>
                           </button>
                         )}
                       </span>
                     )}
                     {r.isEmergency && (
-                      <Badge tone="danger" className="ml-1.5 align-middle">Emergency</Badge>
+                      <Badge kind="signal" className="ml-1.5 align-middle">Emergency</Badge>
                     )}
                     {isAdmin && r.status === "active" && !r.externalId && scopeLabel(service) && (
                       <div className="mt-1">
@@ -449,7 +449,7 @@ export default function DirectKeyPanel({
                               setEditingExternalIdRowId(r.id);
                               setExternalIdValue("");
                             }}
-                            className="text-[10px] font-normal text-amber-600 dark:text-amber-400 hover:underline"
+                            className="text-[11px] font-normal text-[var(--text-muted)] hover:underline"
                           >
                             {scopeLabel(service)} ID not set — add it
                           </button>
@@ -485,7 +485,7 @@ export default function DirectKeyPanel({
                           </div>
                         </div>
                       ) : (
-                        <span className="text-amber-600 dark:text-amber-400">
+                        <span className="text-[var(--text-muted)]">
                           {service === "Anthropic" ? "Workspace" : "Project"} created · key not registered
                         </span>
                       )
@@ -506,7 +506,7 @@ export default function DirectKeyPanel({
                     )}
                   </td>
                   <td className="px-4 py-3.5 whitespace-nowrap">
-                    <Badge tone={r.status === "active" ? "success" : r.status === "awaiting_key" ? "warning" : "neutral"}>
+                    <Badge kind="status" tone={r.status === "active" ? "accent" : "neutral"}>
                       {statusLabel[r.status]}
                     </Badge>
                   </td>

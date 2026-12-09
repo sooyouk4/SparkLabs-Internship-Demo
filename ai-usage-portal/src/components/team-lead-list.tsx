@@ -76,15 +76,15 @@ export default function TeamLeadList({ rows, teams }: { rows: TeamLeadRow[]; tea
         <Button type="button" variant="primary" size="sm" onClick={handleAdd} disabled={isAdding}>
           {isAdding ? "Adding…" : "Add division lead"}
         </Button>
-        {error && <p className="text-xs text-red-500 w-full">{error}</p>}
+        {error && <p className="text-xs text-[var(--alarm)] w-full">{error}</p>}
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-[var(--surface-muted)] text-left text-black/45 dark:text-white/45">
-              <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">Division</th>
-              <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">Email</th>
-              <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide text-right">Manage</th>
+              <th className="px-4 py-3.5 text-[11px] font-medium ">Division</th>
+              <th className="px-4 py-3.5 text-[11px] font-medium ">Email</th>
+              <th className="px-4 py-3.5 text-[11px] font-medium text-right">Manage</th>
             </tr>
           </thead>
           <tbody>

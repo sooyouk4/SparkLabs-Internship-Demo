@@ -139,8 +139,8 @@ export default function StaleKeyList({ keys }: { keys: StaleKey[] }) {
             >
               {isPending ? "Revoking…" : <>Revoke {selected.size} selected</>}
             </Button>
-            {result && <span className="text-xs text-emerald-600 dark:text-emerald-400">{result}</span>}
-            {error && <span className="text-xs text-red-500">{error}</span>}
+            {result && <span className="text-xs text-[var(--accent)]">{result}</span>}
+            {error && <span className="text-xs text-[var(--alarm)]">{error}</span>}
           </div>
         </>
       )}

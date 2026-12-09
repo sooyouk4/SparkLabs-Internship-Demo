@@ -63,9 +63,9 @@ export default async function AdminApiKeysPage() {
   return (
     <div className="flex flex-col gap-4">
       {totalAwaiting > 0 && (
-        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 dark:bg-amber-500/10 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-muted)] p-4 flex flex-wrap items-center justify-between gap-3">
           <span className="text-sm">
-            <span className="font-semibold">{totalAwaiting}</span> keys are awaiting registration. You can
+            <span className="font-medium">{totalAwaiting}</span> keys are awaiting registration. You can
             register them all from the approvals screen without moving between divisions.
           </span>
           <Link href="/admin/approvals" className="text-sm font-medium text-[var(--accent)] hover:underline shrink-0">
@@ -110,11 +110,11 @@ export default async function AdminApiKeysPage() {
                   </td>
                   <td className="px-4 py-3 text-right tabular-nums">{r.active}</td>
                   <td className="px-4 py-3 text-right">
-                    {r.awaiting > 0 ? <Badge tone="warning">{r.awaiting}</Badge> : <span className="text-[var(--text-faint)]">-</span>}
+                    {r.awaiting > 0 ? <Badge kind="signal">{r.awaiting}</Badge> : <span className="text-[var(--text-faint)]">-</span>}
                   </td>
                   <td className="px-4 py-3 text-right">
                     {r.unconfirmedEmergency > 0 ? (
-                      <Badge tone="danger">{r.unconfirmedEmergency}</Badge>
+                      <Badge kind="signal">{r.unconfirmedEmergency}</Badge>
                     ) : (
                       <span className="text-[var(--text-faint)]">-</span>
                     )}

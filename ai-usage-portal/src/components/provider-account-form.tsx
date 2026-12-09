@@ -96,7 +96,7 @@ export default function ProviderAccountForm() {
           Google AI Studio. It is a different key from the service account JSON used for billing lookups.
         </span>
       </label>
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {error && <p className="text-sm text-[var(--alarm)]">{error}</p>}
       <Button type="submit" variant="primary" className="self-start" disabled={isPending}>
         {isPending ? "Saving…" : "Add"}
       </Button>

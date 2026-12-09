@@ -161,7 +161,7 @@ export default async function AnthropicUsagePage() {
             data={modelBreakdown.data}
             format={modelBreakdown.format}
             size="lg"
-            shape="pie"
+            shape="bars"
             secondaryByLabel={modelBreakdown.byUpload ? undefined : modelTokensLabel}
           />
           {modelPie.data.length === 0 && <p className="text-sm text-[var(--text-faint)]">No Anthropic API usage data yet.</p>}
@@ -175,7 +175,7 @@ export default async function AnthropicUsagePage() {
           source={<SyncBadge label={uploadMonth ?? "This month"} />}
         >
           <Card>
-            <DonutChart data={teamPie.data} format={teamPie.byRequests ? "requests" : "usd"} size="lg" shape="pie" />
+            <DonutChart data={teamPie.data} format={teamPie.byRequests ? "requests" : "usd"} size="lg" shape="bars" />
           </Card>
         </UsageSection>
       )}
@@ -189,7 +189,7 @@ export default async function AnthropicUsagePage() {
         >
           <Card>
             {hasNonZeroValue(workspacePieData) ? (
-              <DonutChart data={workspacePieData} format="usd" size="lg" shape="pie" />
+              <DonutChart data={workspacePieData} format="usd" size="lg" shape="bars" />
             ) : (
               <p className="text-sm text-[var(--text-faint)]">
                 All {workspacePieData.length} registered workspaces are still at $0 this month.

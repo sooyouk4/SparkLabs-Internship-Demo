@@ -14,6 +14,7 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import ProjectLinksEditor, { LINK_TYPE_LABEL, type ProjectLink } from "@/components/project-links-editor";
 import { sortProjectLinks } from "@/lib/project-links";
+import { formatDateTime } from "@/lib/format-datetime";
 
 export type ProjectUsageEntry = {
   source: "API Keys" | "Subscriptions";
@@ -191,7 +192,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
       <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] p-5">
         <div className="flex items-center gap-2 flex-wrap">
           <Badge>{project.teamName}</Badge>
-          <h1 className="text-lg font-semibold">{project.name}</h1>
+          <h1 className="text-[18px]">{project.name}</h1>
           {!editingName && (
             <button type="button" onClick={() => setEditingName(true)} className="text-xs text-[var(--accent)] hover:underline">
               Rename
@@ -236,7 +237,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
                 className="rounded-md border border-[var(--border-strong)] bg-transparent px-2 py-1 text-sm resize-none focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
               />
             </label>
-            {nameError && <p className="text-xs text-red-500">{nameError}</p>}
+            {nameError && <p className="text-xs text-[var(--alarm)]">{nameError}</p>}
             <div className="flex gap-2">
               <Button type="button" variant="primary" size="sm" onClick={handleSaveName} disabled={isSavingName}>
                 Save
@@ -278,7 +279,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
                 Cancel
               </Button>
             </div>
-            {urlError && <p className="text-xs text-red-500">{urlError}</p>}
+            {urlError && <p className="text-xs text-[var(--alarm)]">{urlError}</p>}
           </div>
         )}
         {editingOwner ? (
@@ -311,7 +312,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
             >
               Cancel
             </Button>
-            {ownerError && <p className="text-xs text-red-500 w-full">{ownerError}</p>}
+            {ownerError && <p className="text-xs text-[var(--alarm)] w-full">{ownerError}</p>}
           </div>
         ) : (
           <p className="text-xs text-[var(--text-faint)] mt-2 flex items-center gap-2">
@@ -362,7 +363,13 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
                   disabled={isRequestingOpenRouter || openRouterRequested}
                   onClick={handleRequestOpenRouter}
                 >
-                  {openRouterRequested ? "OpenRouter key requested ✓" : isRequestingOpenRouter ? "Requesting…" : "+ Request an OpenRouter key"}
+                  {openRouterRequested ? (
+                    <span className="inline-flex items-center gap-1.5"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>OpenRouter key requested</span>
+                  ) : isRequestingOpenRouter ? (
+                    "Requesting…"
+                  ) : (
+                    "Request an OpenRouter key"
+                  )}
                 </Button>
               </>
             )}
@@ -378,7 +385,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
                   onClick={() => handleRequestService(s.key)}
                 >
                   {requested ? (
-                    <>{s.label} requested ✓</>
+                    <span className="inline-flex items-center gap-1.5"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>{s.label} requested</span>
                   ) : isRequestingService && requestingService === s.key ? (
                     "Requesting…"
                   ) : (
@@ -389,11 +396,11 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
             })}
           </div>
           {openRouterRequested && (
-            <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-2">
+            <p className="text-xs text-[var(--accent)] mt-2">
               Requested — once Business Support issues it, you can copy it from the &quot;API Keys&quot; menu.
             </p>
           )}
-          {requestError && <p className="text-xs text-red-500 mt-2">{requestError}</p>}
+          {requestError && <p className="text-xs text-[var(--alarm)] mt-2">{requestError}</p>}
         </div>
       )}
 
@@ -442,7 +449,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
           <div className="flex flex-col gap-2 mb-4 rounded-lg border border-[var(--border-strong)] p-3">
             {subDone ? (
               <>
-                <p className="text-xs text-emerald-600 dark:text-emerald-400">Recorded.</p>
+                <p className="text-xs text-[var(--accent)]">Recorded.</p>
                 <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => setLoggingSub(false)}>
                   Close
                 </Button>
@@ -480,7 +487,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
                     className="rounded-md border border-[var(--border-strong)] bg-transparent px-2 py-1 text-sm resize-none focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
                   />
                 </label>
-                {subError && <p className="text-xs text-red-500">{subError}</p>}
+                {subError && <p className="text-xs text-[var(--alarm)]">{subError}</p>}
                 <div className="flex gap-2">
                   <Button type="button" variant="primary" size="sm" onClick={handleLogSubscription} disabled={isSavingSub}>
                     {isSavingSub ? "Saving…" : "Log"}
@@ -497,9 +504,9 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
         <div className="flex flex-col gap-2">
           {project.usageLog.map((u, i) => (
             <div key={i} className="text-xs text-[var(--text-muted)]">
-              <Badge className="mr-1 text-[10px]">{u.source}</Badge>
+              <Badge className="mr-1 text-[11px]">{u.source}</Badge>
               <span className="font-medium">{u.itemLabel}</span> · {u.copiedBy} ·{" "}
-              {new Date(u.copiedAt).toLocaleString("en-US")}
+              {formatDateTime(u.copiedAt)}
               {u.purpose && <span className="block text-[var(--text-muted)] mt-0.5">— {u.purpose}</span>}
             </div>
           ))}

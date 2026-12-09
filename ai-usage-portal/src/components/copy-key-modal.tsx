@@ -87,7 +87,7 @@ export default function CopyKeyModal({
 
   return (
     <Modal open={open} onClose={handleClose} widthClassName="w-[420px]">
-      <h3 className="text-sm font-semibold">Key copied</h3>
+      <h3 className="text-sm font-medium">Key copied</h3>
 
         {done ? (
           <>
@@ -95,7 +95,7 @@ export default function CopyKeyModal({
               This has been recorded on the project&apos;s page. Use the button below to copy the key.
             </p>
             {service === "Gemini" && (
-              <p className="text-xs text-amber-600 dark:text-amber-400 rounded-md bg-amber-500/10 p-2">
+              <p className="text-xs text-[var(--text-muted)] rounded-md bg-[var(--surface-muted)] p-2">
                 This is the full JSON of a Gemini service account key. Save it as a <code>.json</code>{" "}
                 file using the button below, then either point the{" "}
                 <code>GOOGLE_APPLICATION_CREDENTIALS</code> environment variable at that path, or pass the
@@ -114,7 +114,7 @@ export default function CopyKeyModal({
                 </Button>
               )}
             </div>
-            {error && <p className="text-xs text-red-500">{error}</p>}
+            {error && <p className="text-xs text-[var(--alarm)]">{error}</p>}
             <Button type="button" variant="ghost" className="self-end" onClick={handleClose}>
               Close
             </Button>
@@ -150,7 +150,7 @@ export default function CopyKeyModal({
                   ))}
                 </select>
                 {projects.length === 0 && (
-                  <span className="text-red-500">
+                  <span className="text-[var(--alarm)]">
                     This division has no registered projects. Register one on the Projects page first.
                   </span>
                 )}
@@ -168,7 +168,7 @@ export default function CopyKeyModal({
                 className="rounded-lg border border-[var(--border-strong)] bg-transparent focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-colors px-3 py-2 text-sm resize-none"
               />
             </label>
-            {error && <p className="text-sm text-red-500">{error}</p>}
+            {error && <p className="text-sm text-[var(--alarm)]">{error}</p>}
             <div className="flex justify-end gap-2">
               <Button type="button" variant="ghost" onClick={handleClose}>
                 Cancel

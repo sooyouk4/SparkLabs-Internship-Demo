@@ -1,6 +1,7 @@
 import Card from "@/components/ui/Card";
 import StatCard from "@/components/ui/StatCard";
-import { chartColorAt } from "@/lib/chart-colors";
+import FigureStrip from "@/components/ui/FigureStrip";
+import { CHART_1 } from "@/lib/chart-colors";
 import type { ClaudeCodeActivityPreview } from "@/app/subscription-usage/upload/claude-code-activity-actions";
 
 function niceMax(value: number): number {
@@ -36,7 +37,7 @@ function ToolUsageBarChart({ tools }: { tools: { tool: string; invocations: numb
   const gridCount = 4;
   return (
     <div className="flex flex-col gap-2.5">
-      {tools.map((t, i) => (
+      {tools.map((t) => (
         <div key={t.tool} className="flex items-center gap-2">
           <span className="w-24 shrink-0 text-xs text-[var(--text-muted)] truncate" title={t.tool}>{t.tool}</span>
           <div className="relative flex-1 h-4">
@@ -47,16 +48,16 @@ function ToolUsageBarChart({ tools }: { tools: { tool: string; invocations: numb
             </div>
             <div
               className="h-full rounded-r-sm"
-              style={{ width: `${(t.invocations / max) * 100}%`, background: chartColorAt(i) }}
+              style={{ width: `${(t.invocations / max) * 100}%`, background: CHART_1 }}
             />
           </div>
           <span className="w-16 text-right text-xs tabular-nums shrink-0">
             {t.invocations.toLocaleString("en-US")}
-            {t.error > 0 && <span className="text-red-500"> ({t.error})</span>}
+            {t.error > 0 && <span className="text-[var(--alarm)]"> ({t.error})</span>}
           </span>
         </div>
       ))}
-      <div className="flex justify-between pl-[104px] pr-16 text-[10px] text-black/35 dark:text-white/35">
+      <div className="flex justify-between pl-[104px] pr-16 text-[11px] text-black/35 dark:text-white/35">
         {Array.from({ length: gridCount + 1 }).map((_, i) => (
           <span key={i}>{Math.round((max * i) / gridCount).toLocaleString("en-US")}</span>
         ))}
@@ -95,10 +96,10 @@ export default function ClaudeCodeActivityCard({ data }: { data: ClaudeCodeActiv
         <p className="text-xs text-[var(--text-faint)]">Aggregated across the organisation, not split by user</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <FigureStrip columns={2}>
         <StatCard label="Skill usage" value={`${data.skillsInUse ?? 0}`} sub="Skills in use" />
         <StatCard label="MCP servers" value={`${data.knownMcpServers ?? 0}`} sub="Servers connected" />
-      </div>
+      </FigureStrip>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {sortedSkills.length > 0 && (
@@ -138,8 +139,8 @@ export default function ClaudeCodeActivityCard({ data }: { data: ClaudeCodeActiv
             <h3 className="text-sm font-medium mb-0.5">Feature adoption</h3>
             <p className="text-xs text-[var(--text-faint)] mb-4">Share of active users on each feature</p>
             <div className="flex flex-col gap-3">
-              {data.featureAdoption.map((f, i) => (
-                <FeatureAdoptionRow key={f.name} label={f.name} pct={f.pct} users={f.users} color={chartColorAt(i)} />
+              {data.featureAdoption.map((f) => (
+                <FeatureAdoptionRow key={f.name} label={f.name} pct={f.pct} users={f.users} color={CHART_1} />
               ))}
             </div>
           </Card>

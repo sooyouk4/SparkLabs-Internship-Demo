@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import NavIcon from "@/components/nav-icons";
 import GlobalSearch from "@/components/global-search";
 import Badge from "@/components/ui/Badge";
+import GettingStarted from "@/components/getting-started";
 
 type SubmenuKind = "projects" | "usage" | "apikeys" | "adminApikeys";
 
@@ -72,7 +73,7 @@ type NavTeam = { id: string; name: string; count?: number };
 function NavGroupLabel({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="mt-1.5 flex flex-col gap-0.5">
-      <span className="flex items-center px-2.5 pb-1 text-[10px] font-semibold tracking-[0.08em] text-[var(--text-faint)] uppercase">
+      <span className="flex items-center px-2.5 pb-1 text-[11px] font-medium text-[var(--text-faint)] ">
         {label}
       </span>
       <div className="flex flex-col gap-0.5">{children}</div>
@@ -117,15 +118,15 @@ function ExpandableNavLink({
   return (
     <div className="flex flex-col">
       <div
-        className={`relative flex items-center gap-1 rounded-lg text-[13.5px] font-medium transition-colors ${
-          pathname === link.href
+        className={`relative flex items-center gap-1 rounded-lg text-[13px] font-medium transition-colors ${
+ pathname === link.href
             ? "bg-[var(--accent-soft)] text-[var(--accent)] before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 before:h-4 before:w-[3px] before:rounded-r-full before:bg-[var(--accent)]"
             : "text-[var(--text-muted)] hover:text-[var(--text-strong)] hover:bg-[var(--surface-muted)]"
         }`}
       >
-        <Link href={link.href} className="flex items-center gap-2.5 px-3 py-[7px] flex-1 min-w-0">
+        <Link href={link.href} title={typeof link.label === "string" ? link.label : undefined} className="flex items-center gap-2.5 px-2.5 py-2 flex-1 min-w-0">
           <NavIcon name={link.icon} />
-          {link.label}
+          <span className="truncate">{link.label}</span>
         </Link>
         <button
           type="button"
@@ -142,7 +143,7 @@ function ExpandableNavLink({
             <Link
               href={allHref}
               className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-[13px] transition-colors ${
-                pathname === allHref
+ pathname === allHref
                   ? "text-[var(--accent)] font-medium"
                   : "text-[var(--text-muted)] hover:text-[var(--text-strong)] hover:bg-[var(--surface-muted)]"
               }`}
@@ -160,7 +161,7 @@ function ExpandableNavLink({
                     key={l.href}
                     href={l.href}
                     className={`flex items-center px-2.5 py-1.5 rounded-md text-[13px] transition-colors ${
-                      linkActive
+ linkActive
                         ? "text-[var(--accent)] font-medium"
                         : "text-[var(--text-muted)] hover:text-[var(--text-strong)] hover:bg-[var(--surface-muted)]"
                     }`}
@@ -181,7 +182,7 @@ function ExpandableNavLink({
                     key={t.id}
                     href={href}
                     className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-[13px] transition-colors ${
-                      teamActive
+ teamActive
                         ? "text-[var(--accent)] font-medium"
                         : "text-[var(--text-muted)] hover:text-[var(--text-strong)] hover:bg-[var(--surface-muted)]"
                     }`}
@@ -281,8 +282,8 @@ export default function Nav({
             <path d="M4 7h16M4 12h16M4 17h16" />
           </svg>
         </button>
-        <span className="text-[14px] font-semibold tracking-[-0.02em] text-[var(--text-strong)]">Northwind Labs</span>
-        <span className="text-[10px] font-medium uppercase tracking-[0.09em] text-[var(--accent)]">AI Usage</span>
+        <span className="text-[13px] font-medium text-[var(--text-strong)]">Northwind Labs</span>
+        <span className="text-[11px] font-medium text-[var(--accent)]">AI Usage</span>
       </div>
 
       {mobileOpen && (
@@ -300,25 +301,25 @@ export default function Nav({
         onClick={(e) => {
           if ((e.target as HTMLElement).closest("a")) setMobileOpen(false);
         }}
-        className={`fixed lg:static inset-y-0 left-0 z-50 w-[248px] shrink-0 h-full border-r border-[var(--border)] bg-[var(--surface)] flex flex-col transition-transform duration-200 lg:translate-x-0 ${
-          mobileOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed lg:static inset-y-0 left-0 z-50 w-[224px] shrink-0 h-full border-r border-[var(--border)] bg-[var(--surface)] flex flex-col transition-transform duration-200 lg:translate-x-0 ${
+ mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="h-16 flex flex-col justify-center px-5 border-b border-[var(--border)]">
-        <span className="text-[15px] font-semibold tracking-[-0.02em] text-[var(--text-strong)] leading-none">
+        <div className="h-16 shrink-0 flex flex-col justify-center px-5 border-b border-[var(--border)]">
+        <span className="text-[15px] font-medium tracking-[-0.02em] text-[var(--text-strong)] leading-none">
           Northwind Labs
         </span>
-        <span className="text-[10px] font-medium uppercase tracking-[0.09em] text-[var(--accent)] mt-1 leading-none">
+        <span className="text-[11px] font-medium text-[var(--accent)] mt-1 leading-none">
           AI Usage Portal
         </span>
       </div>
-      <div className="px-3 pt-3">
+      <div className="px-3 pt-3 shrink-0">
         <GlobalSearch />
       </div>
-      <nav className="flex flex-col gap-4 p-3 flex-1 overflow-y-auto">
+      <nav className="flex flex-col gap-4 p-3 flex-1 min-h-0 overflow-y-auto">
         {groups.map((group) => (
           <div key={group.label} className="flex flex-col gap-0.5">
-            <span className="px-3 pb-1.5 text-[10px] font-semibold tracking-[0.09em] text-[var(--text-faint)] uppercase">
+            <span className="px-3 pb-1.5 text-[11px] font-medium text-[var(--text-faint)] ">
               {group.label}
             </span>
             {group.links.map((link) => {
@@ -403,14 +404,14 @@ export default function Nav({
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`relative flex items-center gap-2.5 px-3 py-[7px] rounded-lg text-[13.5px] font-medium transition-colors ${
-                    active
+                  className={`relative flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium transition-colors ${
+ active
                       ? "bg-[var(--accent-soft)] text-[var(--accent)] before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 before:h-4 before:w-[3px] before:rounded-r-full before:bg-[var(--accent)]"
                       : "text-[var(--text-muted)] hover:text-[var(--text-strong)] hover:bg-[var(--surface-muted)]"
                   }`}
                 >
                   <NavIcon name={link.icon} />
-                  {link.label}
+                  <span className="truncate">{link.label}</span>
                 </Link>
               );
             })}
@@ -418,11 +419,11 @@ export default function Nav({
         ))}
       </nav>
       {userEmail && resetAction && (
-        <div className="p-3 border-t border-[var(--border)]">
+        <div className="p-3 shrink-0 border-t border-[var(--border)]">
           <div className="px-2 mb-1 flex items-center gap-1.5 min-w-0">
             <span className="text-xs font-medium text-[var(--text-strong)] truncate">{userName ?? userEmail}</span>
             {isAdmin && (
-              <Badge tone="accent" className="shrink-0">
+              <Badge className="shrink-0">
                 {userRole ?? "Administrator"}
               </Badge>
             )}
@@ -431,12 +432,13 @@ export default function Nav({
             {userEmail}
             {userDepartment && <span className="text-[var(--text-faint)]"> · {userDepartment}</span>}
           </div>
+          <GettingStarted />
           {/* This build has no sign-in, so the sign-out control becomes a way to
               discard everything changed during the session and reseed. */}
           <form action={resetAction}>
             <button
               type="submit"
-              className="w-full text-left px-3 py-[7px] rounded-lg text-[13.5px] font-medium text-[var(--text-muted)] hover:text-[var(--text-strong)] hover:bg-[var(--surface-muted)] transition-colors"
+              className="w-full text-left px-2.5 py-2 rounded-lg text-[13px] font-medium text-[var(--text-muted)] hover:text-[var(--text-strong)] hover:bg-[var(--surface-muted)] transition-colors"
             >
               Reset Demo
             </button>

@@ -143,7 +143,7 @@ export default function EmergencyKeyForm({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="self-start text-xs font-medium text-red-600 dark:text-red-400 hover:underline"
+        className="self-start text-xs font-medium text-[var(--alarm)] hover:underline"
       >
         Too urgent to wait for approval (emergency issue)
       </button>
@@ -151,8 +151,8 @@ export default function EmergencyKeyForm({
   }
 
   return (
-    <div className="rounded-2xl border border-red-500/20 bg-red-500/5 p-5 flex flex-col gap-3">
-      <h2 className="text-sm font-medium text-red-600 dark:text-red-400">Emergency issue</h2>
+    <div className="rounded-2xl border border-[var(--alarm)]/35 bg-[var(--alarm-soft)] p-5 flex flex-col gap-3">
+      <h2 className="text-sm font-medium text-[var(--alarm)]">Emergency issue</h2>
       <p className="text-xs text-[var(--text-muted)]">
         Use this only when you genuinely cannot wait for Business Support to approve. OpenRouter issues a new
         key immediately. For Anthropic, OpenAI and Gemini only administrators can sign in to the console, so
@@ -161,8 +161,8 @@ export default function EmergencyKeyForm({
       </p>
 
       {revealedKey ? (
-        <div className="rounded-md border border-emerald-500/30 bg-emerald-500/5 p-3 flex flex-col gap-2">
-          <p className="text-xs text-emerald-600 dark:text-emerald-400">
+        <div className="rounded-md border border-[var(--accent)]/30 bg-[var(--accent-soft)] p-3 flex flex-col gap-2">
+          <p className="text-xs text-[var(--accent)]">
             {service === "OpenRouter"
               ? "The key has been issued. Use the button below to copy it — you can copy it again at any time from the API key list."
               : "Use the button below to copy the key. This is the division's shared emergency key, so others may be using it too — please stop using it once the urgent work is done."}
@@ -284,10 +284,10 @@ export default function EmergencyKeyForm({
               onChange={(e) => setReason(e.target.value)}
               rows={2}
               placeholder="e.g. Urgent customer enquiries that must be handled over the weekend"
-              className="rounded-lg border border-red-500/30 bg-transparent focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-colors px-3 py-2 text-sm resize-none"
+              className="rounded-lg border border-[var(--alarm)]/35 bg-transparent focus:outline-none focus:border-[var(--alarm)] focus:ring-1 focus:ring-[var(--alarm)] transition-colors px-3 py-2 text-sm resize-none"
             />
           </label>
-          {error && <p className="text-xs text-red-500">{error}</p>}
+          {error && <p className="text-xs text-[var(--alarm)]">{error}</p>}
           <div className="flex gap-2">
             <Button type="button" variant="danger" size="sm" onClick={handleSubmit} disabled={isPending}>
               {isPending ? "Issuing…" : "Request emergency issue"}

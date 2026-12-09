@@ -6,20 +6,20 @@ import { formatUsd } from "@/lib/sample-data";
 import { supabaseAdmin } from "@/lib/supabase";
 import { detectAllAnomalies, detectLimitAlerts } from "@/lib/reports";
 import HelpTip from "@/components/help-tip";
-import { CHART_COLORS } from "@/lib/chart-colors";
 import { getTeamTokenTotals } from "@/lib/team-usage";
 import { getAdoptionSummary } from "@/lib/adoption";
 import { getCompanyModelUsage } from "@/lib/company-models";
 import PageHeader from "@/components/ui/PageHeader";
 import Badge from "@/components/ui/Badge";
 import Card from "@/components/ui/Card";
-import Sparkline from "@/components/ui/Sparkline";
+import MonthCloseChart from "@/components/month-close-chart";
 import StatCard from "@/components/ui/StatCard";
 import DonutChart from "@/components/donut-chart";
 import { getTeamSpend } from "@/lib/team-spend";
 import { getTimeSavedSummary } from "@/lib/time-saved-summary";
 import { paidTotal, providerTotalsInRange, providersMissingCost } from "@/lib/usage-totals";
 import { describeFxRate } from "@/lib/fx";
+import FigureStrip from "@/components/ui/FigureStrip";
 
 export const dynamic = "force-dynamic";
 
@@ -78,10 +78,6 @@ export default async function DashboardPage() {
   const missingCostPrev = providersMissingCost(prevMonthByProvider);
   const subTotal = (subs ?? []).reduce((sum, s) => sum + Number(s.monthly_cost_krw ?? 0), 0);
 
-  const momDeltaPct =
-    prevMonthByProvider.size > 0 && prevUsageTotal > 0
-      ? ((usageTotal - prevUsageTotal) / prevUsageTotal) * 100
-      : null;
   const forecastUsd = (usageTotal / daysElapsed) * daysInMonth;
 
   const dailyUsageUsd: number[] = [];
@@ -108,12 +104,14 @@ export default async function DashboardPage() {
     limitAlerts.length +
     awaitingKeyCount;
 
-  const heroInsight =
-    momDeltaPct === null
-      ? null
-      : momDeltaPct <= 0
-        ? <>API spend is down {Math.abs(momDeltaPct).toFixed(0)}% on last month</>
-        : <>API spend is up {momDeltaPct.toFixed(0)}% on last month</>;
+  // Month-to-date against a whole previous month is not a comparison: on day 9
+  // of 31 it reports a 71% collapse in a month that is running completely
+  // normally. Compare the figure that covers the same ground — where this
+  // month lands at the current run rate — against last month's final total.
+  const forecastDeltaPct =
+    prevUsageTotal > 0 ? ((forecastUsd - prevUsageTotal) / prevUsageTotal) * 100 : null;
+
+  const period = `${monthStart.getUTCFullYear()}-${String(monthStart.getUTCMonth() + 1).padStart(2, "0")}`;
 
   const topTeams = teamSpend.teams.slice(0, 5);
   const teamBarValue = (t: (typeof topTeams)[number]) => t.combinedKrw ?? t.usageUsd;
@@ -139,21 +137,23 @@ export default async function DashboardPage() {
       {isOperator && actionCount > 0 && (
         <Card tone="warning" padded={false}>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-2 px-4 py-3">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-amber-700 dark:text-amber-400 mr-1">
+            <span className="text-[11px] font-medium text-[var(--text-muted)] mr-1">
               Needs attention
             </span>
             {[
-              { n: pendingProjectsCount, label: "Projects awaiting approval", href: "/admin/approvals", tone: "warning" as const },
-              { n: unconfirmedEmergencyCount, label: "Unreviewed emergency issues", href: "/admin/approvals", tone: "danger" as const },
-              { n: anomalies.length, label: "Suspected usage anomalies", href: "/reports", tone: "danger" as const },
-              { n: limitAlerts.length, label: "Keys at or near their limit", href: "/admin/approvals", tone: "warning" as const },
-              { n: awaitingKeyCount, label: "Keys awaiting registration", href: "/admin/approvals", tone: "warning" as const },
+              // Red is kept for spend that has passed its limit. The rest are
+              // things to look at, not errors.
+              { n: pendingProjectsCount, label: "Projects awaiting approval", href: "/admin/approvals", tone: "neutral" as const },
+              { n: unconfirmedEmergencyCount, label: "Unreviewed emergency issues", href: "/admin/approvals", tone: "neutral" as const },
+              { n: anomalies.length, label: "Suspected usage anomalies", href: "/reports", tone: "neutral" as const },
+              { n: limitAlerts.length, label: "Keys at or near their limit", href: "/admin/approvals", tone: "alarm" as const },
+              { n: awaitingKeyCount, label: "Keys awaiting registration", href: "/admin/approvals", tone: "neutral" as const },
             ]
               .filter((a) => a.n > 0)
               .map((a) => (
                 <Link key={a.label} href={a.href} className="group">
-                  <Badge tone={a.tone} dot className="group-hover:brightness-95 transition-[filter]">
-                    {a.label} <span className="tabular-nums font-semibold">{a.n}</span>
+                  <Badge kind="signal" tone={a.tone}>
+                    {a.label} <span className="tabular-nums font-medium">{a.n}</span>
                   </Badge>
                 </Link>
               ))}
@@ -161,77 +161,52 @@ export default async function DashboardPage() {
         </Card>
       )}
 
-      <div className="relative overflow-hidden rounded-2xl px-6 py-7 text-white shadow-[var(--shadow-md)]">
-        <div
-          className="absolute inset-0"
-          style={{ background: `linear-gradient(135deg, ${CHART_COLORS[0]} 0%, #1b3fb0 55%, #14246b 100%)` }}
-        />
-        <div
-          className="absolute inset-0 opacity-70"
-          style={{ background: "radial-gradient(120% 90% at 85% -10%, rgba(255,255,255,0.28), transparent 60%)" }}
-        />
-
-        <div className="relative flex flex-wrap items-end justify-between gap-8">
-          <div className="min-w-0">
-            <div className="flex flex-wrap gap-x-14 gap-y-6">
-              <div>
-                <div className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-white/75">
-                  <span>API spend this month</span>
-                  <HelpTip text="Actual token spend, synced daily from the Anthropic, OpenAI and OpenRouter accounts. It is billed in dollars and shown in dollars — converting to won would make the figure move whenever the exchange rate moves, even with no usage at all." />
-                </div>
-                <div className="text-[38px] sm:text-[48px] leading-[1.05] font-semibold tracking-[-0.03em] mt-2.5 tabular-nums">
-                  {formatUsd(usageTotal)}
-                </div>
-                {heroInsight && (
-                  <div className="mt-3">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 ring-1 ring-inset ring-white/25 px-3 py-1.5 text-[13px] font-medium backdrop-blur-sm">
-                      <svg
-                        width="9"
-                        height="9"
-                        viewBox="0 0 8 8"
-                        aria-hidden="true"
-                        className={momDeltaPct !== null && momDeltaPct <= 0 ? "rotate-180" : ""}
-                      >
-                        <path d="M4 1L7.5 6.5H0.5L4 1Z" fill="currentColor" />
-                      </svg>
-                      {heroInsight}
-                    </span>
-                  </div>
-                )}
+      <Card>
+        <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
+          <div>
+            <h2 className="text-[15px] font-medium text-[var(--text-strong)]">API spend through {period}</h2>
+            <p className="text-[13px] text-[var(--text-muted)] mt-1">
+              Billed in dollars. Subscriptions are billed on the card in won and are counted separately.
+            </p>
+          </div>
+          <div className="flex items-start gap-8">
+            <div>
+              <div className="text-[11px] text-[var(--text-faint)]">Spent so far</div>
+              <div className="u-figure text-[22px] mt-1 text-[var(--text-strong)]">
+                {formatUsd(usageTotal)}
               </div>
-
-              <div>
-                <div className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-white/75">
-                  <span>Subscriptions this month</span>
-                  <HelpTip text="Services billed at a flat monthly rate regardless of usage. Taken from corporate card records, so these are actual amounts in won." />
-                </div>
-                <div className="text-[38px] sm:text-[48px] leading-[1.05] font-semibold tracking-[-0.03em] mt-2.5 tabular-nums">
-                  {formatKrw(subTotal)}
-                </div>
-                <div className="mt-3">
-                  <Link
-                    href="/subscriptions"
-                    className="inline-flex items-center rounded-full bg-white/15 ring-1 ring-inset ring-white/25 px-3 py-1.5 text-[13px] font-medium backdrop-blur-sm hover:bg-white/25 transition-colors"
-                  >
-                    View subscriptions →
-                  </Link>
-                </div>
+              <div className="text-[11px] text-[var(--text-faint)] mt-1 tabular-nums">
+                {daysElapsed} of {daysInMonth} days
+              </div>
+            </div>
+            <div>
+              <div className="text-[11px] text-[var(--text-faint)]">Forecast at month end</div>
+              <div className="u-figure text-[22px] mt-1 text-[var(--accent)]">
+                {formatUsd(forecastUsd)}
+              </div>
+              <div className="text-[11px] mt-1 tabular-nums text-[var(--text-muted)]">
+                {forecastDeltaPct === null
+                  ? "No previous month to compare"
+                  : `${forecastDeltaPct >= 0 ? "+" : ""}${forecastDeltaPct.toFixed(0)}% vs last month`}
               </div>
             </div>
           </div>
-
-          {dailyUsageUsd.length > 0 && (
-            <div className="flex flex-col items-end gap-2">
-              <Sparkline points={dailyUsageUsd} tone="onColor" />
-              <span className="text-[11px] tracking-wide text-white/65">Cumulative API spend by day, this month</span>
-            </div>
-          )}
         </div>
-      </div>
+
+        <div className="mt-6">
+          <MonthCloseChart
+            actual={dailyUsageUsd}
+            daysInMonth={daysInMonth}
+            forecast={forecastUsd}
+            previousTotal={prevUsageTotal > 0 ? prevUsageTotal : null}
+            period={period}
+          />
+        </div>
+      </Card>
 
       {anomalies.length > 0 && (
         <Card tone="warning" padded={false}>
-          <ul className="divide-y divide-amber-500/15">
+          <ul className="divide-y divide-[var(--border)]">
             {anomalies.slice(0, 3).map((a, i) => (
               <li key={i} className="flex items-start justify-between gap-4 px-4 py-3 text-sm">
                 <div className="min-w-0">
@@ -256,7 +231,7 @@ export default async function DashboardPage() {
 
       {[...new Set([...missingCostNow, ...missingCostPrev])].length > 0 && (
         <Card tone="warning">
-          <h3 className="text-[13px] font-semibold tracking-[-0.01em] text-[var(--text-strong)]">
+          <h3 className="text-[13px] font-medium tracking-[-0.01em] text-[var(--text-strong)]">
             Some accounts are missing amounts — the totals below are understated
           </h3>
           <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">
@@ -268,17 +243,12 @@ export default async function DashboardPage() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <FigureStrip columns={2}>
         <StatCard
-          label="Forecast API spend, end of month"
-          tip={
-            <>
-              The average daily API spend so far, projected across all {daysInMonth} days of this month.
-              Subscriptions are excluded — they are a flat monthly amount, so there is nothing to forecast.
-            </>
-          }
-          value={formatUsd(forecastUsd)}
-          sub={<>Based on {daysElapsed} of {daysInMonth} days elapsed</>}
+          label="Subscriptions this month"
+          tip="Services billed at a flat monthly rate regardless of usage. Taken from corporate card records, so these are actual amounts in won."
+          value={formatKrw(subTotal)}
+          sub="Corporate card · flat monthly rate"
         />
         <StatCard
           label="Estimated savings to date"
@@ -297,7 +267,7 @@ export default async function DashboardPage() {
                 ? "Comparison baseline"
                 : "No data"
           }
-          subTone={missingCostPrev.length > 0 ? "danger" : undefined}
+          subTone={missingCostPrev.length > 0 ? "alarm" : undefined}
         />
         <StatCard
           label="Time saved this month"
@@ -305,11 +275,11 @@ export default async function DashboardPage() {
           value={timeSaved ? <>{timeSaved.totalHours.toFixed(1)} hrs</> : "-"}
           sub={timeSaved ? timeSaved.month : "Member analytics upload required"}
         />
-        </div>
+        </FigureStrip>
 
         <Card>
-          <div className="flex items-center gap-1 mb-4">
-            <h3 className="text-[13px] font-semibold tracking-[-0.01em] text-[var(--text-strong)]">
+          <div className="flex items-center mb-4">
+            <h3 className="text-[13px] font-medium tracking-[-0.01em] text-[var(--text-strong)]">
               Top 5 divisions by spend, this month
             </h3>
             <HelpTip
@@ -363,13 +333,13 @@ export default async function DashboardPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card className="flex flex-col">
-          <h3 className="flex items-center gap-1 text-[13px] font-semibold tracking-[-0.01em] text-[var(--text-strong)] mb-4">
+          <h3 className="flex items-center text-[13px] font-medium tracking-[-0.01em] text-[var(--text-strong)] mb-4">
             <span>API spend by platform</span>
             <HelpTip text="OpenRouter (last 30 days), Anthropic workspaces (this month) and OpenAI (this month), combined at the platform level. The breakdown by individual model is on the Usage screens in the sidebar." />
           </h3>
           <div className="flex-1 flex items-center justify-center">
             {companyModels.costByPlatform.length > 0 ? (
-              <DonutChart data={companyModels.costByPlatform} format="usd" shape="pie" />
+              <DonutChart data={companyModels.costByPlatform} format="usd" shape="bars" />
             ) : (
               <p className="text-sm text-[var(--text-faint)]">No API usage data yet.</p>
             )}
@@ -382,11 +352,11 @@ export default async function DashboardPage() {
         </Card>
 
         <Card className="flex flex-col">
-          <h3 className="text-[13px] font-semibold tracking-[-0.01em] text-[var(--text-strong)] mb-4">
+          <h3 className="text-[13px] font-medium tracking-[-0.01em] text-[var(--text-strong)] mb-4">
             Subscription share (KRW, corporate card)
           </h3>
           <div className="flex-1 flex items-center justify-center">
-            <DonutChart data={subscriptionPieData} format="krw" shape="pie" />
+            <DonutChart data={subscriptionPieData} format="krw" shape="bars" />
           </div>
         </Card>
       </div>
@@ -394,7 +364,7 @@ export default async function DashboardPage() {
       <Card>
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <h3 className="flex items-center gap-1 text-[13px] font-semibold tracking-[-0.01em] text-[var(--text-strong)]">
+            <h3 className="flex items-center text-[13px] font-medium tracking-[-0.01em] text-[var(--text-strong)]">
               <span>Adoption</span>
               <HelpTip
                 text={
@@ -412,14 +382,14 @@ export default async function DashboardPage() {
               )}
             </p>
           </div>
-          <Badge tone={adoption.memberBased ? "success" : "neutral"}>
+          <Badge kind="status" tone={adoption.memberBased ? "accent" : "neutral"}>
             {adoption.memberBased ? "Measured" : "Indicative"}
           </Badge>
         </div>
 
         <div className="grid grid-cols-3 gap-4 mt-5 pt-5 border-t border-[var(--border)]">
           <div>
-            <div className="text-[26px] leading-none font-semibold tracking-[-0.025em] tabular-nums text-[var(--text-strong)]">
+            <div className="u-figure text-[22px] leading-none text-[var(--text-strong)]">
               {adoption.memberBased ? adoption.memberBased.activeCount : adoption.activeUserCount}
               {adoption.memberBased && (
                 <span className="text-sm font-medium text-[var(--text-faint)]">/{adoption.memberBased.seatCount}</span>
@@ -431,7 +401,7 @@ export default async function DashboardPage() {
             </div>
           </div>
           <div>
-            <div className="text-[26px] leading-none font-semibold tracking-[-0.025em] tabular-nums text-[var(--text-strong)]">
+            <div className="u-figure text-[22px] leading-none text-[var(--text-strong)]">
               {adoption.teams.length - adoption.idleTeams.length}
               <span className="text-sm font-medium text-[var(--text-faint)]">/{adoption.teams.length}</span>
             </div>
@@ -439,8 +409,8 @@ export default async function DashboardPage() {
           </div>
           <div>
             <div
-              className={`text-[26px] leading-none font-semibold tracking-[-0.025em] tabular-nums ${
-                adoption.idleTeams.length > 0 ? "text-amber-600 dark:text-amber-400" : "text-[var(--text-strong)]"
+              className={`u-figure text-[22px] leading-none ${
+ adoption.idleTeams.length > 0 ? "text-[var(--text-muted)]" : "text-[var(--text-strong)]"
               }`}
             >
               {adoption.idleTeams.length}
@@ -451,7 +421,7 @@ export default async function DashboardPage() {
         </div>
 
         {adoption.memberBased && adoption.memberBased.idleCount > 0 && (
-          <p className="text-xs leading-relaxed text-[var(--text-muted)] mt-4 rounded-lg bg-amber-500/[0.07] px-3 py-2.5">
+          <p className="text-xs leading-relaxed text-[var(--text-muted)] mt-4 rounded-lg bg-[var(--surface-muted)] px-3 py-2.5">
             Holds a seat but did not use it at all in this period —{" "}
             <span className="font-medium text-[var(--text-strong)]">
               {adoption.memberBased.idleNames.join(", ")}
@@ -460,7 +430,7 @@ export default async function DashboardPage() {
         )}
 
         {!adoption.memberBased && adoption.idleTeams.length > 0 && (
-          <p className="text-xs leading-relaxed text-[var(--text-muted)] mt-4 rounded-lg bg-amber-500/[0.07] px-3 py-2.5">
+          <p className="text-xs leading-relaxed text-[var(--text-muted)] mt-4 rounded-lg bg-[var(--surface-muted)] px-3 py-2.5">
             Divisions with no key-copy activity in the last {adoption.windowDays} days —{" "}
             <span className="font-medium text-[var(--text-strong)]">
               {adoption.idleTeams.map((t) => t.teamName).join(", ")}

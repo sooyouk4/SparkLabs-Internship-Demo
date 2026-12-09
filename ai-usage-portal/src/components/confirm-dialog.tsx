@@ -27,7 +27,7 @@ export default function ConfirmDialog({
 }) {
   return (
     <Modal open={open} onClose={onCancel} widthClassName="w-[360px]">
-      {title && <h3 className="text-sm font-semibold">{title}</h3>}
+      {title && <h3 className="text-sm font-medium">{title}</h3>}
       <p className="text-sm text-[var(--text-strong)] leading-relaxed">{message}</p>
       <div className="flex justify-end gap-2">
         {!hideCancel && (

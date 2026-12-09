@@ -109,7 +109,7 @@ export default async function OpenRouterUsagePage() {
             data={modelPie.data}
             format={modelPie.byRequests ? "requests" : "usd"}
             size="lg"
-            shape="pie"
+            shape="bars"
             secondaryByLabel={modelTokensLabel}
           />
           {modelPie.data.length === 0 && <p className="text-sm text-[var(--text-faint)]">No OpenRouter usage data yet.</p>}
@@ -119,7 +119,7 @@ export default async function OpenRouterUsagePage() {
       {teamPie.data.length > 0 && (
         <UsageSection title="Usage share by division" hint="Which divisions are spending, and how much" source={<SyncBadge label="Last 30 days" />}>
           <Card>
-            <DonutChart data={teamPie.data} format={teamPie.byRequests ? "requests" : "usd"} size="lg" shape="pie" />
+            <DonutChart data={teamPie.data} format={teamPie.byRequests ? "requests" : "usd"} size="lg" shape="bars" />
           </Card>
         </UsageSection>
       )}
@@ -133,7 +133,7 @@ export default async function OpenRouterUsagePage() {
         >
           <Card>
             {hasNonZeroValue(projectPieData) ? (
-              <DonutChart data={projectPieData} format="usd" size="lg" shape="pie" />
+              <DonutChart data={projectPieData} format="usd" size="lg" shape="bars" />
             ) : (
               <p className="text-sm text-[var(--text-faint)]">
                 All {projectPieData.length} registered projects are still at $0 over the last 30 days.

@@ -9,6 +9,7 @@ import type { SubscriptionUsageEntry } from "@/components/subscription-usage-vie
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import Button from "@/components/ui/Button";
+import FigureStrip from "@/components/ui/FigureStrip";
 
 export const dynamic = "force-dynamic";
 
@@ -86,7 +87,7 @@ export default async function SubscriptionsPage() {
         }
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <FigureStrip columns={3}>
         <StatCard label="Monthly subscription total" value={formatKrw(total)} sub={<>{rows.length} subscriptions · {teamCount} divisions</>} />
         <StatCard
           label="Largest category"
@@ -98,7 +99,7 @@ export default async function SubscriptionsPage() {
           value={formatKrw(rows.length ? Math.round(total / rows.length) : 0)}
           sub={<>{costByCategory.size} categories</>}
         />
-      </div>
+      </FigureStrip>
 
       <SubscriptionTable rows={rows} usageBySubscription={usageBySubscription} />
     </div>

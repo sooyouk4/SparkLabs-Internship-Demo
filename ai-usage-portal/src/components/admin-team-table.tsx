@@ -54,9 +54,9 @@ export default function AdminTeamTable({ teams }: { teams: AdminTeamRow[] }) {
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-[var(--surface-muted)] text-left text-black/45 dark:text-white/45">
-              <SortableTh className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide" label="Division" sortKey="name" sort={sort} onSort={toggle} />
+              <SortableTh className="px-4 py-3.5 text-[11px] font-medium whitespace-nowrap" label="Division" sortKey="name" sort={sort} onSort={toggle} />
               <SortableTh
-                className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide text-right"
+                className="px-4 py-3.5 text-[11px] font-medium text-right whitespace-nowrap"
                 label="Cumulative payments"
                 sortKey="totalKrw"
                 sort={sort}
@@ -66,27 +66,23 @@ export default function AdminTeamTable({ teams }: { teams: AdminTeamRow[] }) {
                 <HelpTip text="Cumulative corporate card spend for this division, in won. Separate from API usage." />
               </SortableTh>
               <SortableTh
-                className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide text-right"
+                className="px-4 py-3.5 text-[11px] font-medium text-right whitespace-nowrap"
                 label="Agents"
                 sortKey="agentCount"
                 sort={sort}
                 onSort={toggle}
                 align="right"
-              >
-                <HelpTip text="Number of AI agents — chatbots, automations and the like — registered for this division by an administrator." />
-              </SortableTh>
+              />
               <SortableTh
-                className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide text-right"
-                label="Project"
+                className="px-4 py-3.5 text-[11px] font-medium text-right whitespace-nowrap"
+                label="Projects"
                 sortKey="projectCount"
                 sort={sort}
                 onSort={toggle}
                 align="right"
-              >
-                <HelpTip text="Number of AI projects this division has registered on the Projects page." />
-              </SortableTh>
+              />
               <SortableTh
-                className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide text-right"
+                className="px-4 py-3.5 text-[11px] font-medium text-right whitespace-nowrap"
                 label="Estimated savings"
                 sortKey="estimatedSavingsKrw"
                 sort={sort}
@@ -95,15 +91,9 @@ export default function AdminTeamTable({ teams }: { teams: AdminTeamRow[] }) {
               >
                 <HelpTip text="Total of the monthly savings estimates entered per project by the division itself, in won. Self-reported rather than calculated." />
               </SortableTh>
-              <SortableTh className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide" label="Most recent billing month" sortKey="lastActivity" sort={sort} onSort={toggle} />
-              <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">
-                Status
-                <HelpTip text="While marked 'Blocked', the division is shown as restricted until it is unblocked below. Actual API access is stopped by revoking the proxy key." />
-              </th>
-              <th className="px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wide">
-                Actions
-                <HelpTip text="Block marks the division's status as blocked. Request explanation records that the division has been asked to account for an increase in usage." />
-              </th>
+              <SortableTh className="px-4 py-3.5 text-[11px] font-medium whitespace-nowrap" label="Most recent billing month" sortKey="lastActivity" sort={sort} onSort={toggle} />
+              <th className="px-4 py-3.5 text-[11px] font-medium whitespace-nowrap">Status</th>
+              <th className="px-4 py-3.5 text-[11px] font-medium whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -112,13 +102,17 @@ export default function AdminTeamTable({ teams }: { teams: AdminTeamRow[] }) {
                 key={t.id}
                 className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--surface-muted)] transition-colors"
               >
-                <td className="px-4 py-3.5 whitespace-nowrap font-medium">{t.name}</td>
+                <td className="px-4 py-3.5 font-medium">
+                  <span className="block max-w-[260px] truncate" title={t.name}>
+                    {t.name}
+                  </span>
+                </td>
                 <td className="px-4 py-3.5 text-right tabular-nums whitespace-nowrap">
                   {formatKrw(t.totalKrw)}
                 </td>
                 <td className="px-4 py-3.5 text-right tabular-nums">{t.agentCount}</td>
                 <td className="px-4 py-3.5 text-right tabular-nums">{t.projectCount}</td>
-                <td className="px-4 py-3.5 text-right tabular-nums whitespace-nowrap text-emerald-600 dark:text-emerald-400">
+                <td className="px-4 py-3.5 text-right tabular-nums whitespace-nowrap">
                   {t.estimatedSavingsKrw > 0 ? formatKrw(t.estimatedSavingsKrw) : "-"}
                 </td>
                 <td className="px-4 py-3.5 whitespace-nowrap text-[var(--text-muted)]">
@@ -126,7 +120,7 @@ export default function AdminTeamTable({ teams }: { teams: AdminTeamRow[] }) {
                 </td>
                 <td className="px-4 py-3.5 whitespace-nowrap">
                   <div className="flex flex-col gap-1">
-                    <Badge tone={t.blocked ? "danger" : "success"}>
+                    <Badge kind="status" tone={t.blocked ? "alarm" : "neutral"}>
                       {t.blocked ? "Blocked" : "Normal"}
                     </Badge>
                     {t.reasonRequestedAt && (
@@ -140,7 +134,7 @@ export default function AdminTeamTable({ teams }: { teams: AdminTeamRow[] }) {
                   <div className="flex items-center gap-2">
                     <Button
                       type="button"
-                      variant={t.blocked ? "secondary" : "danger"}
+                      variant="secondary"
                       size="sm"
                       disabled={isPending}
                       onClick={() => startTransition(() => toggleTeamBlock(t.id, !t.blocked))}

@@ -121,9 +121,9 @@ export default function AdditionalKeyRequestCard({ request }: { request: Additio
 
       <div className="flex items-center gap-2 flex-wrap">
         <Badge>{request.teamName}</Badge>
-        <span className="font-semibold text-[15px]">{request.projectName}</span>
-        <Badge tone="accent">{request.service}</Badge>
-        {request.isReissue && <Badge tone="warning">Reissue</Badge>}
+        <span className="font-medium text-[15px]">{request.projectName}</span>
+        <Badge>{request.service}</Badge>
+        {request.isReissue && <Badge kind="signal">Reissue</Badge>}
       </div>
       <p className="text-xs text-[var(--text-faint)] mt-1">
         {request.isReissue
@@ -135,8 +135,8 @@ export default function AdditionalKeyRequestCard({ request }: { request: Additio
       {done ? (
         <div className="mt-3">
           {revealedKey ? (
-            <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 flex flex-col gap-2">
-              <p className="text-xs text-emerald-600 dark:text-emerald-400">
+            <div className="rounded-lg border border-[var(--accent)]/30 bg-[var(--accent-soft)] p-3 flex flex-col gap-2">
+              <p className="text-xs text-[var(--accent)]">
                 The key has been issued. Copy it now — you can also copy it again later from the &quot;API Keys&quot; screen.
               </p>
               <div className="flex items-center gap-2">
@@ -145,7 +145,7 @@ export default function AdditionalKeyRequestCard({ request }: { request: Additio
               </div>
             </div>
           ) : (
-            <p className="text-sm text-emerald-600 dark:text-emerald-400">
+            <p className="text-sm text-[var(--accent)]">
               Done. {AUTO_ISSUES_KEY[request.service] ? "" : "Finish by registering the key on the API key management screen."}
             </p>
           )}
@@ -180,7 +180,7 @@ export default function AdditionalKeyRequestCard({ request }: { request: Additio
         </div>
       )}
 
-      {error && <p className="text-sm text-red-500 mt-2">{error}</p>}
+      {error && <p className="text-sm text-[var(--alarm)] mt-2">{error}</p>}
     </div>
   );
 }

@@ -22,7 +22,7 @@ export default async function AdminTeamApiKeysPage({ params }: { params: Promise
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h2 className="text-lg font-semibold">{team.name}</h2>
+        <h2 className="text-[18px]">{team.name}</h2>
         <p className="text-sm text-[var(--text-muted)] mt-1">
           Revoking OpenRouter keys, creating Anthropic workspaces and OpenAI projects, and registering or
           revoking directly issued keys all happen here. Everyone else uses the &quot;API Keys&quot; menu,

@@ -1,4 +1,5 @@
 import { chartColorAt } from "@/lib/chart-colors";
+import ChartTable from "@/components/ui/ChartTable";
 
 export type ProjectBarRow = {
   projectId: string;
@@ -22,19 +23,21 @@ export default function ProjectModelBars({ rows }: { rows: ProjectBarRow[] }) {
         const total = r.models.reduce((sum, m) => sum + m.usageUsd, 0) || 1;
         return (
           <div key={r.projectId}>
-            <div className="flex items-center justify-between text-sm mb-1.5">
-              <div className="flex items-center gap-2 min-w-0">
+            <div className="flex items-baseline justify-between gap-3 text-sm mb-1.5">
+              <div className="flex items-baseline gap-2 min-w-0">
                 <span className="font-medium truncate" title={r.projectName}>{r.projectName}</span>
-                <span className="text-xs text-[var(--text-faint)] shrink-0">{r.teamName}</span>
+                <span className="min-w-0 truncate text-xs text-[var(--text-faint)]" title={r.teamName}>
+                  {r.teamName}
+                </span>
                 {!r.isMeasured && (
-                  <span className="text-[10px] text-[var(--text-faint)] shrink-0">(estimated)</span>
+                  <span className="shrink-0 text-[11px] text-[var(--text-faint)]">(estimated)</span>
                 )}
               </div>
-              <span className="tabular-nums text-[var(--text-muted)] shrink-0">
+              <span className="u-meta shrink-0 whitespace-nowrap text-[var(--text-muted)]">
                 {formatUsd(total)}
               </span>
             </div>
-            <div className="h-3 rounded-full bg-[var(--surface-muted)] overflow-hidden flex">
+            <div className="h-3 rounded-full bg-[var(--surface-muted)] overflow-hidden flex gap-[2px]">
               {r.models.map((m) => (
                 <div
                   key={m.model}
@@ -61,8 +64,16 @@ export default function ProjectModelBars({ rows }: { rows: ProjectBarRow[] }) {
         );
       })}
       {rows.length === 0 && (
-        <p className="text-sm text-[var(--text-faint)]">No model usage data yet.</p>
+        <p className="text-[13px] text-[var(--text-faint)]">No model usage data yet.</p>
       )}
+
+      <ChartTable
+        caption="Model spend by project"
+        columns={["Project", "Model", "Spend"]}
+        rows={rows.flatMap((r) =>
+          r.models.map((m) => [r.projectName, m.model, formatUsd(m.usageUsd)])
+        )}
+      />
     </div>
   );
 }

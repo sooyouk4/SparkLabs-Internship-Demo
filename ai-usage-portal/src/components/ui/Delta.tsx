@@ -21,7 +21,7 @@ export default function Delta({ pct, suffix = " on the previous period" }: { pct
   return (
     <span
       className={`inline-flex items-center gap-1 text-sm font-medium tabular-nums ${
-        isFlat ? "text-[var(--text-faint)]" : isUp ? "text-[var(--up)]" : "text-[var(--down)]"
+ isFlat ? "text-[var(--text-faint)]" : "text-[var(--text-muted)]"
       }`}
     >
       {!isFlat && <Caret up={isUp} />}

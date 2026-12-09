@@ -47,7 +47,7 @@ export default function AssistantChat() {
         <div className="mb-3 w-[calc(100vw-2rem)] sm:w-[360px] h-[70vh] max-h-[480px] rounded-xl border border-[var(--border)] bg-white dark:bg-neutral-900 shadow-2xl flex flex-col overflow-hidden">
           <div className="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
             <div>
-              <div className="text-sm font-semibold">AI assistant</div>
+              <div className="text-sm font-medium">AI assistant</div>
               <div className="text-xs text-[var(--text-faint)]">
                 Model suggestions · free credits · how to use the portal
               </div>
@@ -61,7 +61,12 @@ export default function AssistantChat() {
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-3">
+          <div
+            role="log"
+            aria-live="polite"
+            aria-label="Assistant conversation"
+            className="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-3"
+          >
             {messages.length === 0 && (
               <p className="text-xs text-[var(--text-faint)]">
                 For example: &quot;Is there a cheaper model that codes well?&quot;, &quot;Do we have any
@@ -72,7 +77,7 @@ export default function AssistantChat() {
               <div
                 key={i}
                 className={`max-w-[85%] rounded-lg px-3 py-2 text-sm whitespace-pre-wrap ${
-                  m.role === "user"
+ m.role === "user"
                     ? "self-end bg-[var(--accent)] text-white hover:opacity-90 transition-opacity"
                     : "self-start bg-[var(--surface-muted)]"
                 }`}
@@ -113,10 +118,13 @@ export default function AssistantChat() {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="w-14 h-14 rounded-full bg-[var(--accent)] text-white shadow-xl flex items-center justify-center text-xl hover:scale-105 transition-transform"
-        aria-label="Open the AI assistant"
+        className="w-14 h-14 rounded-full bg-[var(--accent)] text-white shadow-[var(--shadow-md)] flex items-center justify-center hover:bg-[var(--accent-hover)]"
+        aria-expanded={open}
+        aria-label={open ? "Close the assistant" : "Open the assistant"}
       >
-        💬
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M20 14.5a2 2 0 0 1-2 2H8l-4 3.5v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2Z" />
+        </svg>
       </button>
     </div>
   );

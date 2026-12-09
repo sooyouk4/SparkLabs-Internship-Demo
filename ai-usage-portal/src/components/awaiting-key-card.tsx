@@ -59,9 +59,9 @@ export default function AwaitingKeyCard({ row }: { row: AwaitingKeyRow }) {
     <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] p-5">
       <div className="flex items-center gap-2 flex-wrap">
         <Badge>{row.teamName}</Badge>
-        <span className="font-semibold text-[15px]">{row.projectName ?? row.label}</span>
-        <Badge tone="accent">{row.service}</Badge>
-        <Badge tone="warning">Awaiting key</Badge>
+        <span className="font-medium text-[15px]">{row.projectName ?? row.label}</span>
+        <Badge>{row.service}</Badge>
+        <Badge kind="status">Awaiting key</Badge>
       </div>
       <p className="text-xs text-[var(--text-faint)] mt-1">
         The {(scope ?? "item").toLowerCase()} has been created — all that is left is to paste in the key issued from the console · created {row.createdOn}
@@ -92,7 +92,7 @@ export default function AwaitingKeyCard({ row }: { row: AwaitingKeyRow }) {
       </div>
 
       {consoleBlocked && (
-        <p className="text-xs text-amber-600 dark:text-amber-400 mt-2">
+        <p className="text-xs text-[var(--text-muted)] mt-2">
           Your browser blocked the new tab —{" "}
           <a
             href={CONSOLE_KEYS_URL[row.service]}
@@ -104,7 +104,7 @@ export default function AwaitingKeyCard({ row }: { row: AwaitingKeyRow }) {
           </a>
         </p>
       )}
-      {error && <p className="text-sm text-red-500 mt-2">{error}</p>}
+      {error && <p className="text-sm text-[var(--alarm)] mt-2">{error}</p>}
     </div>
   );
 }

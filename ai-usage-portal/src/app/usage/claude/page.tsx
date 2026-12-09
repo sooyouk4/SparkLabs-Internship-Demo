@@ -19,6 +19,7 @@ import Card from "@/components/ui/Card";
 import Badge from "@/components/ui/Badge";
 import StatCard from "@/components/ui/StatCard";
 import Button from "@/components/ui/Button";
+import FigureStrip from "@/components/ui/FigureStrip";
 
 export const dynamic = "force-dynamic";
 
@@ -103,7 +104,7 @@ export default async function ClaudeUsagePage() {
       />
       <UsageSectionTabs items={SUBSCRIPTION_SECTION_TABS} />
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <FigureStrip columns={3}>
         <StatCard
           label="Subscription cost"
           value={subscriptionCostKrw > 0 ? formatKrw(subscriptionCostKrw) : "-"}
@@ -115,11 +116,10 @@ export default async function ClaudeUsagePage() {
           sub={
             memberAnalytics
               ? memberAnalytics.idleCount > 0
-                ? <>{memberAnalytics.idleCount} people never used it</>
+                ? <>{memberAnalytics.idleCount} seats unused this period</>
                 : "All seats in use"
               : "Member analytics upload required"
           }
-          subTone={memberAnalytics && memberAnalytics.idleCount > 0 ? "danger" : undefined}
           tip="People with any activity in this period, against the total number of seats. Taken from the member analytics export, so it is measured rather than estimated."
         />
         <StatCard
@@ -128,7 +128,7 @@ export default async function ClaudeUsagePage() {
           sub={timeSaved ? <>Based on {timeSaved.month} activity</> : "Member analytics upload required"}
           tip="Adjusting the per-task durations under 'Adoption impact' below changes this figure too. The defaults are deliberately conservative."
         />
-      </div>
+      </FigureStrip>
 
       <Section
         title="Adoption impact"
@@ -171,7 +171,7 @@ export default async function ClaudeUsagePage() {
         hint="By model, by day — hover a bar to see token counts"
         source={
           claudeCodeAnalytics.month ? (
-            <Badge tone="success">Synced · {claudeCodeAnalytics.month}</Badge>
+            <Badge kind="status">Synced · {claudeCodeAnalytics.month}</Badge>
           ) : null
         }
       >

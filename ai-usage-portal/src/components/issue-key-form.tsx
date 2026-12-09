@@ -99,7 +99,7 @@ export default function IssueKeyForm({
             })}
           </select>
           {projects.length === 0 && (
-            <span className="text-xs text-red-500">
+            <span className="text-xs text-[var(--alarm)]">
               No projects registered. Register one on the Projects page first.
             </span>
           )}
@@ -123,11 +123,11 @@ export default function IssueKeyForm({
         </Button>
       </div>
 
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {error && <p className="text-sm text-[var(--alarm)]">{error}</p>}
 
       {revealedKey && (
-        <div className="rounded-md border border-emerald-500/30 bg-emerald-500/5 p-3 flex flex-col gap-2">
-          <p className="text-xs text-emerald-600 dark:text-emerald-400">
+        <div className="rounded-md border border-[var(--accent)]/30 bg-[var(--accent-soft)] p-3 flex flex-col gap-2">
+          <p className="text-xs text-[var(--accent)]">
             The key has been issued. Copy it now using the button below. Administrators can also copy it
             again later from the copy button beside it in the list.
           </p>

@@ -19,7 +19,7 @@ export function UsageSection({
   return (
     <section className="flex flex-col gap-2">
       <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-        <h2 className="flex items-center gap-1 text-sm font-medium text-[var(--text-strong)]">
+        <h2 className="flex items-center text-sm font-medium text-[var(--text-strong)]">
           {title}
           {tip && <HelpTip text={tip} />}
         </h2>
@@ -33,7 +33,7 @@ export function UsageSection({
 
 export function SyncBadge({ label }: { label: ReactNode }) {
   return (
-    <Badge tone="success">
+    <Badge kind="status">
       Synced{label ? <> · {label}</> : null}
     </Badge>
   );

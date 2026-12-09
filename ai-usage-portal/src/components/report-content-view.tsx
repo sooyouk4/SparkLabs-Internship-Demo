@@ -15,7 +15,7 @@ function parse(content: string): ReportContent | null {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--text-faint)] mb-1.5">
+      <h3 className="text-xs font-medium text-[var(--text-faint)] mb-1.5">
         {title}
       </h3>
       {children}
@@ -66,13 +66,13 @@ export default function ReportContentView({ content, compact = false }: { conten
 
       {parsed.suggestions?.length > 0 && (
         <Section title="Suggestions">
-          <BulletList items={parsed.suggestions} accent="var(--down)" />
+          <BulletList items={parsed.suggestions} accent="var(--text-faint)" />
         </Section>
       )}
 
       {parsed.nextChecks?.length > 0 && (
         <Section title="To check next time">
-          <BulletList items={parsed.nextChecks} accent="var(--accent)" />
+          <BulletList items={parsed.nextChecks} accent="var(--text-faint)" />
         </Section>
       )}
     </div>

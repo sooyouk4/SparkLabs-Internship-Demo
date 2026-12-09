@@ -75,13 +75,13 @@ export default function ClaudeUsageUploadForm() {
       </Card>
 
       {error && (
-        <div className="rounded-2xl border border-red-500/30 bg-red-500/5 dark:bg-red-500/10 p-4 text-sm text-red-600 dark:text-red-400">
+        <div className="rounded-2xl border border-[var(--alarm)]/35 bg-[var(--alarm-soft)] dark:bg-[var(--alarm-soft)] p-4 text-sm text-[var(--alarm)]">
           {error}
         </div>
       )}
 
       {result && (
-        <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 dark:bg-emerald-500/10 p-4 text-sm text-emerald-700 dark:text-emerald-400">
+        <div className="rounded-2xl border border-[var(--accent)]/30 bg-[var(--accent-soft)] dark:bg-[var(--accent-soft)] p-4 text-sm text-[var(--accent)]">
           {result.month} saved — {result.inserted} rows. You can see it under the subscription tabs on the Usage screens.
         </div>
       )}

@@ -1,7 +1,16 @@
 import type { ReactNode } from "react";
-import Card from "@/components/ui/Card";
 import HelpTip from "@/components/help-tip";
 
+/**
+ * One figure inside a {@link FigureStrip}: a label, the number, and a change
+ * that says what it is measured against.
+ *
+ * It no longer draws its own card. The strip owns the surface and the
+ * hairlines, so a cell is just padding — which is what lets four of them sit in
+ * a row without reading as four separate panels. Nothing decorative goes in
+ * here: no sparkline, no icon, no mini bar. A figure that needs a chart to be
+ * understood belongs in the page's chart.
+ */
 export default function StatCard({
   label,
   value,
@@ -11,32 +20,33 @@ export default function StatCard({
 }: {
   label: string;
   value: ReactNode;
+  /** The change, and what it compares to — e.g. "+1% vs last month". */
   sub?: ReactNode;
   tip?: ReactNode;
-  subTone?: "success" | "danger";
+  subTone?: "accent" | "alarm";
 }) {
   return (
-    <Card>
-      <div className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--text-faint)]">
+    <div className="bg-[var(--surface)] px-5 py-4">
+      <div className="flex items-center text-[12px] text-[var(--text-faint)]">
         <span>{label}</span>
         {tip && <HelpTip text={tip} />}
       </div>
-      <div className="text-[28px] leading-none font-semibold tracking-[-0.025em] tabular-nums mt-2.5 text-[var(--text-strong)]">
-        {value}
-      </div>
+      {/* Standalone figures keep proportional digits; only columns that have to
+          line up get tabular ones. */}
+      <div className="u-figure text-[22px] leading-none mt-2 text-[var(--text-strong)]">{value}</div>
       {sub && (
         <div
-          className={`text-xs mt-2 ${
-            subTone === "danger"
-              ? "text-[var(--up)] font-medium"
-              : subTone === "success"
-                ? "text-[var(--down)] font-medium"
+          className={`text-[12px] mt-2 ${
+            subTone === "alarm"
+              ? "text-[var(--alarm)]"
+              : subTone === "accent"
+                ? "text-[var(--accent)]"
                 : "text-[var(--text-muted)]"
           }`}
         >
           {sub}
         </div>
       )}
-    </Card>
+    </div>
   );
 }

@@ -36,7 +36,7 @@ export default function ApiKeyTabs({
             type="button"
             onClick={() => setTab(t.key)}
             className={`px-3 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${
-              tab === t.key
+ tab === t.key
                 ? "border-[var(--accent)] text-[var(--accent)]"
                 : "border-transparent text-[var(--text-muted)] hover:text-black dark:hover:text-white"
             }`}

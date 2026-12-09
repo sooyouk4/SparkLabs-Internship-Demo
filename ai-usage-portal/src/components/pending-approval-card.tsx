@@ -10,6 +10,7 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import { CONSOLE_KEYS_URL, GCP_BILLING_URL } from "@/lib/console-urls";
+import { formatDateTime } from "@/lib/format-datetime";
 
 export type PendingProject = {
   id: string;
@@ -113,15 +114,15 @@ export default function PendingApprovalCard({ project }: { project: PendingProje
       />
       <div className="flex items-center gap-2 flex-wrap">
         <Badge>{project.teamName}</Badge>
-        <span className="font-semibold text-[15px]">{project.name}</span>
+        <span className="font-medium text-[15px]">{project.name}</span>
       </div>
       <p className="text-xs text-[var(--text-faint)] mt-1">
-        Owner: {project.ownerName} · {project.ownerEmail} · registered {new Date(project.createdAt).toLocaleString("en-US")}
+        Owner: {project.ownerName} · {project.ownerEmail} · registered {formatDateTime(project.createdAt)}
       </p>
       <p className="text-sm text-[var(--text-muted)] mt-1.5">{project.description}</p>
       {project.aiAdvisoryNote && (
         <div className="mt-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2.5">
-          <div className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--text-faint)] mb-1">
+          <div className="text-[11px] font-medium text-[var(--text-faint)] mb-1">
             Advisory note
           </div>
           <p className="text-xs leading-relaxed text-[var(--text-muted)]">{project.aiAdvisoryNote}</p>
@@ -129,10 +130,10 @@ export default function PendingApprovalCard({ project }: { project: PendingProje
       )}
 
       {done ? (
-        <div className="mt-3 rounded-md border border-emerald-500/30 bg-emerald-500/5 p-3 flex flex-col gap-2">
+        <div className="mt-3 rounded-md border border-[var(--accent)]/30 bg-[var(--accent-soft)] p-3 flex flex-col gap-2">
           {revealedKey ? (
             <>
-              <p className="text-xs text-emerald-600 dark:text-emerald-400">
+              <p className="text-xs text-[var(--accent)]">
                 Approved and an OpenRouter key issued. Pass the key below to the owner — it can be copied again at any time from the API key list.
               </p>
               <div className="flex items-center gap-2">
@@ -141,7 +142,7 @@ export default function PendingApprovalCard({ project }: { project: PendingProje
               </div>
             </>
           ) : (
-            <p className="text-xs text-emerald-600 dark:text-emerald-400">
+            <p className="text-xs text-[var(--accent)]">
               Approved. The requested workspace or project is being created — check the API key management screen.
             </p>
           )}
@@ -209,9 +210,9 @@ export default function PendingApprovalCard({ project }: { project: PendingProje
         open={showApprovedModal}
         onClose={() => setShowApprovedModal(false)}
         dismissible={false}
-        borderClassName="border-emerald-500/30"
+        borderClassName="border-[var(--accent)]/30"
       >
-        <h3 className="text-base font-semibold tracking-[-0.01em] text-emerald-700 dark:text-emerald-400">
+        <h3 className="text-base font-medium tracking-[-0.01em] text-[var(--accent)]">
           &quot;{project.name}&quot; approved
         </h3>
         <p className="text-sm text-[var(--text-strong)] leading-relaxed">
@@ -235,9 +236,9 @@ export default function PendingApprovalCard({ project }: { project: PendingProje
         open={showBalanceCheck}
         onClose={() => setShowBalanceCheck(false)}
         dismissible={false}
-        borderClassName="border-amber-500/30"
+        borderClassName="border-[var(--border-strong)]"
       >
-        <h3 className="text-base font-semibold tracking-[-0.01em] text-amber-700 dark:text-amber-400">
+        <h3 className="text-base font-medium tracking-[-0.01em] text-[var(--text-muted)]">
           Please check the balance first
         </h3>
         <p className="text-sm text-[var(--text-strong)] leading-relaxed">
@@ -280,16 +281,16 @@ export default function PendingApprovalCard({ project }: { project: PendingProje
         open={insufficientFunds !== null}
         onClose={() => setInsufficientFunds(null)}
         dismissible={false}
-        borderClassName="border-amber-500/30"
+        borderClassName="border-[var(--border-strong)]"
       >
         {insufficientFunds && (
           <>
-            <h3 className="text-base font-semibold tracking-[-0.01em] text-amber-700 dark:text-amber-400">
+            <h3 className="text-base font-medium tracking-[-0.01em] text-[var(--text-muted)]">
               Not enough {insufficientFunds.service} credit
             </h3>
             <p className="text-sm text-[var(--text-strong)] leading-relaxed">
-              The remaining balance of <span className="font-semibold">${insufficientFunds.remainingUsd.toFixed(2)}</span> is below the requested limit of{" "}
-              <span className="font-semibold">${insufficientFunds.requestedUsd.toFixed(2)}</span>.
+              The remaining balance of <span className="font-medium">${insufficientFunds.remainingUsd.toFixed(2)}</span> is below the requested limit of{" "}
+              <span className="font-medium">${insufficientFunds.requestedUsd.toFixed(2)}</span>.
               Top up the account, then approve again.
             </p>
             <ExternalOpenFallback
@@ -317,7 +318,7 @@ export default function PendingApprovalCard({ project }: { project: PendingProje
         onDone={() => setShowGeminiCheck(false)}
       />
 
-      {error && !insufficientFunds && <p className="text-sm text-red-500 mt-2">{error}</p>}
+      {error && !insufficientFunds && <p className="text-sm text-[var(--alarm)] mt-2">{error}</p>}
     </div>
   );
 }
