@@ -879,7 +879,6 @@ export function buildSeedData(): Record<string, Row[]> {
     { id: "acct-001", provider: "anthropic", kind: "admin_cost", label: "Core Platform Account", secret_value: "demo-anthropic-admin-core", created_by: ADMIN_EMAIL, created_at: iso(YEAR, MONTH - 9, 3) },
     { id: "acct-002", provider: "anthropic", kind: "admin_cost", label: "Promotional Credits", secret_value: "demo-anthropic-admin-promo", created_by: ADMIN_EMAIL, created_at: iso(YEAR, MONTH - 5, 17) },
     { id: "acct-003", provider: "openai", kind: "admin_cost", label: "Primary Account", secret_value: "demo-openai-admin-primary", created_by: ADMIN_EMAIL, created_at: iso(YEAR, MONTH - 9, 3) },
-    { id: "acct-004", provider: "openai", kind: "chat", label: "Portal assistant", secret_value: "demo-openai-chat", created_by: ADMIN_EMAIL, created_at: iso(YEAR, MONTH - 7, 21) },
     { id: "acct-005", provider: "openrouter", kind: "provisioning", label: "Proxy key provisioning", secret_value: "demo-openrouter-provisioning", created_by: ADMIN_EMAIL, created_at: iso(YEAR, MONTH - 10, 8) },
     { id: "acct-006", provider: "openrouter", kind: "usage_key", label: "Account usage", secret_value: "demo-openrouter-usage", created_by: ADMIN_EMAIL, created_at: iso(YEAR, MONTH - 10, 8) },
     { id: "acct-007", provider: "gemini", kind: "llm", label: "Monthly report writer", secret_value: "demo-gemini-llm", created_by: ADMIN_EMAIL, created_at: iso(YEAR, MONTH - 4, 2) },

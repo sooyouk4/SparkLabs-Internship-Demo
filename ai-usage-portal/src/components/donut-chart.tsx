@@ -190,7 +190,8 @@ export default function DonutChart({
                 style={{
                   transformOrigin: "center",
                   strokeDasharray: `${s.dash} ${CIRCUMFERENCE - s.dash}`,
-                  transition: "stroke-dasharray 0.6s ease-out, stroke-width 0.15s ease-out, opacity 0.15s ease-out",
+                  transition:
+                      "stroke-dasharray 280ms var(--ease-out), stroke-width 150ms var(--ease-out), opacity 150ms var(--ease-out)",
                 }}
               />
             ))

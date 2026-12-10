@@ -17,7 +17,7 @@ export const DEFAULT_GUIDE = `[At a glance]
 2. Once Business Support approves it you will get an email — then copy your division's key from "API Keys".
 3. If you cannot wait for approval, use "Emergency issue" on the "API Keys" screen. You only need to give a reason.
 4. For tools you simply sign in to, such as Claude Pro/Max, see the section below.
-5. If you are not sure what to use, ask the AI assistant in the bottom-right corner.
+5. If you are not sure what to use, open "Quick answers" in the bottom-right corner.
 
 [Claude (Pro/Max, web and desktop)]
 - Access: sign in at claude.ai with the company account you were invited on.

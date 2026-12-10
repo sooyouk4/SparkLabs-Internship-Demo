@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
@@ -80,6 +81,12 @@ export default async function DashboardPage() {
 
   const forecastUsd = (usageTotal / daysElapsed) * daysInMonth;
 
+  // The provider consoles are the billing source of truth; `usage_logs` is
+  // what the portal has managed to record. The difference is the part of the
+  // bill the portal cannot yet attribute to a division or project.
+  const providerTotal = companyModels.costByPlatform.reduce((sum, p) => sum + p.value, 0);
+  const providerGap = providerTotal - usageTotal;
+
   const dailyUsageUsd: number[] = [];
   for (let d = new Date(monthStart); d <= now; d = new Date(d.getTime() + 86400000)) {
     const dayEnd = new Date(d.getTime() + 86400000);
@@ -114,6 +121,9 @@ export default async function DashboardPage() {
   const period = `${monthStart.getUTCFullYear()}-${String(monthStart.getUTCMonth() + 1).padStart(2, "0")}`;
 
   const topTeams = teamSpend.teams.slice(0, 5);
+  const teamUsageTotal = teamSpend.teams.reduce((sum, t) => sum + t.usageUsd, 0);
+  // A key with no division on it is billed to the company but lands on nobody.
+  const unattributedUsd = providerTotal - teamUsageTotal;
   const teamBarValue = (t: (typeof topTeams)[number]) => t.combinedKrw ?? t.usageUsd;
   const teamBarMax = Math.max(...topTeams.map(teamBarValue), 1);
 
@@ -267,7 +277,6 @@ export default async function DashboardPage() {
                 ? "Comparison baseline"
                 : "No data"
           }
-          subTone={missingCostPrev.length > 0 ? "alarm" : undefined}
         />
         <StatCard
           label="Time saved this month"
@@ -280,18 +289,25 @@ export default async function DashboardPage() {
         <Card>
           <div className="flex items-center mb-4">
             <h3 className="text-md font-medium text-[var(--text-strong)]">
-              Top 5 divisions by spend, this month
+              Top 5 divisions by spend
             </h3>
             <HelpTip
+              label="divisions by spend"
               text={
                 <>
-                  APIs are billed in dollars and subscriptions on a corporate card in won, so the currencies
-                  differ. Each is shown as billed; the combined figure in brackets is an estimate converted at
-                  a reference rate ({describeFxRate(teamSpend.fx)}) and may differ from the actual statement.
+                  API spend is read from the provider consoles for this month to date and attributed by the
+                  division recorded on each key, so it counts the same records as &quot;API spend by
+                  platform&quot; below, minus anything on a key with no division. APIs are billed in dollars
+                  and subscriptions on a corporate card in won, so the currencies differ. Each is shown as
+                  billed; the combined figure in brackets is an estimate converted at a reference rate (
+                  {describeFxRate(teamSpend.fx)}) and may differ from the actual statement.
                 </>
               }
             />
           </div>
+          <p className="text-2xs text-[var(--text-faint)] -mt-3 mb-4">
+            Provider consoles and the corporate card · {period} to date
+          </p>
           {topTeams.length > 0 ? (
             <div className="flex flex-col gap-3.5">
               {topTeams.map((t) => (
@@ -317,8 +333,12 @@ export default async function DashboardPage() {
                   </div>
                   <div className="h-1.5 rounded-full bg-[var(--surface-muted)] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-500"
-                      style={{ width: `${Math.max((teamBarValue(t) / teamBarMax) * 100, 2)}%` }}
+                      className="u-bar-fill h-full w-full rounded-full bg-[var(--accent)]"
+                      style={
+                        {
+                          "--v": Math.max(teamBarValue(t) / teamBarMax, 0.02),
+                        } as CSSProperties
+                      }
                     />
                   </div>
                 </div>
@@ -326,6 +346,21 @@ export default async function DashboardPage() {
             </div>
           ) : (
             <p className="text-sm text-[var(--text-faint)]">No division usage data yet.</p>
+          )}
+          {topTeams.length > 0 && (
+            <p className="text-2xs text-[var(--text-muted)] mt-4 pt-3 border-t border-[var(--border)]">
+              Top {topTeams.length} of {teamSpend.teams.length} divisions ·{" "}
+              {formatUsd(teamUsageTotal)} in API spend across all of them
+              {unattributedUsd > 0.01 && (
+                <>
+                  {" · "}
+                  {formatUsd(unattributedUsd)} more on keys with no division recorded,{" "}
+                  <Link href="/admin/api-keys" className="text-[var(--accent)] hover:underline">
+                    which need assigning
+                  </Link>
+                </>
+              )}
+            </p>
           )}
         </Card>
 
@@ -335,8 +370,14 @@ export default async function DashboardPage() {
         <Card className="flex flex-col">
           <h3 className="flex items-center text-md font-medium text-[var(--text-strong)] mb-4">
             <span>API spend by platform</span>
-            <HelpTip text="OpenRouter (last 30 days), Anthropic workspaces (this month) and OpenAI (this month), combined at the platform level. The breakdown by individual model is on the Usage screens in the sidebar." />
+            <HelpTip
+              label="API spend by platform"
+              text="Read from the provider consoles for this month to date — OpenRouter proxy keys, the tracked Anthropic workspaces and OpenAI — and combined at the platform level. This is the billed amount, so it does not have to match the figure above, which counts only what the portal has recorded. The breakdown by individual model is on the Usage screens in the sidebar."
+            />
           </h3>
+          <p className="text-2xs text-[var(--text-faint)] -mt-2.5 mb-4">
+            Provider consoles · {period} to date
+          </p>
           <div className="flex-1 flex items-center justify-center">
             {companyModels.costByPlatform.length > 0 ? (
               <DonutChart data={companyModels.costByPlatform} format="usd" shape="bars" />
@@ -344,6 +385,25 @@ export default async function DashboardPage() {
               <p className="text-sm text-[var(--text-faint)]">No API usage data yet.</p>
             )}
           </div>
+          {companyModels.costByPlatform.length > 0 && (
+            <p className="text-2xs text-[var(--text-muted)] mt-4 pt-3 border-t border-[var(--border)]">
+              Provider consoles {formatUsd(providerTotal)} · portal records{" "}
+              {formatUsd(usageTotal)} ·{" "}
+              {Math.abs(providerGap) < 0.01 ? (
+                <span>the two agree</span>
+              ) : providerGap > 0 ? (
+                <span>
+                  {formatUsd(providerGap)} billed by a provider but not yet recorded here, so spend
+                  by division is understated
+                </span>
+              ) : (
+                <span>
+                  {formatUsd(-providerGap)} recorded here that no provider has billed — check for a
+                  duplicated import
+                </span>
+              )}
+            </p>
+          )}
           {companyModels.openAiUnavailable && (
             <p className="text-xs text-[var(--text-faint)] mt-3">
               OpenAI spend could not be loaded, so it is missing from this chart.

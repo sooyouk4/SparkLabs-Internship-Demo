@@ -47,7 +47,7 @@ export default function AssistantChat() {
         <div className="mb-3 w-[calc(100vw-2rem)] sm:w-[360px] h-[70vh] max-h-[480px] rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl flex flex-col overflow-hidden">
           <div className="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
             <div>
-              <div className="text-sm font-medium">AI assistant</div>
+              <div className="text-sm font-medium">Quick answers</div>
               <div className="text-xs text-[var(--text-faint)]">
                 Model suggestions · free credits · how to use the portal
               </div>
@@ -64,14 +64,21 @@ export default function AssistantChat() {
           <div
             role="log"
             aria-live="polite"
-            aria-label="Assistant conversation"
+            aria-label="Quick answers conversation"
             className="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-3"
           >
             {messages.length === 0 && (
-              <p className="text-xs text-[var(--text-faint)]">
-                For example: &quot;Is there a cheaper model that codes well?&quot;, &quot;Do we have any
-                free API credits?&quot;, &quot;How do I get a proxy key?&quot;
-              </p>
+              <div className="flex flex-col gap-2 text-xs text-[var(--text-faint)]">
+                <p>
+                  Answers are looked up in this portal&apos;s own price list, credit balances and
+                  guide pages and matched to your question. No model is called and nothing you
+                  type leaves the portal.
+                </p>
+                <p>
+                  For example: &quot;Is there a cheaper model that codes well?&quot;, &quot;Do we
+                  have any free API credits?&quot;, &quot;How do I get a proxy key?&quot;
+                </p>
+              </div>
             )}
             {messages.map((m, i) => (
               <div
@@ -87,7 +94,7 @@ export default function AssistantChat() {
             ))}
             {loading && (
               <div className="self-start text-xs text-[var(--text-faint)]">
-                Thinking…
+                Looking it up…
               </div>
             )}
             <div ref={bottomRef} />
@@ -120,7 +127,7 @@ export default function AssistantChat() {
         onClick={() => setOpen((o) => !o)}
         className="w-14 h-14 rounded-full bg-[var(--accent)] text-white shadow-[var(--shadow-md)] flex items-center justify-center hover:bg-[var(--accent-hover)]"
         aria-expanded={open}
-        aria-label={open ? "Close the assistant" : "Open the assistant"}
+        aria-label={open ? "Close quick answers" : "Open quick answers"}
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M20 14.5a2 2 0 0 1-2 2H8l-4 3.5v-14a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2Z" />

@@ -15,6 +15,7 @@ export default function HelpTip({ text, label }: { text: ReactNode; label?: stri
   const iconRef = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
   const [warm, setWarm] = useState(false);
+  const noteRef = useRef<HTMLSpanElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const timer = useRef<number | null>(null);
   const noteId = useId();
@@ -56,16 +57,29 @@ export default function HelpTip({ text, label }: { text: ReactNode; label?: stri
     if (!open || !iconRef.current) return;
     const rect = iconRef.current.getBoundingClientRect();
 
-    const estimatedHeight = 70;
+    // The note's height depends on how long the text is, so it is measured
+    // once it exists rather than assumed. On the first pass the note has not
+    // rendered yet; the effect runs again with `pos` set and corrects it.
+    const height = noteRef.current?.offsetHeight ?? 0;
+    const width = noteRef.current?.offsetWidth ?? TOOLTIP_WIDTH;
+
     const spaceRight = window.innerWidth - rect.right;
-    const openLeft = spaceRight < TOOLTIP_WIDTH + MARGIN * 2;
-    const left = openLeft ? rect.left - TOOLTIP_WIDTH - MARGIN : rect.right + MARGIN;
+    const openLeft = spaceRight < width + MARGIN * 2;
+    const rawLeft = openLeft ? rect.left - width - MARGIN : rect.right + MARGIN;
+    const left = Math.min(
+      Math.max(rawLeft, MARGIN),
+      Math.max(MARGIN, window.innerWidth - width - MARGIN)
+    );
 
-    const centerTop = rect.top + rect.height / 2 - estimatedHeight / 2;
-    const top = Math.min(Math.max(centerTop, MARGIN), window.innerHeight - estimatedHeight - MARGIN);
+    const centerTop = rect.top + rect.height / 2 - height / 2;
+    const top = Math.min(
+      Math.max(centerTop, MARGIN),
+      Math.max(MARGIN, window.innerHeight - height - MARGIN)
+    );
 
+    if (pos && Math.abs(pos.top - top) < 1 && Math.abs(pos.left - left) < 1) return;
     setPos({ top, left });
-  }, [open]);
+  }, [open, pos]);
 
   return (
     <span
@@ -86,14 +100,15 @@ export default function HelpTip({ text, label }: { text: ReactNode; label?: stri
       >
         ?
       </button>
-      {open && pos && (
+      {open && (
         <span
           id={noteId}
           role="tooltip"
-          className={`fixed pointer-events-none w-64 max-w-[80vw] rounded-lg bg-[var(--text-strong)] text-[var(--surface)] text-xs font-normal tracking-normal px-3 py-2 leading-relaxed shadow-[var(--shadow-lg)] z-30 ${
+          ref={noteRef}
+          className={`fixed pointer-events-none w-64 max-w-[80vw] whitespace-normal break-words text-left normal-case rounded-lg bg-[var(--text-strong)] text-[var(--surface)] text-xs font-normal tracking-normal px-3 py-2 leading-relaxed shadow-[var(--shadow-lg)] z-30 ${
             warm ? "" : "u-tip-in"
           }`}
-          style={{ top: pos.top, left: pos.left }}
+          style={{ top: pos?.top ?? 0, left: pos?.left ?? 0, visibility: pos ? "visible" : "hidden" }}
         >
           {text}
         </span>

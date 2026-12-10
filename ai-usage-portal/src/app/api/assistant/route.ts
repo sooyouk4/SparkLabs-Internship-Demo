@@ -5,12 +5,13 @@ import { DEFAULT_GUIDE } from "@/lib/guide-content";
 import { fetchOpenRouterModelCatalog } from "@/lib/openrouter";
 import { simulateLatency } from "@/lib/demo-latency";
 
-// Portal assistant.
+// Quick answers.
 //
 // The original portal assembled the guide, the current free-credit balances and
 // a live model price list into a system prompt and sent it to a hosted model.
 // This build answers from exactly the same local material, matched by intent,
-// so the chat panel behaves the same way without any outbound request.
+// so the panel behaves the same way without any outbound request. Because no
+// model is called here, the panel says so and there is no key slot for one.
 
 type Context = {
   guide: string;
