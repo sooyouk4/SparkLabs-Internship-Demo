@@ -112,6 +112,20 @@ count at one.
 and serve this, and will hit the state problem above. Use one only if the
 resets are acceptable.
 
+On **Vercel specifically**, `next.config.ts` turns the container settings off
+by itself. Vercel builds into its own output format and does the file tracing
+itself; `output: "standalone"` makes Next write the server's `package.json`
+into `.next/standalone/` instead, and the Vercel builder then fails with
+
+```
+ENOENT: no such file or directory, lstat '/vercel/build/.next/package.json'
+```
+
+The config checks `process.env.VERCEL`, which Vercel sets in every build, and
+applies `output` and `outputFileTracingRoot` only when it is absent. The
+`criteria/**` tracing stays on everywhere, because the app reads those files
+at runtime on any host. Nothing needs to be set in the Vercel dashboard.
+
 ---
 
 ## Two things that will bite
