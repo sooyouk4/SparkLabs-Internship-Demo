@@ -39,7 +39,7 @@ function inline(text: string, keyPrefix: string): ReactNode[] {
       out.push(
         <code
           key={`${keyPrefix}-c${i}`}
-          className="rounded bg-ink-100 px-1 py-px font-mono text-[12px] text-ink-700"
+          className="rounded bg-ink-100 px-1 py-px text-[12px] text-ink-700"
         >
           {m[2]}
         </code>,
@@ -88,7 +88,7 @@ export function Markdown({ text }: { text: string }) {
       out.push(
         <pre
           key={key++}
-          className="thin-scroll overflow-x-auto rounded-lg border border-ink-200 bg-ink-50 px-3.5 py-3 font-mono text-[12px] leading-relaxed text-ink-700"
+          className="thin-scroll overflow-x-auto rounded-lg border border-ink-200 bg-ink-50 px-3.5 py-3 text-[12px] leading-relaxed text-ink-700"
         >
           {body.join("\n")}
         </pre>,

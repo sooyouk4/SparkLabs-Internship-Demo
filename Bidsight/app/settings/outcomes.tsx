@@ -18,7 +18,7 @@ export default function Outcomes({
   const cal = calibrate(rows, ourNames);
 
   return (
-    <section className="border-y border-ink-200 bg-surface px-6 py-5">
+    <section className="panel px-6 py-5">
       <h2 className="text-[13px] font-medium text-ink-900">
         What the past results say about the rubric
         <span className="ml-1.5 font-medium text-ink-500">
@@ -37,7 +37,7 @@ export default function Outcomes({
                 className="min-w-[150px] flex-1 rounded-lg border border-ink-200 px-3 py-2.5"
               >
                 <div className="text-[12px] font-semibold text-ink-500">{b.grade}</div>
-                <div className="tnum mt-0.5 text-[18px] font-semibold text-ink-900">
+                <div className="tnum mt-0.5 text-[20px] font-semibold text-ink-900">
                   {b.winRate === null ? (
                     <span className="text-ink-500">—</span>
                   ) : (

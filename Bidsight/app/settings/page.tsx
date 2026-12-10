@@ -96,14 +96,14 @@ export default async function SettingsPage() {
       section, so scrolling past that section unstuck it and the header
       vanished — sticky only holds within its own parent.
     */
-    <div className="min-h-screen bg-ink-50">
+    <div className="min-h-screen">
       <PageHeader title="Settings" subtitle={SUBTITLE} />
       {/*
         One continuous flow at full width. Side margins would trap a long
         keyword list and a rubric in a narrow column — this screen is scanned
         and edited, not read, so wider is better.
       */}
-      <main id="main" tabIndex={-1} className="space-y-5 pb-24 pt-5">
+      <main id="main" tabIndex={-1} className="space-y-5 px-6 pb-24 pt-5">
         <Outcomes rows={outcomes} ourNames={[tenant.name]} />
         <KeywordSettings initial={keywords} />
         <DocumentSettings

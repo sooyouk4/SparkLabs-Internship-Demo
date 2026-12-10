@@ -104,7 +104,7 @@ export default function KeywordSettings({ initial }: { initial: KeywordWithStats
     rules instead — rounded corners without side margins read as clipped.
     Padding keeps the text off the edge.
   */
-  const band = "border-y border-ink-200 bg-surface px-6 py-5";
+  const band = "panel px-6 py-5";
 
   return (
     <div className="space-y-5">
@@ -228,17 +228,17 @@ function TierGroup({
 }) {
   return (
     <section>
-      <h2 className="px-6 text-[13px] font-medium text-ink-900">
+      <h2 className="px-1 text-[13px] font-medium text-ink-900">
         {title} <span className="tnum font-medium text-ink-500">{keywords.length}</span>
       </h2>
-      <p className="prose-body mb-2.5 mt-1 px-6 text-[12px] text-ink-500">{help}</p>
+      <p className="prose-body mb-2.5 mt-1 px-1 text-[12px] text-ink-500">{help}</p>
 
       {keywords.length === 0 ? (
-        <p className="border-y border-ink-200 bg-surface px-6 py-5 text-[13px] text-ink-500">
+        <p className="panel px-6 py-5 text-[13px] text-ink-500">
           None yet.
         </p>
       ) : (
-        <ul className="divide-y divide-ink-100 border-y border-ink-200 bg-surface">
+        <ul className="divide-y divide-ink-100 panel">
           {keywords.map((k) => (
             <li
               key={k.term}

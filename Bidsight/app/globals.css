@@ -3,38 +3,19 @@
 /* ══════════════════════════════════════════════════════════════════════
    Type
 
-   Three families, self-hosted from `public/fonts/` with their SIL OFL
-   licences beside them. Self-hosting is what makes a web font possible here
+   One family, Inter, self-hosted from `public/fonts/` with its SIL OFL
+   licence beside it. Self-hosting is what makes a web font possible here
    at all: `next/font/google` fetches at build time, so the demo could not be
    built offline — these files are in the repository, so `npm install &&
    npm run dev` still needs no network.
 
-   | Role    | Family     | Used for                                  |
-   | ------- | ---------- | ----------------------------------------- |
-   | Display | Geist      | Headings and the figures people compare   |
-   | Body    | Inter      | Everything else                           |
-   | Meta    | Geist Mono | Counts, tender references, keyboard hints |
+   One scale for every size on screen: 11 · 12 · 13 · 14 · 16 · 20 · 28 · 34.
+   Three weights: 400 to read, 500 for emphasis, 600 for headings and figures.
 
    Inter is split by `unicode-range` so a buying authority written in
    Vietnamese or Central European script renders in the same face rather than
    dropping to the system fallback mid-row.
    ══════════════════════════════════════════════════════════════════════ */
-
-@font-face {
-  font-family: "Geist";
-  src: url("/fonts/Geist-Variable.woff2") format("woff2-variations");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Geist Mono";
-  src: url("/fonts/GeistMono-Variable.woff2") format("woff2-variations");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
 
 @font-face {
   font-family: "Inter";
@@ -106,8 +87,10 @@
    ══════════════════════════════════════════════════════════════════════ */
 @theme {
   --font-sans:
-    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, "Helvetica Neue", Arial, sans-serif;
+    "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: var(--font-sans);
 
   /* ── ink: structure ────────────────────────────────────────
      A slightly cool slate. The gap between 300 and 400 is deliberately wide so
@@ -179,7 +162,7 @@
      interface has to exist in two themes. A card surface is a role, not a
      colour: one step above the page, whichever way round the page is. */
   --color-surface: #ffffff;
-  --color-page: #f4f5f7;
+  --color-page: #eef0f4;
 
   /* The mark. Fixed in both themes — a logo that inverts is a different logo,
      and in dark the ink tile became a white square. */
@@ -197,8 +180,11 @@
     0 1px 2px rgba(18, 22, 29, 0.04), 0 8px 24px -8px rgba(18, 22, 29, 0.12);
   --shadow-pop: 0 8px 30px rgba(18, 22, 29, 0.12);
   --shadow-overlay: 0 8px 30px rgba(18, 22, 29, 0.28);
+  /* Panels: soft depth on light, a hairline on dark. */
+  --shadow-panel: 0 1px 2px rgba(17, 24, 39, 0.04), 0 6px 20px -8px rgba(17, 24, 39, 0.08);
+  --color-panel-edge: transparent;
 
-  --radius-card: 14px;
+  --radius-card: 16px;
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -226,9 +212,11 @@
     --color-ink-800: #e3e8ee;
     --color-ink-900: #f3f6f9;
 
-    --color-surface: #141921;
-    --color-page: #0e1218;
-    --color-on-solid: #0e1218;
+    --color-surface: #161920;
+    --color-page: #0c0e13;
+    --color-on-solid: #0c0e13;
+    --color-panel-edge: #252a33;
+    --shadow-panel: none;
 
     /* 600 is the accent on a dark surface and has to carry it; 700 is the
        accent used as text, so it is lighter still. */
@@ -312,34 +300,31 @@ body {
 }
 
 /* ── Headings ──────────────────────────────────────────────
-   Geist at 560: heavier than body without going to a weight that shouts.
-   The negative tracking is for display sizes only — small text reads by being
-   a little looser, never tighter. */
+   600, the heaviest weight in the app. Tracking tightens only at 20px and
+   up — small text never gets negative tracking. */
 h1,
 h2,
 h3,
 .display {
-  font-family: var(--font-display);
-  font-weight: 560;
-  letter-spacing: -0.014em;
-}
-
-/* Figures people compare down a column: the same display face, so a score
-   does not change shape between the ring and the table. */
-.figure {
-  font-family: var(--font-display);
-  font-weight: 560;
-  letter-spacing: -0.012em;
-}
-
-.tight {
-  letter-spacing: -0.012em;
-}
-
-/* Small text never gets negative tracking, whatever it sits inside. */
-.text-\[12px\],
-.text-\[13px\] {
+  font-weight: 600;
   letter-spacing: 0;
+}
+.figure {
+  font-weight: 600;
+}
+.text-\[20px\],
+.text-\[28px\],
+.text-\[34px\] {
+  letter-spacing: -0.02em;
+}
+
+/* One panel style everywhere: 16px radius, soft depth on light, a hairline
+   on dark. */
+.panel {
+  border-radius: 16px;
+  border: 1px solid var(--color-panel-edge);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
 }
 
 /* Body prose. Rationale paragraphs are read, not scanned, so the leading is
@@ -523,7 +508,6 @@ input[type="range"] {
 /* Keyboard-shortcut hints. Nothing on this screen goes below 12px — small text
    reads by being bigger, not by being tighter. */
 .micro {
-  font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0;
 }

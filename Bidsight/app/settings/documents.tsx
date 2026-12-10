@@ -97,17 +97,17 @@ export default function DocumentSettings({
   }
 
   return (
-    <section className="border-t border-ink-100 pt-8">
-      <h2 className="px-6 text-base font-medium text-ink-900">{tenantName} — screening documents</h2>
-      <p className="mt-1.5 max-w-2xl px-6 text-sm text-ink-500">
+    <section className="pt-4">
+      <h2 className="px-1 text-base font-medium text-ink-900">{tenantName} — screening documents</h2>
+      <p className="mt-1.5 max-w-2xl px-1 text-sm text-ink-500">
         These two documents are what screening reads. To change how tenders are scored, change them
         here — no code and no deploy.
       </p>
 
       {usingFiles && (
-        <p className="mt-4 border-y border-ink-200 bg-ink-100 px-6 py-3 text-sm text-ink-700">
+        <p className="mt-4 rounded-2xl bg-ink-100 px-6 py-3 text-sm text-ink-700">
           Currently reading{" "}
-          <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-xs">criteria/*.md</code> from
+          <code className="rounded bg-surface px-1.5 py-0.5 text-xs">criteria/*.md</code> from
           the repository. Saving here stores a copy on the workspace, which then{" "}
           <b>takes precedence over the file</b>.
         </p>
@@ -116,7 +116,7 @@ export default function DocumentSettings({
       <div role={flash?.tone === "error" ? "alert" : "status"} aria-live="polite">
       {flash && (
         <p
-          className="mt-4 border-y px-6 py-3 text-sm"
+          className="mt-4 rounded-2xl border px-6 py-3 text-sm"
           style={
             flash.tone === "ok"
               ? {
@@ -205,7 +205,7 @@ function Doc({
   const current = sections[Math.min(open, sections.length - 1)];
 
   return (
-    <div className="border-y border-ink-200 bg-surface">
+    <div className="panel">
       <div className="flex flex-wrap items-start gap-x-4 gap-y-2 border-b border-ink-100 px-6 py-4">
         <div className="min-w-0 flex-1">
           <div className="text-sm font-medium text-ink-900">{label}</div>
@@ -260,7 +260,7 @@ function Doc({
             rows={24}
             spellCheck={false}
             autoFocus
-            className="w-full rounded-lg border border-ink-200 px-3 py-2 font-mono text-xs leading-relaxed"
+            className="w-full rounded-lg border border-ink-200 px-3 py-2 text-xs leading-relaxed"
           />
         </div>
       ) : value.trim() === "" ? (

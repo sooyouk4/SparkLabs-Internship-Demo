@@ -154,7 +154,7 @@ export default function DeadlineRail({ rows }: { rows: DashboardRow[] }) {
   const both = urgent.filter((m) => m.ratio >= 0.7).length;
 
   return (
-    <section className="mb-4 rounded-[12px] border border-ink-200 bg-surface px-5 pb-3 pt-4">
+    <section className="mb-4 panel px-5 pb-3 pt-4">
       <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2 className="text-[14px] font-medium text-ink-900">Score against closing date</h2>
         <p className="text-[13px] text-ink-500">
@@ -177,7 +177,7 @@ export default function DeadlineRail({ rows }: { rows: DashboardRow[] }) {
             every mark inside it. */}
         <span
           aria-hidden
-          className="absolute left-0 top-0 rounded-[4px] bg-ink-50"
+          className="absolute left-0 top-0 rounded-md bg-ink-50"
           style={{ width: `${(URGENT / HORIZON) * 100}%`, height: PLOT }}
         />
         {[7, 14, 21].map((d) => (
@@ -288,7 +288,7 @@ export default function DeadlineRail({ rows }: { rows: DashboardRow[] }) {
         {tip && (
           <span
             aria-hidden
-            className="animate-reveal pointer-events-none absolute z-20 w-[208px] rounded-[8px] border border-ink-200 bg-surface px-3 py-2 shadow-[var(--shadow-pop)]"
+            className="animate-reveal pointer-events-none absolute z-20 w-[208px] rounded-lg border border-ink-200 bg-surface px-3 py-2 shadow-[var(--shadow-pop)]"
             style={{
               left: Math.min(Math.max(tip.left - 104, 0), Math.max(0, PLOT * 8)),
               top: Math.max(0, tip.top - 64),

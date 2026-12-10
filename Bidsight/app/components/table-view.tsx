@@ -412,7 +412,7 @@ export default function TableView({
       </div>
       <div
         ref={scrollRef}
-        className="thin-scroll overflow-x-auto rounded-[12px] border border-ink-200 bg-surface"
+        className="thin-scroll overflow-x-auto panel"
       >
         {/*
         Fixed layout. With `auto`, the browser gave the long prose columns the
@@ -783,7 +783,7 @@ function ColumnPicker({
       </button>
 
       {open && (
-        <div className="animate-reveal absolute right-0 z-30 mt-1 w-60 rounded-[12px] border border-ink-200 bg-surface p-2 shadow-[var(--shadow-pop)]">
+        <div className="animate-reveal absolute right-0 z-30 mt-1 w-60 panel p-2 shadow-[var(--shadow-pop)]">
           {OPTIONAL_COLS.map((c) => (
             <label
               key={c.id}

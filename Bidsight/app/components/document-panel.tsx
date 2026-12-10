@@ -52,7 +52,14 @@ type UploadState =
       characters: number;
     };
 
-export default function DocumentPanel({ row }: { row: DashboardRow }) {
+export default function DocumentPanel({
+  row,
+  bare = false,
+}: {
+  row: DashboardRow;
+  /** Inside a disclosure that already names it, the panel drops its own heading. */
+  bare?: boolean;
+}) {
   const [docs, setDocs] = useState<AttachmentRow[] | null>(null);
   const [openDoc, setOpenDoc] = useState<string | null>(null);
   const [upload, setUpload] = useState<UploadState>({ kind: "idle" });
@@ -104,6 +111,7 @@ export default function DocumentPanel({ row }: { row: DashboardRow }) {
 
   return (
     <div>
+      {!bare && (
       <h4 className="mb-2 flex flex-wrap items-center gap-2 text-[12px] font-medium text-ink-500">
         Documents
         {docs && (
@@ -114,6 +122,7 @@ export default function DocumentPanel({ row }: { row: DashboardRow }) {
           </span>
         )}
       </h4>
+      )}
 
       <div className="overflow-hidden rounded-lg border border-ink-200 bg-surface">
         {docs === null ? (
@@ -232,7 +241,7 @@ export default function DocumentPanel({ row }: { row: DashboardRow }) {
           )}
 
           {upload.kind === "done" && (
-            <div className="animate-reveal mt-2 rounded-[8px] border border-ink-200 bg-surface px-3 py-2.5">
+            <div className="animate-reveal mt-2 rounded-lg border border-ink-200 bg-surface px-3 py-2.5">
               <p className="text-[12px] font-semibold text-ink-800">
                 {upload.name} —{" "}
                 {upload.parsed ? (

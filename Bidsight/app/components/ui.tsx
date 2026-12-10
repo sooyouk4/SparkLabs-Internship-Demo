@@ -210,7 +210,7 @@ export function ScorePill({ value }: { value: number | null }) {
   const weak = value !== null && value <= 2;
   return (
     <span
-      className="tnum inline-flex h-6 w-6 items-center justify-center rounded-[4px] text-[12px]"
+      className="tnum inline-flex h-6 w-6 items-center justify-center rounded-md text-[12px]"
       style={{
         background: value === null ? "transparent" : "var(--color-ink-50)",
         color: value === null
@@ -267,7 +267,7 @@ export function Badge({
     // Badges are short labels and must never wrap — "Public body" was
     // splitting across two lines in narrow table columns.
     <span
-      className={`inline-flex items-center whitespace-nowrap rounded-[4px] px-1.5 py-0.5 text-[12px] font-medium leading-none ${cls}`}
+      className={`inline-flex items-center whitespace-nowrap rounded-md px-1.5 py-0.5 text-[12px] font-medium leading-none ${cls}`}
     >
       {children}
     </span>

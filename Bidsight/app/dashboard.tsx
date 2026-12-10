@@ -1,10 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import type { DashboardRow } from "@/lib/types";
 import { SYNTHETIC_NOTICE, brand } from "@/lib/brand";
-import NoticeCard, { type ReviewPatch } from "./components/notice-card";
+import NoticeCard, { NoticeListHeader, type ReviewPatch } from "./components/notice-card";
 import TableView from "./components/table-view";
 import DeadlineRail from "./components/deadline-rail";
 import {
@@ -342,122 +341,87 @@ export default function Dashboard({
 
   return (
     <div className="min-h-screen">
-      {/* ══ Header ═══════════════════════════════════════════ */}
-      <header className="sticky top-0 z-30 border-b border-ink-200 bg-surface/85 backdrop-blur-xl">
-        <div className="flex min-h-14 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 sm:flex-nowrap sm:px-6 sm:py-0">
-          {/* The logo goes to the tender list from anywhere — same position and
-              same behaviour as on every other screen. */}
-          <Link
-            href="/"
-            title="Tender list"
-            className="flex shrink-0 items-center gap-2.5 transition hover:opacity-70"
-          >
-            <Logo />
-            <div className="leading-tight">
-              <h1 className="tight text-[16px] font-semibold text-ink-900">
-                {brand.name}
-              </h1>
-              <p className="hidden text-[12px] text-ink-500 sm:block">{brand.tagline}</p>
-            </div>
-          </Link>
-
-          {/* Two screens: our own pipeline, and the portfolio. Switch here
-              rather than spreading buttons around, so which one you are on is
-              always visible. */}
+      {/* ══ Title ═══════════════════════════════════════════
+          Navigation is in the rail; this is the screen's name and its own
+          actions, like every other screen. */}
+      <header className="flex flex-wrap items-end gap-x-6 gap-y-3 px-6 pb-2 pt-8">
+        <div className="min-w-0">
+          <h1 className="text-[28px] font-semibold leading-tight text-ink-900">
+            {viewingAs ? tenant.name : "Tenders"}
+          </h1>
+          <p className="mt-1 text-[14px] text-ink-500">{brand.tagline}</p>
+        </div>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           {isOperator && (
-            <div className="flex rounded-lg bg-ink-100 p-[3px]">
-              <span className="rounded-[4px] bg-surface px-3 py-[5px] text-[12px] font-semibold text-ink-900 shadow-[var(--shadow-raise)]">
-                {brand.operator}
-              </span>
-              <Link
-                href="/portfolio"
-                className="rounded-[4px] px-3 py-[5px] text-[12px] font-semibold text-ink-500 transition hover:text-ink-800"
+            <span className="flex items-center gap-1">
+              <button
+                onClick={() => refresh()}
+                disabled={busy?.tone === "info"}
+                className="h-9 rounded-lg bg-brand-600 px-3.5 text-[13px] font-semibold text-on-solid transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-ink-300"
               >
-                Portfolio
-              </Link>
-            </div>
+                {busy?.tone === "info" ? "Running…" : "Run intake"}
+              </button>
+              <Help
+                wide
+                text={
+                  "Collects new tenders from the feed, reads their attached documents and screens them against this workspace's rubric.\n\n" +
+                  "A batch at a time. If it says there is more, run it again.\n\n" +
+                  (remaining > 0
+                    ? `${remaining} tender${remaining === 1 ? "" : "s"} still in the demo feed.`
+                    : "The demo feed is empty. Reset the demo to refill it.") +
+                  "\n\nIn this demo the feed is local fixture data — nothing is fetched over the network."
+                }
+              />
+            </span>
           )}
 
-          <div className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-2">
-            <Link
-              href="/settings"
-              title="Edit the intake keywords and the scoring rubric"
-              className="text-[12px] font-semibold text-ink-500 transition hover:text-ink-900"
-            >
-              Settings
-            </Link>
-
-            {isOperator && (
-              <span className="flex items-center gap-1">
-                <button
-                  onClick={() => refresh()}
-                  disabled={busy?.tone === "info"}
-                  className="rounded-lg bg-ink-900 px-3 py-2 text-[12px] font-semibold text-on-solid transition hover:bg-ink-700 disabled:cursor-not-allowed disabled:bg-ink-300"
-                >
-                  {busy?.tone === "info" ? "Running…" : "Run intake"}
-                </button>
-                <Help
-                  wide
-                  text={
-                    "Collects new tenders from the feed, reads their attached documents and screens them against this workspace's rubric.\n\n" +
-                    "A batch at a time. If it says there is more, run it again.\n\n" +
-                    (remaining > 0
-                      ? `${remaining} tender${remaining === 1 ? "" : "s"} still in the demo feed.`
-                      : "The demo feed is empty. Reset the demo to refill it.") +
-                    "\n\nIn this demo the feed is local fixture data — nothing is fetched over the network."
-                  }
-                />
-              </span>
-            )}
-
-            {/*
-              Portfolio companies are screened on request rather than on a
-              schedule, so a workspace that has just changed its rubric needs a
-              way to see the effect immediately.
-            */}
-            {viewingAs && (
-              <span className="flex items-center gap-1">
-                <button
-                  onClick={() => refresh(true)}
-                  disabled={busy?.tone === "info"}
-                  className="rounded-lg bg-brand-600 px-3 py-2 text-[12px] font-semibold text-on-solid transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-ink-300"
-                >
-                  {busy?.tone === "info"
-                    ? "Screening…"
-                    : `Screen for ${tenant.name}`}
-                </button>
-                <Help
-                  wide
-                  text={
-                    "Re-screens the tenders already collected against this company's rubric.\n\n" +
-                    "Portfolio screening does not run automatically — you trigger it when choosing what to pass on."
-                  }
-                />
-              </span>
-            )}
-
-            {/* Leave a way back, or you are stuck inside another workspace's view. */}
-            {viewingAs && (
+          {/*
+            Portfolio companies are screened on request rather than on a
+            schedule, so a workspace that has just changed its rubric needs a
+            way to see the effect immediately.
+          */}
+          {viewingAs && (
+            <span className="flex items-center gap-1">
               <button
-                onClick={() => {
-                  document.cookie = "bidsight_view=; path=/; max-age=0";
-                  window.location.href = "/portfolio";
-                }}
-                title="Back to the matching screen"
-                className="rounded-lg border border-brand-400 bg-brand-50 px-3 py-2 text-[12px] font-semibold text-brand-700 transition hover:bg-brand-100"
+                onClick={() => refresh(true)}
+                disabled={busy?.tone === "info"}
+                className="rounded-lg bg-brand-600 px-3 py-2 text-[12px] font-semibold text-on-solid transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-ink-300"
               >
-                ← Matching
+                {busy?.tone === "info"
+                  ? "Screening…"
+                  : `Screen for ${tenant.name}`}
               </button>
-            )}
+              <Help
+                wide
+                text={
+                  "Re-screens the tenders already collected against this company's rubric.\n\n" +
+                  "Portfolio screening does not run automatically — you trigger it when choosing what to pass on."
+                }
+              />
+            </span>
+          )}
 
+          {/* Leave a way back, or you are stuck inside another workspace's view. */}
+          {viewingAs && (
             <button
-              onClick={resetDemo}
-              title="Discard everything and rebuild the demo from its fixtures"
-              className="rounded-lg border border-ink-200 px-3 py-2 text-[12px] font-semibold text-ink-500 transition hover:border-ink-300 hover:bg-ink-50 hover:text-ink-800"
+              onClick={() => {
+                document.cookie = "bidsight_view=; path=/; max-age=0";
+                window.location.href = "/portfolio";
+              }}
+              title="Back to the matching screen"
+              className="rounded-lg border border-brand-400 bg-brand-50 px-3 py-2 text-[12px] font-semibold text-brand-700 transition hover:bg-brand-100"
             >
-              Reset demo
+              ← Matching
             </button>
-          </div>
+          )}
+
+          <button
+            onClick={resetDemo}
+            title="Discard everything and rebuild the demo from its fixtures"
+            className="h-9 rounded-lg border border-ink-200 bg-surface px-3.5 text-[13px] font-semibold text-ink-600 transition hover:border-ink-300 hover:text-ink-900"
+          >
+            Reset demo
+          </button>
         </div>
       </header>
 
@@ -477,7 +441,7 @@ export default function Dashboard({
         </div>
 
         {viewingAs && (
-          <div className="mb-4 rounded-[12px] border border-brand-300 bg-brand-50 px-4 py-2.5 text-[13px] font-semibold text-brand-800">
+          <div className="mb-4 rounded-2xl border border-brand-300 bg-brand-50 px-4 py-2.5 text-[13px] font-semibold text-brand-800">
             Viewing the list through {tenant.name}&rsquo;s rubric.
           </div>
         )}
@@ -494,7 +458,7 @@ export default function Dashboard({
           carry a count. They now read as one strip of controls: label, figure,
           and the condition each one applies.
         */}
-        <section className="mb-4 flex flex-wrap items-stretch overflow-hidden rounded-[12px] border border-ink-200 bg-surface">
+        <section className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           <Stat
             label="All"
             value={stats.total}
@@ -538,7 +502,7 @@ export default function Dashboard({
         </section>
 
         {/* ══ Filters ════════════════════════════════════════ */}
-        <section className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-2 rounded-[12px] border border-ink-200 bg-surface px-3 py-2">
+        <section className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-2 panel px-3 py-2">
           <div className="relative">
             <svg
               className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-500"
@@ -737,7 +701,8 @@ export default function Dashboard({
                 {/* One surface, hairlines between rows. A border and a gap
                     around every tender drew eleven boxes to say "here is a
                     list", and the gaps added more height than the content. */}
-                <div className="divide-y divide-ink-200 overflow-hidden rounded-[12px] border border-ink-200 bg-surface">
+                <div className="panel divide-y divide-ink-200 overflow-hidden">
+                  <NoticeListHeader />
                   {g.rows.map((r, i) => (
                     <NoticeCard
                       key={r.id}
@@ -760,36 +725,6 @@ export default function Dashboard({
 }
 
 /* ══ Parts ══════════════════════════════════════════════════ */
-
-function Logo() {
-  // A single point inside a crosshair — picking one out.
-  return (
-    <div
-      className="grid h-8 w-8 place-items-center rounded-lg"
-      style={{ background: "var(--color-mark-bg)" }}
-    >
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-        <circle
-          cx="12"
-          cy="12"
-          r="8.5"
-          stroke="var(--color-mark-fg)"
-          strokeOpacity=".3"
-          strokeWidth="1.5"
-        />
-        <circle
-          cx="12"
-          cy="12"
-          r="4.2"
-          stroke="var(--color-mark-fg)"
-          strokeOpacity=".65"
-          strokeWidth="1.5"
-        />
-        <circle cx="12" cy="12" r="1.9" fill="var(--color-brand-400)" />
-      </svg>
-    </div>
-  );
-}
 
 function GroupHeader({ label, count }: { label: string; count: number }) {
   const tone =
@@ -847,33 +782,22 @@ function Stat({
       onClick={onClick}
       disabled={!clickable}
       aria-pressed={clickable ? active : undefined}
-      // A selected filter is a surface step with a hairline above it, not a
-      // ring drawn around a card. Figures are ink; the deadline rail is where
-      // colour lives now.
+      // Each figure is its own tile. A selected filter takes an accent
+      // hairline inside the tile, so the tile keeps its size.
       data-inset-focus
       data-no-press
-      className={`relative flex min-w-[168px] flex-1 flex-col gap-1 border-r border-ink-200 px-4 py-3 text-left transition-colors last:border-r-0 ${
+      className={`panel flex min-w-0 flex-col px-5 py-4 text-left transition-[box-shadow,background-color] duration-150 ${
         clickable ? "cursor-pointer hover:bg-ink-50" : "cursor-default"
-      } ${active ? "bg-ink-50" : "bg-surface"}`}
+      } ${active && showActiveMark ? "shadow-[inset_0_0_0_1.5px_var(--color-brand-600),var(--shadow-panel)]" : ""}`}
     >
-      {active && (
-        <span
-          aria-hidden
-          className="absolute inset-x-0 top-0 h-0.5 bg-brand-600"
-        />
-      )}
-      <span className="flex items-baseline gap-2">
-        <span className="figure text-[20px] leading-none text-ink-900">
-          {value}
-        </span>
-        <span className="text-[13px] text-ink-700">{label}</span>
+      <span className="flex items-baseline gap-2 text-[13px] text-ink-600">
+        {label}
         {active && showActiveMark && (
           <span className="text-[12px] text-brand-700">showing</span>
         )}
       </span>
-      <span className="text-[12px] leading-tight text-ink-500">
-        {hint ?? ""}
-      </span>
+      <span className="figure tnum mt-2 text-[28px] leading-none text-ink-900">{value}</span>
+      <span className="mt-2 text-[12px] leading-tight text-ink-500">{hint ?? ""}</span>
     </button>
   );
 }
@@ -894,7 +818,7 @@ function SegmentedControl<T extends string>({
           key={o.value}
           onClick={() => onChange(o.value)}
           title={o.hint}
-          className={`rounded-[4px] px-2.5 py-1 text-[12px] font-semibold transition ${
+          className={`rounded-md px-2.5 py-1 text-[12px] font-semibold transition ${
             value === o.value
               ? "bg-surface text-ink-900 shadow-[var(--shadow-raise)]"
               : "text-ink-500 hover:text-ink-700"
@@ -933,7 +857,7 @@ function Toggle({
       }`}
     >
       <span
-        className={`grid h-3.5 w-3.5 place-items-center rounded-[4px] border transition ${
+        className={`grid h-3.5 w-3.5 place-items-center rounded-md border transition ${
           checked
             ? "border-brand-600 bg-brand-600"
             : "border-ink-300 bg-surface"
@@ -995,7 +919,7 @@ function Toast({
           };
   return (
     <div
-      className="animate-reveal mb-4 flex items-start gap-2.5 rounded-[12px] border px-4 py-2.5 text-[13px] font-semibold"
+      className="animate-reveal mb-4 flex items-start gap-2.5 rounded-2xl border px-4 py-2.5 text-[13px] font-semibold"
       style={style}
     >
       {tone === "info" && (
@@ -1017,7 +941,7 @@ function Toast({
 
 function CardSkeleton() {
   return (
-    <div className="rounded-[12px] border border-ink-200 bg-surface p-4">
+    <div className="panel p-4">
       <div className="flex gap-5">
         <div className="skeleton h-[54px] w-[54px] shrink-0 rounded-full" />
         <div className="flex-1 space-y-2.5">
@@ -1039,7 +963,7 @@ function CardSkeleton() {
 function SyntheticBanner() {
   const [open, setOpen] = useState(false);
   return (
-    <div className="mb-4 rounded-[12px] border border-ink-200 bg-surface px-4 py-3">
+    <div className="mb-5 px-1">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="rounded-md bg-ink-900 px-1.5 py-0.5 text-[12px] font-medium leading-none text-on-solid">
           Demo
@@ -1097,8 +1021,8 @@ function EmptyState({
   active: { label: string; clear: () => void }[];
 }) {
   return (
-    <div className="rounded-[12px] border border-dashed border-ink-300 bg-surface px-6 py-16 text-center">
-      <div className="mx-auto mb-3.5 grid h-12 w-12 place-items-center rounded-[12px] bg-ink-100">
+    <div className="rounded-2xl border border-dashed border-ink-300 bg-surface px-6 py-16 text-center">
+      <div className="mx-auto mb-3.5 grid h-12 w-12 place-items-center rounded-2xl bg-ink-100">
         <svg
           width="24"
           height="24"

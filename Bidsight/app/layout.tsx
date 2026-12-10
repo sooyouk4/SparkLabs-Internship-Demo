@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { brand } from "@/lib/brand";
 import "./globals.css";
+import AppShell from "./components/app-shell";
 
 /**
  * Fonts are self-hosted, not fetched.
@@ -9,7 +10,7 @@ import "./globals.css";
  * not be built offline — and "npm install && npm run dev, nothing else" is the
  * point of this build. The woff2 files sit in `public/fonts/` with their SIL
  * OFL licences, so there is still no network call at build or at runtime. The
- * two that matter for first paint are preloaded; the Inter subsets for
+ * one that matters for first paint is preloaded; the Inter subsets for
  * non-Latin script load only when a glyph needs them.
  */
 
@@ -24,18 +25,11 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full">
       <head>
-        {/* The body face and the display face are both on screen at first
-            paint. The rest are discovered from the stylesheet as needed. */}
+        {/* Inter, the one face, is on screen at first
+            paint. The other subsets load from the stylesheet as needed. */}
         <link
           rel="preload"
           href="/fonts/inter-latin-wght-normal.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="preload"
-          href="/fonts/Geist-Variable.woff2"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"
@@ -49,7 +43,7 @@ export default function RootLayout({
         >
           Skip to content
         </a>
-        {children}
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );

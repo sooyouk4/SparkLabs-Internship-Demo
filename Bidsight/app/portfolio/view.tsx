@@ -36,12 +36,11 @@ type Row = {
 export default function PortfolioView({
   rows,
   companyCount,
-  operator,
 }: {
   rows: Row[];
   companyCount: number;
-  /** The operating workspace's name, for the view switch. */
-  operator: string;
+  /** The operating workspace's name. The view switch moved to the rail. */
+  operator?: string;
 }) {
   const [q, setQ] = useState("");
   const [minFit, setMinFit] = useState(0);
@@ -71,35 +70,22 @@ export default function PortfolioView({
   }, [rows, q, minFit]);
 
   return (
-    <div className="min-h-screen bg-ink-50">
+    <div className="min-h-screen">
       <PageHeader
         title="Portfolio matching"
         subtitle="Each tender with the companies it might suit"
         right={
-          <>
-            <span className="flex rounded-lg border border-ink-200 bg-ink-100 p-[3px]">
-              <Link
-                href="/"
-                className="rounded-[4px] px-3 py-1 text-[12px] font-semibold text-ink-500 transition hover:text-ink-800"
-              >
-                {operator}
-              </Link>
-              <span className="rounded-[4px] bg-surface px-3 py-1 text-[12px] font-semibold text-ink-900 shadow-[var(--shadow-raise)]">
-                Portfolio
-              </span>
-            </span>
-            <Link
+          <Link
               href="/admin"
               className="whitespace-nowrap rounded-lg border border-ink-200 bg-surface px-3 py-2 text-xs font-semibold text-ink-700 transition hover:border-ink-300 hover:bg-ink-50"
             >
               Manage companies
             </Link>
-          </>
         }
       />
 
       <main id="main" tabIndex={-1} className="space-y-4 px-6 pb-24 pt-5">
-        <section className="flex flex-wrap items-center gap-3 rounded-[12px] border border-ink-200 bg-surface px-4 py-3">
+        <section className="flex flex-wrap items-center gap-3 panel px-4 py-3">
           <span className="flex items-center gap-1.5 text-[13px] font-medium text-ink-800">
             {shown.length} tenders · {companyCount} companies
             <Help
@@ -129,7 +115,7 @@ export default function PortfolioView({
               <button
                 key={v}
                 onClick={() => setBy(v)}
-                className={`rounded-[4px] px-2.5 py-1 text-[12px] font-semibold transition ${
+                className={`rounded-md px-2.5 py-1 text-[12px] font-semibold transition ${
                   by === v
                     ? "bg-surface text-ink-900 shadow-sm"
                     : "text-ink-500 hover:text-ink-700"
@@ -160,13 +146,13 @@ export default function PortfolioView({
         {by === "company" ? (
           <CompanyGroups rows={shown} copied={copied} onCopied={setCopied} />
         ) : shown.length === 0 ? (
-          <p className="rounded-[12px] border border-dashed border-ink-300 bg-surface px-6 py-16 text-center text-sm text-ink-500">
+          <p className="rounded-2xl border border-dashed border-ink-300 bg-surface px-6 py-16 text-center text-sm text-ink-500">
             Nothing matches. Try lowering the minimum fit.
           </p>
         ) : (
           /* One surface with hairlines, not a bordered box per tender — the
              same change the main list took. */
-          <div className="divide-y divide-ink-200 overflow-hidden rounded-[12px] border border-ink-200 bg-surface">
+          <div className="divide-y divide-ink-200 overflow-hidden panel">
             {shown.map((r) => (
               <NoticeRow key={r.id} row={r} />
             ))}
@@ -232,7 +218,7 @@ function CompanyGroups({
 
   if (list.length === 0) {
     return (
-      <p className="rounded-[12px] border border-dashed border-ink-300 bg-surface px-6 py-16 text-center text-sm text-ink-500">
+      <p className="rounded-2xl border border-dashed border-ink-300 bg-surface px-6 py-16 text-center text-sm text-ink-500">
         No companies match. Try lowering the minimum fit.
       </p>
     );
@@ -294,7 +280,7 @@ function CompanyGroups({
       {list.map((g) => (
         <article
           key={g.id}
-          className="rounded-[12px] border border-ink-200 bg-surface p-4"
+          className="panel p-4"
         >
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="text-[14px] font-medium text-ink-900">{g.name}</h2>
