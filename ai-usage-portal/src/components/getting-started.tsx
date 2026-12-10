@@ -43,18 +43,18 @@ export default function GettingStarted() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="u-no-press w-full text-left px-3 py-[7px] rounded-lg text-[13px] font-medium text-[var(--text-muted)] hover:text-[var(--text-strong)] hover:bg-[var(--surface-muted)]"
+        className="u-no-press w-full text-left px-3 py-[7px] rounded-lg text-md font-medium text-[var(--text-muted)] hover:text-[var(--text-strong)] hover:bg-[var(--surface-muted)]"
       >
         Getting started
       </button>
 
       <Modal open={open} onClose={close} title="Getting started" widthClassName="w-[440px]">
         <div>
-          <div className="u-meta text-[11px] text-[var(--text-faint)] mb-1">
+          <div className="u-meta text-2xs text-[var(--text-faint)] mb-1">
             Step {step + 1} of {STEPS.length}
           </div>
-          <h2 className="text-[15px]">{STEPS[step].title}</h2>
-          <p className="text-[13px] text-[var(--text-muted)] mt-2 leading-relaxed">{STEPS[step].body}</p>
+          <h2 className="text-base">{STEPS[step].title}</h2>
+          <p className="text-md text-[var(--text-muted)] mt-2 leading-relaxed">{STEPS[step].body}</p>
         </div>
 
         <div className="flex items-center gap-1.5" aria-hidden="true">

@@ -25,10 +25,10 @@ export default function UsageTotalSummary({
       <div className="flex flex-wrap gap-x-14 gap-y-6">
         {totals.map((it) => (
           <div key={it.key}>
-            <div className="text-[11px] font-medium text-[var(--text-faint)]">
+            <div className="text-2xs font-medium text-[var(--text-faint)]">
               {it.label}
             </div>
-            <div className="u-figure text-[22px] leading-none mt-2 text-[var(--text-strong)]">
+            <div className="u-figure text-xl leading-none mt-2 text-[var(--text-strong)]">
               {formatUsageValueParts(it.total, it.format).number}
               {formatUsageValueParts(it.total, it.format).unit}
             </div>

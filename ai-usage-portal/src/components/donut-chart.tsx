@@ -105,7 +105,7 @@ export default function DonutChart({
  cardOnRight ? "right-0 translate-x-[calc(100%+1.5rem)]" : "left-0 -translate-x-[calc(100%+0.75rem)]"
             }`}
           >
-            <span className="flex items-center gap-2 text-[13px] font-medium text-[var(--text-strong)]">
+            <span className="flex items-center gap-2 text-md font-medium text-[var(--text-strong)]">
               <span
                 className="w-2.5 h-2.5 rounded-full shrink-0"
                 style={{ background: chartColorAt(active.i) }}
@@ -203,11 +203,11 @@ export default function DonutChart({
               style={{ width: HOLE, height: HOLE }}
             >
               {active ? (
-                <span className={`font-medium tabular-nums ${size === "lg" ? "text-sm" : "text-[11px]"}`}>
+                <span className={`font-medium tabular-nums ${size === "lg" ? "text-sm" : "text-2xs"}`}>
                   {active.pct.toFixed(0)}%
                 </span>
               ) : (
-                <span className={`text-[var(--text-faint)] ${size === "lg" ? "text-xs" : "text-[11px]"}`}>
+                <span className={`text-[var(--text-faint)] ${size === "lg" ? "text-xs" : "text-2xs"}`}>
                   {data.length} items
                 </span>
               )}
@@ -234,7 +234,7 @@ export default function DonutChart({
               onClick={() => setPinned((cur) => (cur === s.i ? null : s.i))}
               className={`flex items-center gap-1.5 min-w-0 rounded-full px-2.5 py-1 text-left transition-colors hover:bg-[var(--surface-muted)] ${
  sideLegend ? "w-full" : ""
-              } ${denseLegend ? "text-[13px]" : size === "lg" ? "text-sm" : "text-xs"} ${
+              } ${denseLegend ? "text-md" : size === "lg" ? "text-sm" : "text-xs"} ${
                 activeIndex === s.i ? "ring-1 ring-inset ring-[var(--border-strong)]" : ""
               }`}
               style={{

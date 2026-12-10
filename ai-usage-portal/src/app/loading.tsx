@@ -5,7 +5,7 @@ export default function Loading() {
   return (
     <div className="flex flex-col gap-6">
       <SkeletonPageHeader />
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] p-6">
+      <div className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] p-6">
         <SkeletonBar className="h-4 w-40 mb-3" />
         <SkeletonBar className="h-11 w-56" />
         <SkeletonBar className="h-4 w-28 mt-3" />

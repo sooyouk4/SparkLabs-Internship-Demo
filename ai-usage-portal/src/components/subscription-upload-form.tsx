@@ -82,7 +82,7 @@ export default function SubscriptionUploadForm({ teams }: { teams: TeamOption[] 
             ref={fileInputRef}
             type="file"
             accept=".xlsx,.xls,.csv"
-            className="text-sm text-[var(--text-muted)] file:mr-3 file:rounded-md file:border-0 file:bg-black/5 dark:file:bg-white/10 file:px-3 file:py-1.5 file:text-sm file:font-medium hover:file:bg-black/10 dark:hover:file:bg-white/15"
+            className="text-sm text-[var(--text-muted)] file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--surface-muted)] file:px-3 file:py-1.5 file:text-sm file:font-medium hover:file:bg-[var(--border-strong)]"
           />
           <Button type="button" variant="primary" size="sm" onClick={handleParse} disabled={isParsing}>
             {isParsing ? "Analysing…" : "Upload and classify"}
@@ -130,7 +130,7 @@ export default function SubscriptionUploadForm({ teams }: { teams: TeamOption[] 
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-[var(--surface-muted)] text-left text-black/45 dark:text-white/45">
+                <tr className="bg-[var(--surface-muted)] text-left text-[var(--text-faint)]">
                   <th className="px-4 py-2.5 font-medium">Service</th>
                   <th className="px-4 py-2.5 font-medium">Category</th>
                   <th className="px-4 py-2.5 font-medium">Division</th>
@@ -149,14 +149,14 @@ export default function SubscriptionUploadForm({ teams }: { teams: TeamOption[] 
                       <input
                         value={row.name}
                         onChange={(e) => updateRow(i, { name: e.target.value })}
-                        className="w-full min-w-[140px] rounded-md border border-[var(--border-strong)] bg-transparent px-2 py-1 text-sm focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
+                        className="w-full min-w-[140px] rounded-lg border border-[var(--border-strong)] bg-transparent px-2 py-1 text-sm focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
                       />
                     </td>
                     <td className="px-4 py-2">
                       <input
                         value={row.category ?? ""}
                         onChange={(e) => updateRow(i, { category: e.target.value || null })}
-                        className="w-full min-w-[110px] rounded-md border border-[var(--border-strong)] bg-transparent px-2 py-1 text-sm focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
+                        className="w-full min-w-[110px] rounded-lg border border-[var(--border-strong)] bg-transparent px-2 py-1 text-sm focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
                       />
                     </td>
                     <td className="px-4 py-2">
@@ -167,7 +167,7 @@ export default function SubscriptionUploadForm({ teams }: { teams: TeamOption[] 
                           const teamName = teams.find((t) => t.id === teamId)?.name ?? null;
                           updateRow(i, { teamId, teamName });
                         }}
-                        className={`w-full min-w-[140px] rounded-md border bg-transparent px-2 py-1 text-sm focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] ${
+                        className={`w-full min-w-[140px] rounded-lg border bg-transparent px-2 py-1 text-sm focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] ${
  row.teamId ? "border-[var(--border-strong)]" : "border-[var(--border-strong)]"
                         }`}
                       >
@@ -184,7 +184,7 @@ export default function SubscriptionUploadForm({ teams }: { teams: TeamOption[] 
                         type="number"
                         value={row.monthlyCostKrw}
                         onChange={(e) => updateRow(i, { monthlyCostKrw: Number(e.target.value) || 0 })}
-                        className="w-28 text-right rounded-md border border-[var(--border-strong)] bg-transparent px-2 py-1 text-sm tabular-nums focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
+                        className="w-28 text-right rounded-lg border border-[var(--border-strong)] bg-transparent px-2 py-1 text-sm tabular-nums focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
                       />
                     </td>
                     <td className="px-4 py-2 whitespace-nowrap">

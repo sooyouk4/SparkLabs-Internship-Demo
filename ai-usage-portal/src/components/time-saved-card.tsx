@@ -40,7 +40,7 @@ export default function TimeSavedCard({
 
   return (
     <Card>
-      <h3 className="flex items-center text-[13px] font-medium tracking-[-0.01em] text-[var(--text-strong)]">
+      <h3 className="flex items-center text-md font-medium text-[var(--text-strong)]">
         <span>Estimated time saved</span>
         <HelpTip text="Recorded activity — conversations, coding sessions, pull requests — multiplied by how long each task would otherwise have taken. Unlike the self-reported savings figure, this leaves activity counts as evidence. The per-task durations are deliberately conservative; adjust them to your own standards. Setting one to zero removes it from the calculation." />
       </h3>
@@ -52,10 +52,10 @@ export default function TimeSavedCard({
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-[var(--text-faint)]">
-              <th className="pb-2 text-[11px] font-medium ">Activity</th>
-              <th className="pb-2 text-[11px] font-medium text-right">Count</th>
-              <th className="pb-2 text-[11px] font-medium text-right">Min per task</th>
-              <th className="pb-2 text-[11px] font-medium text-right">Subtotal</th>
+              <th className="pb-2 text-2xs font-medium ">Activity</th>
+              <th className="pb-2 text-2xs font-medium text-right">Count</th>
+              <th className="pb-2 text-2xs font-medium text-right">Min per task</th>
+              <th className="pb-2 text-2xs font-medium text-right">Subtotal</th>
             </tr>
           </thead>
           <tbody>
@@ -97,8 +97,8 @@ export default function TimeSavedCard({
 
       <div className="mt-5 pt-5 border-t border-[var(--border)] flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="text-[11px] font-medium text-[var(--text-faint)]">Time saved</div>
-          <div className="u-figure text-[22px] leading-none mt-2 text-[var(--text-strong)]">
+          <div className="text-2xs font-medium text-[var(--text-faint)]">Time saved</div>
+          <div className="u-figure text-xl leading-none mt-2 text-[var(--text-strong)]">
             {totalHours >= 1 ? (
               <>about {totalHours.toFixed(totalHours < 10 ? 1 : 0)} hrs</>
             ) : (

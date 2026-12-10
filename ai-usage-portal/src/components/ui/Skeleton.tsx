@@ -1,10 +1,10 @@
 export function SkeletonBar({ className = "" }: { className?: string }) {
-  return <div className={`animate-pulse rounded-md bg-black/[0.06] dark:bg-white/[0.08] ${className}`} />;
+  return <div className={`animate-pulse rounded-lg bg-[var(--surface-muted)] ${className}`} />;
 }
 
 export function SkeletonStatCard() {
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] p-6">
+    <div className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] p-6">
       <SkeletonBar className="h-3.5 w-24 mb-3" />
       <SkeletonBar className="h-8 w-32" />
       <SkeletonBar className="h-3 w-20 mt-3" />
@@ -14,9 +14,9 @@ export function SkeletonStatCard() {
 
 export function SkeletonTable({ rows = 5 }: { rows?: number }) {
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] overflow-hidden">
+    <div className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] overflow-hidden">
       <div className="h-11 bg-[var(--surface-muted)]" />
-      <div className="divide-y divide-black/[0.03] dark:divide-white/[0.04]">
+      <div className="divide-y divide-[var(--border)]">
         {Array.from({ length: rows }).map((_, i) => (
           <div key={i} className="flex items-center gap-4 px-4 py-3.5">
             <SkeletonBar className="h-4 w-24" />
@@ -32,10 +32,10 @@ export function SkeletonTable({ rows = 5 }: { rows?: number }) {
 
 export function SkeletonPanel() {
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] p-5">
+    <div className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] p-5">
       <SkeletonBar className="h-4 w-40 mb-4" />
       <div className="flex items-center gap-6">
-        <div className="w-32 h-32 rounded-full animate-pulse bg-black/[0.06] dark:bg-white/[0.08] shrink-0" />
+        <div className="w-32 h-32 rounded-full animate-pulse bg-[var(--surface-muted)] shrink-0" />
         <div className="flex flex-col gap-2 flex-1">
           {Array.from({ length: 4 }).map((_, i) => (
             <SkeletonBar key={i} className="h-4 w-full" />

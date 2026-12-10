@@ -88,7 +88,7 @@ export function MultiExternalStepModal({
 }) {
   return (
     <Modal open={open} onClose={onDone} dismissible={false} borderClassName="border-[var(--accent)]/40">
-      <h3 className="text-base font-medium tracking-[-0.01em]">{title}</h3>
+      <h3 className="text-base font-medium">{title}</h3>
       <p className="text-sm text-[var(--text-strong)] leading-relaxed">{description}</p>
       <div className="flex flex-col gap-2">
         {steps.map((s) => (
@@ -123,7 +123,7 @@ export default function ExternalStepModal({
 
   return (
     <Modal open={open} onClose={onDone} dismissible={false} borderClassName="border-[var(--accent)]/40">
-      <h3 className="text-base font-medium tracking-[-0.01em]">{title}</h3>
+      <h3 className="text-base font-medium">{title}</h3>
 
       <p className="text-sm text-[var(--text-strong)] leading-relaxed">{description}</p>
 

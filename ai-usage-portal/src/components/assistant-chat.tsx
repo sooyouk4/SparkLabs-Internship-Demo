@@ -44,7 +44,7 @@ export default function AssistantChat() {
   return (
     <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50">
       {open && (
-        <div className="mb-3 w-[calc(100vw-2rem)] sm:w-[360px] h-[70vh] max-h-[480px] rounded-xl border border-[var(--border)] bg-white dark:bg-neutral-900 shadow-2xl flex flex-col overflow-hidden">
+        <div className="mb-3 w-[calc(100vw-2rem)] sm:w-[360px] h-[70vh] max-h-[480px] rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl flex flex-col overflow-hidden">
           <div className="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
             <div>
               <div className="text-sm font-medium">AI assistant</div>
@@ -55,7 +55,7 @@ export default function AssistantChat() {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="text-[var(--text-faint)] hover:text-black dark:hover:text-white text-lg leading-none"
+              className="text-[var(--text-faint)] hover:text-[var(--text-strong)] text-lg leading-none"
             >
               ×
             </button>

@@ -46,7 +46,7 @@ export default function Badge({
   if (kind === "status") {
     return (
       <span
-        className={`inline-flex items-center gap-1.5 w-fit text-[12px] text-[var(--text-muted)] whitespace-nowrap ${className}`}
+        className={`inline-flex items-center gap-1.5 w-fit text-xs text-[var(--text-muted)] whitespace-nowrap ${className}`}
       >
         <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotTone[resolved]}`} aria-hidden="true" />
         {children}
@@ -56,7 +56,7 @@ export default function Badge({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 w-fit rounded-md px-2 py-0.5 text-[12px] font-medium whitespace-nowrap ${chipTone[resolved]} ${className}`}
+      className={`inline-flex items-center gap-1.5 w-fit rounded-lg px-2 py-0.5 text-xs font-medium whitespace-nowrap ${chipTone[resolved]} ${className}`}
     >
       {children}
     </span>

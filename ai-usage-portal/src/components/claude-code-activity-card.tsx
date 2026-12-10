@@ -15,12 +15,12 @@ function niceMax(value: number): number {
 function RankedBarRow({ rank, label, ratio, users, count }: { rank: number; label: string; ratio: number; users: number; count: number }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="w-6 h-6 shrink-0 rounded-full bg-black/[0.06] dark:bg-white/10 text-xs font-medium flex items-center justify-center">
+      <span className="w-6 h-6 shrink-0 rounded-full bg-[var(--surface-muted)] text-xs font-medium flex items-center justify-center">
         {rank}
       </span>
       <div className="flex-1 min-w-0">
         <p className="text-sm truncate mb-1" title={label}>{label}</p>
-        <div className="h-1.5 rounded-full bg-black/[0.06] dark:bg-white/10 overflow-hidden">
+        <div className="h-1.5 rounded-full bg-[var(--surface-muted)] overflow-hidden">
           <div className="h-full rounded-full bg-[var(--accent)]" style={{ width: `${Math.max(ratio * 100, 2)}%` }} />
         </div>
       </div>
@@ -43,7 +43,7 @@ function ToolUsageBarChart({ tools }: { tools: { tool: string; invocations: numb
           <div className="relative flex-1 h-4">
             <div className="absolute inset-0 flex justify-between pointer-events-none">
               {Array.from({ length: gridCount + 1 }).map((_, gi) => (
-                <div key={gi} className="border-l border-black/[0.06] dark:border-white/[0.08] h-full" />
+                <div key={gi} className="border-l border-[var(--border)] h-full" />
               ))}
             </div>
             <div
@@ -57,7 +57,7 @@ function ToolUsageBarChart({ tools }: { tools: { tool: string; invocations: numb
           </span>
         </div>
       ))}
-      <div className="flex justify-between pl-[104px] pr-16 text-[11px] text-black/35 dark:text-white/35">
+      <div className="flex justify-between pl-[104px] pr-16 text-2xs text-[var(--text-faint)]">
         {Array.from({ length: gridCount + 1 }).map((_, i) => (
           <span key={i}>{Math.round((max * i) / gridCount).toLocaleString("en-US")}</span>
         ))}
@@ -70,7 +70,7 @@ function FeatureAdoptionRow({ label, pct, users, color }: { label: string; pct: 
   return (
     <div className="flex items-center gap-3">
       <span className="w-32 shrink-0 text-sm text-[var(--text-strong)] truncate" title={label}>{label}</span>
-      <div className="flex-1 h-1.5 rounded-full bg-black/[0.06] dark:bg-white/10 overflow-hidden">
+      <div className="flex-1 h-1.5 rounded-full bg-[var(--surface-muted)] overflow-hidden">
         <div className="h-full rounded-full" style={{ width: `${Math.max(pct, 2)}%`, background: color }} />
       </div>
       <span className="w-20 shrink-0 text-right text-xs text-[var(--text-muted)]">

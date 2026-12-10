@@ -67,7 +67,7 @@ export default function ClaudeCodeActivityUploadForm() {
             ref={fileInputRef}
             type="file"
             accept=".csv"
-            className="text-sm text-[var(--text-muted)] file:mr-3 file:rounded-md file:border-0 file:bg-black/5 dark:file:bg-white/10 file:px-3 file:py-1.5 file:text-sm file:font-medium hover:file:bg-black/10 dark:hover:file:bg-white/15"
+            className="text-sm text-[var(--text-muted)] file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--surface-muted)] file:px-3 file:py-1.5 file:text-sm file:font-medium hover:file:bg-[var(--border-strong)]"
           />
           <Button type="button" variant="primary" size="sm" onClick={handleParse} disabled={isParsing}>
             {isParsing ? "Analysing…" : "Analyse file"}

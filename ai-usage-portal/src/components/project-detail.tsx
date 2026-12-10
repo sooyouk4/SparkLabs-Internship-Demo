@@ -189,10 +189,10 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] p-5">
+      <div className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] p-5">
         <div className="flex items-center gap-2 flex-wrap">
           <Badge>{project.teamName}</Badge>
-          <h1 className="text-[18px]">{project.name}</h1>
+          <h1 className="text-lg">{project.name}</h1>
           {!editingName && (
             <button type="button" onClick={() => setEditingName(true)} className="text-xs text-[var(--accent)] hover:underline">
               Rename
@@ -224,7 +224,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="rounded-md border border-[var(--border-strong)] bg-transparent px-2 py-1 text-sm focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
+                className="rounded-lg border border-[var(--border-strong)] bg-transparent px-2 py-1 text-sm focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
               />
             </label>
             <label className="flex flex-col gap-1 text-xs text-[var(--text-muted)]">
@@ -234,7 +234,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
                 onChange={(e) => setNameChangeReason(e.target.value)}
                 rows={2}
                 placeholder="e.g. The project scope changed, so the name is being made clearer"
-                className="rounded-md border border-[var(--border-strong)] bg-transparent px-2 py-1 text-sm resize-none focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
+                className="rounded-lg border border-[var(--border-strong)] bg-transparent px-2 py-1 text-sm resize-none focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
               />
             </label>
             {nameError && <p className="text-xs text-[var(--alarm)]">{nameError}</p>}
@@ -288,13 +288,13 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
               value={ownerName}
               onChange={(e) => setOwnerName(e.target.value)}
               placeholder="Owner name"
-              className="rounded-md border border-[var(--border-strong)] bg-transparent px-2 py-1 text-xs w-32 focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
+              className="rounded-lg border border-[var(--border-strong)] bg-transparent px-2 py-1 text-xs w-32 focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
             />
             <input
               value={ownerEmail}
               onChange={(e) => setOwnerEmail(e.target.value)}
               placeholder="Owner email"
-              className="rounded-md border border-[var(--border-strong)] bg-transparent px-2 py-1 text-xs w-52 focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
+              className="rounded-lg border border-[var(--border-strong)] bg-transparent px-2 py-1 text-xs w-52 focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
             />
             <Button type="button" variant="primary" size="sm" onClick={handleSaveOwner} disabled={isSavingOwner}>
               Save
@@ -335,7 +335,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
       </div>
 
       {(missingServices.length > 0 || !project.hasActiveOpenrouter) && (
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] p-5">
+        <div className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] p-5">
           <h2 className="text-sm font-medium mb-1">Request an additional key</h2>
           <p className="text-xs text-[var(--text-muted)] mb-3">
             Request a service you did not ask for at registration, or one whose key was revoked and is needed
@@ -404,7 +404,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
         </div>
       )}
 
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] p-5">
+      <div className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] p-5">
         <h2 className="text-sm font-medium">
           Estimated usage by model (last 30 days)
           <span className="block text-xs font-normal text-[var(--text-faint)] mt-0.5">
@@ -428,7 +428,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
         </div>
       </div>
 
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] p-5">
+      <div className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] p-5">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-sm font-medium">API key and subscription usage log</h2>
           {project.teamSubscriptions.length > 0 && !loggingSub && (
@@ -465,7 +465,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
                   <select
                     value={subId}
                     onChange={(e) => setSubId(e.target.value)}
-                    className="rounded-md border border-[var(--border-strong)] bg-transparent px-2 py-1 text-sm focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
+                    className="rounded-lg border border-[var(--border-strong)] bg-transparent px-2 py-1 text-sm focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
                   >
                     <option value="" disabled>
                       Select a subscription
@@ -484,7 +484,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
                     onChange={(e) => setSubPurpose(e.target.value)}
                     rows={2}
                     placeholder="e.g. Drafting this week's report"
-                    className="rounded-md border border-[var(--border-strong)] bg-transparent px-2 py-1 text-sm resize-none focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
+                    className="rounded-lg border border-[var(--border-strong)] bg-transparent px-2 py-1 text-sm resize-none focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
                   />
                 </label>
                 {subError && <p className="text-xs text-[var(--alarm)]">{subError}</p>}
@@ -504,7 +504,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
         <div className="flex flex-col gap-2">
           {project.usageLog.map((u, i) => (
             <div key={i} className="text-xs text-[var(--text-muted)]">
-              <Badge className="mr-1 text-[11px]">{u.source}</Badge>
+              <Badge className="mr-1 text-2xs">{u.source}</Badge>
               <span className="font-medium">{u.itemLabel}</span> · {u.copiedBy} ·{" "}
               {formatDateTime(u.copiedAt)}
               {u.purpose && <span className="block text-[var(--text-muted)] mt-0.5">— {u.purpose}</span>}

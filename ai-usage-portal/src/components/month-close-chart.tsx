@@ -42,7 +42,7 @@ export default function MonthCloseChart({
 }: MonthCloseChartProps) {
   if (actual.length === 0 || actual[actual.length - 1] <= 0) {
     return (
-      <p className="py-10 text-center text-[13px] text-[var(--text-faint)]">
+      <p className="py-10 text-center text-md text-[var(--text-faint)]">
         No API spend recorded for {period} yet. The line starts once the first
         provider record is synced.
       </p>

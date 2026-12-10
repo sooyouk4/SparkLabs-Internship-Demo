@@ -21,7 +21,7 @@ export default function ProjectForm({
 
   if (createdName) {
     return (
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] p-5 flex flex-col gap-3">
+      <div className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] p-5 flex flex-col gap-3">
         <p className="text-sm text-[var(--accent)]">
           &quot;{createdName}&quot; has been registered. Business Support has been notified, and the owner
           will get an email once it is approved. After that you can copy the key from the{" "}
@@ -54,7 +54,7 @@ export default function ProjectForm({
           }
         })
       }
-      className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] p-5 flex flex-col gap-4"
+      className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] p-5 flex flex-col gap-4"
     >
       <h2 className="text-sm font-medium">Register a new project</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -212,7 +212,7 @@ function ServiceRequestRow({
             defaultValue={RECOMMENDED_LIMIT_USD}
             className="rounded-lg border border-[var(--border-strong)] bg-transparent focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-colors px-2 py-1.5 text-sm w-36 disabled:opacity-30"
           />
-          <span className="text-[11px] text-black/35 dark:text-white/35">Monthly limit $ · suggested {RECOMMENDED_LIMIT_USD}</span>
+          <span className="text-2xs text-[var(--text-faint)]">Monthly limit $ · suggested {RECOMMENDED_LIMIT_USD}</span>
         </label>
       )}
     </div>

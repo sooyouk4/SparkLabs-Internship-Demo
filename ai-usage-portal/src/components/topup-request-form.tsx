@@ -36,7 +36,7 @@ export default function TopupRequestForm({
           }
         })
       }
-      className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] p-5 flex flex-col gap-4"
+      className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] p-5 flex flex-col gap-4"
     >
       <h2 className="text-sm font-medium">New request</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -45,7 +45,7 @@ export default function TopupRequestForm({
           <input
             name="requesterName"
             required
-            className="rounded-lg border border-[var(--border-strong)] bg-transparent focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-colors px-3 py-2 text-sm text-black dark:text-white"
+            className="rounded-lg border border-[var(--border-strong)] bg-transparent focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-colors px-3 py-2 text-sm text-[var(--text-strong)]"
           />
         </label>
         <label className="flex flex-col gap-1 text-xs text-[var(--text-muted)]">
@@ -55,7 +55,7 @@ export default function TopupRequestForm({
             required
             value={teamId}
             onChange={(e) => setTeamId(e.target.value)}
-            className="rounded-lg border border-[var(--border-strong)] bg-transparent focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-colors px-3 py-2 text-sm text-black dark:text-white"
+            className="rounded-lg border border-[var(--border-strong)] bg-transparent focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-colors px-3 py-2 text-sm text-[var(--text-strong)]"
           >
             <option value="" disabled>
               Select a division
@@ -76,7 +76,7 @@ export default function TopupRequestForm({
           required
           disabled={!teamId}
           defaultValue=""
-          className="rounded-lg border border-[var(--border-strong)] bg-transparent focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-colors px-3 py-2 text-sm text-black dark:text-white disabled:opacity-40"
+          className="rounded-lg border border-[var(--border-strong)] bg-transparent focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-colors px-3 py-2 text-sm text-[var(--text-strong)] disabled:opacity-40"
         >
           <option value="" disabled>
             {teamId ? "Select a project" : "Select a division first"}
@@ -104,7 +104,7 @@ export default function TopupRequestForm({
           required
           rows={2}
           placeholder="Describe specifically what it will be used for"
-          className="rounded-lg border border-[var(--border-strong)] bg-transparent focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-colors px-3 py-2 text-sm text-black dark:text-white resize-none"
+          className="rounded-lg border border-[var(--border-strong)] bg-transparent focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-colors px-3 py-2 text-sm text-[var(--text-strong)] resize-none"
         />
       </label>
       <label className="flex flex-col gap-1 text-xs text-[var(--text-muted)] max-w-[200px]">
@@ -114,7 +114,7 @@ export default function TopupRequestForm({
           type="number"
           min="0"
           step="0.01"
-          className="rounded-lg border border-[var(--border-strong)] bg-transparent focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-colors px-3 py-2 text-sm text-black dark:text-white"
+          className="rounded-lg border border-[var(--border-strong)] bg-transparent focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-colors px-3 py-2 text-sm text-[var(--text-strong)]"
         />
       </label>
 

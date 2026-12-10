@@ -68,7 +68,7 @@ export default function IssueKeyForm({
   }
 
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] p-5 flex flex-col gap-4">
+    <div className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] p-5 flex flex-col gap-4">
       <h2 className="text-sm font-medium">
         Issue a proxy key
         <HelpTip text="Choose a project to issue a key scoped to it alone. Because the key belongs to one project, its per-model usage is real data rather than an estimate." />
@@ -126,7 +126,7 @@ export default function IssueKeyForm({
       {error && <p className="text-sm text-[var(--alarm)]">{error}</p>}
 
       {revealedKey && (
-        <div className="rounded-md border border-[var(--accent)]/30 bg-[var(--accent-soft)] p-3 flex flex-col gap-2">
+        <div className="rounded-lg border border-[var(--accent)]/30 bg-[var(--accent-soft)] p-3 flex flex-col gap-2">
           <p className="text-xs text-[var(--accent)]">
             The key has been issued. Copy it now using the button below. Administrators can also copy it
             again later from the copy button beside it in the list.

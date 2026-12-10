@@ -38,19 +38,19 @@ export default function TopupRequestList({
   const [isPending, startTransition] = useTransition();
 
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] overflow-hidden">
+    <div className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="bg-[var(--surface-muted)] text-left text-black/45 dark:text-white/45">
-              <th className="px-4 py-3.5 text-[11px] font-medium ">Requester</th>
-              <th className="px-4 py-3.5 text-[11px] font-medium ">Division</th>
-              <th className="px-4 py-3.5 text-[11px] font-medium ">Project</th>
-              <th className="px-4 py-3.5 text-[11px] font-medium ">Reason</th>
-              <th className="px-4 py-3.5 text-[11px] font-medium text-right">Amount</th>
-              <th className="px-4 py-3.5 text-[11px] font-medium ">Status</th>
-              <th className="px-4 py-3.5 text-[11px] font-medium text-right">Requested</th>
-              {isAdmin && <th className="px-4 py-3.5 text-[11px] font-medium ">Actions</th>}
+            <tr className="bg-[var(--surface-muted)] text-left text-[var(--text-faint)]">
+              <th className="px-4 py-3.5 text-2xs font-medium ">Requester</th>
+              <th className="px-4 py-3.5 text-2xs font-medium ">Division</th>
+              <th className="px-4 py-3.5 text-2xs font-medium ">Project</th>
+              <th className="px-4 py-3.5 text-2xs font-medium ">Reason</th>
+              <th className="px-4 py-3.5 text-2xs font-medium text-right">Amount</th>
+              <th className="px-4 py-3.5 text-2xs font-medium ">Status</th>
+              <th className="px-4 py-3.5 text-2xs font-medium text-right">Requested</th>
+              {isAdmin && <th className="px-4 py-3.5 text-2xs font-medium ">Actions</th>}
             </tr>
           </thead>
           <tbody>

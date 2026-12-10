@@ -137,7 +137,7 @@ export default async function DashboardPage() {
       {isOperator && actionCount > 0 && (
         <Card tone="warning" padded={false}>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-2 px-4 py-3">
-            <span className="text-[11px] font-medium text-[var(--text-muted)] mr-1">
+            <span className="text-2xs font-medium text-[var(--text-muted)] mr-1">
               Needs attention
             </span>
             {[
@@ -164,27 +164,27 @@ export default async function DashboardPage() {
       <Card>
         <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
           <div>
-            <h2 className="text-[15px] font-medium text-[var(--text-strong)]">API spend through {period}</h2>
-            <p className="text-[13px] text-[var(--text-muted)] mt-1">
+            <h2 className="text-base font-medium text-[var(--text-strong)]">API spend through {period}</h2>
+            <p className="text-md text-[var(--text-muted)] mt-1">
               Billed in dollars. Subscriptions are billed on the card in won and are counted separately.
             </p>
           </div>
           <div className="flex items-start gap-8">
             <div>
-              <div className="text-[11px] text-[var(--text-faint)]">Spent so far</div>
-              <div className="u-figure text-[22px] mt-1 text-[var(--text-strong)]">
+              <div className="text-2xs text-[var(--text-faint)]">Spent so far</div>
+              <div className="u-figure text-xl mt-1 text-[var(--text-strong)]">
                 {formatUsd(usageTotal)}
               </div>
-              <div className="text-[11px] text-[var(--text-faint)] mt-1 tabular-nums">
+              <div className="text-2xs text-[var(--text-faint)] mt-1 tabular-nums">
                 {daysElapsed} of {daysInMonth} days
               </div>
             </div>
             <div>
-              <div className="text-[11px] text-[var(--text-faint)]">Forecast at month end</div>
-              <div className="u-figure text-[22px] mt-1 text-[var(--accent)]">
+              <div className="text-2xs text-[var(--text-faint)]">Forecast at month end</div>
+              <div className="u-figure text-xl mt-1 text-[var(--accent)]">
                 {formatUsd(forecastUsd)}
               </div>
-              <div className="text-[11px] mt-1 tabular-nums text-[var(--text-muted)]">
+              <div className="text-2xs mt-1 tabular-nums text-[var(--text-muted)]">
                 {forecastDeltaPct === null
                   ? "No previous month to compare"
                   : `${forecastDeltaPct >= 0 ? "+" : ""}${forecastDeltaPct.toFixed(0)}% vs last month`}
@@ -231,7 +231,7 @@ export default async function DashboardPage() {
 
       {[...new Set([...missingCostNow, ...missingCostPrev])].length > 0 && (
         <Card tone="warning">
-          <h3 className="text-[13px] font-medium tracking-[-0.01em] text-[var(--text-strong)]">
+          <h3 className="text-md font-medium text-[var(--text-strong)]">
             Some accounts are missing amounts — the totals below are understated
           </h3>
           <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">
@@ -279,7 +279,7 @@ export default async function DashboardPage() {
 
         <Card>
           <div className="flex items-center mb-4">
-            <h3 className="text-[13px] font-medium tracking-[-0.01em] text-[var(--text-strong)]">
+            <h3 className="text-md font-medium text-[var(--text-strong)]">
               Top 5 divisions by spend, this month
             </h3>
             <HelpTip
@@ -311,7 +311,7 @@ export default async function DashboardPage() {
                         )}
                       </span>
                       {t.combinedKrw !== null && (
-                        <span className="text-[11px] text-[var(--text-faint)]">≈{formatKrw(t.combinedKrw)}</span>
+                        <span className="text-2xs text-[var(--text-faint)]">≈{formatKrw(t.combinedKrw)}</span>
                       )}
                     </span>
                   </div>
@@ -333,7 +333,7 @@ export default async function DashboardPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card className="flex flex-col">
-          <h3 className="flex items-center text-[13px] font-medium tracking-[-0.01em] text-[var(--text-strong)] mb-4">
+          <h3 className="flex items-center text-md font-medium text-[var(--text-strong)] mb-4">
             <span>API spend by platform</span>
             <HelpTip text="OpenRouter (last 30 days), Anthropic workspaces (this month) and OpenAI (this month), combined at the platform level. The breakdown by individual model is on the Usage screens in the sidebar." />
           </h3>
@@ -352,7 +352,7 @@ export default async function DashboardPage() {
         </Card>
 
         <Card className="flex flex-col">
-          <h3 className="text-[13px] font-medium tracking-[-0.01em] text-[var(--text-strong)] mb-4">
+          <h3 className="text-md font-medium text-[var(--text-strong)] mb-4">
             Subscription share (KRW, corporate card)
           </h3>
           <div className="flex-1 flex items-center justify-center">
@@ -364,7 +364,7 @@ export default async function DashboardPage() {
       <Card>
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <h3 className="flex items-center text-[13px] font-medium tracking-[-0.01em] text-[var(--text-strong)]">
+            <h3 className="flex items-center text-md font-medium text-[var(--text-strong)]">
               <span>Adoption</span>
               <HelpTip
                 text={
@@ -389,7 +389,7 @@ export default async function DashboardPage() {
 
         <div className="grid grid-cols-3 gap-4 mt-5 pt-5 border-t border-[var(--border)]">
           <div>
-            <div className="u-figure text-[22px] leading-none text-[var(--text-strong)]">
+            <div className="u-figure text-xl leading-none text-[var(--text-strong)]">
               {adoption.memberBased ? adoption.memberBased.activeCount : adoption.activeUserCount}
               {adoption.memberBased && (
                 <span className="text-sm font-medium text-[var(--text-faint)]">/{adoption.memberBased.seatCount}</span>
@@ -401,7 +401,7 @@ export default async function DashboardPage() {
             </div>
           </div>
           <div>
-            <div className="u-figure text-[22px] leading-none text-[var(--text-strong)]">
+            <div className="u-figure text-xl leading-none text-[var(--text-strong)]">
               {adoption.teams.length - adoption.idleTeams.length}
               <span className="text-sm font-medium text-[var(--text-faint)]">/{adoption.teams.length}</span>
             </div>
@@ -409,7 +409,7 @@ export default async function DashboardPage() {
           </div>
           <div>
             <div
-              className={`u-figure text-[22px] leading-none ${
+              className={`u-figure text-xl leading-none ${
  adoption.idleTeams.length > 0 ? "text-[var(--text-muted)]" : "text-[var(--text-strong)]"
               }`}
             >

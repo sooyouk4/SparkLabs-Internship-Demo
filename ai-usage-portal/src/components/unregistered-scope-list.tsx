@@ -32,7 +32,7 @@ export default function UnregisteredScopeList({
   return (
     <Card tone="warning" padded={false}>
       <div className="px-4 pt-4 pb-3">
-        <h2 className="text-[13px] font-medium tracking-[-0.01em] text-[var(--text-strong)]">
+        <h2 className="text-md font-medium text-[var(--text-strong)]">
           Workspaces and projects not registered in the portal ({remaining.length})
         </h2>
         <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">
@@ -101,7 +101,7 @@ function ScopeRow({
       <span className="font-medium text-sm text-[var(--text-strong)] truncate max-w-[220px]" title={scope.name}>
         {scope.name}
       </span>
-      <code className="font-mono text-[11px] text-[var(--text-faint)] truncate max-w-[180px]" title={scope.externalId}>
+      <code className="font-mono text-2xs text-[var(--text-faint)] truncate max-w-[180px]" title={scope.externalId}>
         {scope.externalId}
       </code>
 

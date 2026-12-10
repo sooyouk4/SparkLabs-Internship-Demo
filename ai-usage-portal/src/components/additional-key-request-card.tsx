@@ -77,7 +77,7 @@ export default function AdditionalKeyRequestCard({ request }: { request: Additio
   if (dismissed) return null;
 
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] p-5">
+    <div className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] p-5">
       {consoleUrl && request.service === "Gemini" ? (
         <MultiExternalStepModal
           open={showConsoleStep}
@@ -121,7 +121,7 @@ export default function AdditionalKeyRequestCard({ request }: { request: Additio
 
       <div className="flex items-center gap-2 flex-wrap">
         <Badge>{request.teamName}</Badge>
-        <span className="font-medium text-[15px]">{request.projectName}</span>
+        <span className="font-medium text-base">{request.projectName}</span>
         <Badge>{request.service}</Badge>
         {request.isReissue && <Badge kind="signal">Reissue</Badge>}
       </div>

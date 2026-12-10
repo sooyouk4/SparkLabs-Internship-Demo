@@ -251,7 +251,7 @@ export default function DirectKeyPanel({
       </p>
 
       {isAdmin && projectsMissingKey.length > 0 && (
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] p-3 flex flex-col gap-2">
+        <div className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] p-3 flex flex-col gap-2">
           <span className="text-xs font-medium text-[var(--text-muted)] px-1">
             Projects without an {service} {service === "Anthropic" ? "workspace" : "project"} yet
           </span>
@@ -295,7 +295,7 @@ export default function DirectKeyPanel({
       )}
 
       {showAddForm && (
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] p-4 flex flex-wrap items-end gap-2">
+        <div className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] p-4 flex flex-wrap items-end gap-2">
           <label className="flex flex-col gap-1 text-xs text-[var(--text-muted)]">
             Project
             <select
@@ -350,7 +350,7 @@ export default function DirectKeyPanel({
               className="rounded-lg border border-[var(--border-strong)] bg-transparent px-2 py-1.5 text-sm w-72 font-mono resize-y focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
             />
             {acceptsJsonKey(service) && (
-              <span className="text-[11px] text-[var(--text-faint)] max-w-72">
+              <span className="text-2xs text-[var(--text-faint)] max-w-72">
                 Paste either the <span className="font-mono">AIza…</span> key issued from AI Studio, or the
                 full service account JSON used for billing lookups.
               </span>
@@ -364,17 +364,17 @@ export default function DirectKeyPanel({
 
       {error && <p className="text-sm text-[var(--alarm)]">{error}</p>}
 
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] overflow-hidden">
+      <div className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-[var(--surface-muted)] text-left text-black/45 dark:text-white/45">
-                <th className="px-4 py-3.5 text-[11px] font-medium ">Project</th>
-                <th className="px-4 py-3.5 text-[11px] font-medium ">Label</th>
-                <th className="px-4 py-3.5 text-[11px] font-medium ">Key</th>
-                <th className="px-4 py-3.5 text-[11px] font-medium ">Status</th>
-                <th className="px-4 py-3.5 text-[11px] font-medium ">Registered</th>
-                {isAdmin && <th className="px-4 py-3.5 text-[11px] font-medium text-right">Manage</th>}
+              <tr className="bg-[var(--surface-muted)] text-left text-[var(--text-faint)]">
+                <th className="px-4 py-3.5 text-2xs font-medium ">Project</th>
+                <th className="px-4 py-3.5 text-2xs font-medium ">Label</th>
+                <th className="px-4 py-3.5 text-2xs font-medium ">Key</th>
+                <th className="px-4 py-3.5 text-2xs font-medium ">Status</th>
+                <th className="px-4 py-3.5 text-2xs font-medium ">Registered</th>
+                {isAdmin && <th className="px-4 py-3.5 text-2xs font-medium text-right">Manage</th>}
               </tr>
             </thead>
             <tbody>
@@ -394,7 +394,7 @@ export default function DirectKeyPanel({
                           value={labelValue}
                           onChange={(e) => setLabelValue(e.target.value)}
                           autoFocus
-                          className="rounded-md border border-[var(--border-strong)] bg-transparent px-2 py-1 text-xs w-40 focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
+                          className="rounded-lg border border-[var(--border-strong)] bg-transparent px-2 py-1 text-xs w-40 focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
                         />
                         <Button type="button" variant="primary" size="sm" onClick={() => handleUpdateLabel(r.id)} disabled={isUpdatingLabel}>
                           Save
@@ -417,7 +417,7 @@ export default function DirectKeyPanel({
                               setEditingLabelRowId(r.id);
                               setLabelValue(r.label);
                             }}
-                            className="text-[11px] font-normal text-[var(--text-faint)] hover:text-[var(--accent)] hover:underline"
+                            className="text-2xs font-normal text-[var(--text-faint)] hover:text-[var(--accent)] hover:underline"
                             aria-label="Edit label"
                           >
                             <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11.2 2.8a1.7 1.7 0 0 1 2.4 2.4L5.4 13.4l-3.2.8.8-3.2z" /></svg>
@@ -436,7 +436,7 @@ export default function DirectKeyPanel({
                               value={externalIdValue}
                               onChange={(e) => setExternalIdValue(e.target.value)}
                               placeholder={service === "Anthropic" ? "wrkspc_..." : service === "OpenAI" ? "proj_..." : "communication-504101"}
-                              className="rounded-md border border-[var(--border-strong)] bg-transparent px-2 py-1 text-xs w-32 font-mono focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
+                              className="rounded-lg border border-[var(--border-strong)] bg-transparent px-2 py-1 text-xs w-32 font-mono focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
                             />
                             <Button type="button" variant="primary" size="sm" onClick={() => handleUpdateExternalId(r.id)} disabled={isUpdatingExternalId}>
                               Save
@@ -449,7 +449,7 @@ export default function DirectKeyPanel({
                               setEditingExternalIdRowId(r.id);
                               setExternalIdValue("");
                             }}
-                            className="text-[11px] font-normal text-[var(--text-muted)] hover:underline"
+                            className="text-2xs font-normal text-[var(--text-muted)] hover:underline"
                           >
                             {scopeLabel(service)} ID not set — add it
                           </button>
@@ -477,7 +477,7 @@ export default function DirectKeyPanel({
                               onChange={(e) => setFillValue(e.target.value)}
                               type="password"
                               placeholder="sk-ant-..."
-                              className="rounded-md border border-[var(--border-strong)] bg-transparent px-2 py-1 text-xs w-40 focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
+                              className="rounded-lg border border-[var(--border-strong)] bg-transparent px-2 py-1 text-xs w-40 focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]"
                             />
                             <Button type="button" variant="primary" size="sm" onClick={() => handleFill(r.id)} disabled={isFilling}>
                               Save

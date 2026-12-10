@@ -99,7 +99,7 @@ export default function PendingApprovalCard({ project }: { project: PendingProje
   const done = revealedKey || approvedNoKey;
 
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] p-5">
+    <div className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] p-5">
       <ConfirmDialog
         open={confirmingReject}
         title="Reject project"
@@ -114,7 +114,7 @@ export default function PendingApprovalCard({ project }: { project: PendingProje
       />
       <div className="flex items-center gap-2 flex-wrap">
         <Badge>{project.teamName}</Badge>
-        <span className="font-medium text-[15px]">{project.name}</span>
+        <span className="font-medium text-base">{project.name}</span>
       </div>
       <p className="text-xs text-[var(--text-faint)] mt-1">
         Owner: {project.ownerName} · {project.ownerEmail} · registered {formatDateTime(project.createdAt)}
@@ -122,7 +122,7 @@ export default function PendingApprovalCard({ project }: { project: PendingProje
       <p className="text-sm text-[var(--text-muted)] mt-1.5">{project.description}</p>
       {project.aiAdvisoryNote && (
         <div className="mt-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2.5">
-          <div className="text-[11px] font-medium text-[var(--text-faint)] mb-1">
+          <div className="text-2xs font-medium text-[var(--text-faint)] mb-1">
             Advisory note
           </div>
           <p className="text-xs leading-relaxed text-[var(--text-muted)]">{project.aiAdvisoryNote}</p>
@@ -130,7 +130,7 @@ export default function PendingApprovalCard({ project }: { project: PendingProje
       )}
 
       {done ? (
-        <div className="mt-3 rounded-md border border-[var(--accent)]/30 bg-[var(--accent-soft)] p-3 flex flex-col gap-2">
+        <div className="mt-3 rounded-lg border border-[var(--accent)]/30 bg-[var(--accent-soft)] p-3 flex flex-col gap-2">
           {revealedKey ? (
             <>
               <p className="text-xs text-[var(--accent)]">
@@ -212,7 +212,7 @@ export default function PendingApprovalCard({ project }: { project: PendingProje
         dismissible={false}
         borderClassName="border-[var(--accent)]/30"
       >
-        <h3 className="text-base font-medium tracking-[-0.01em] text-[var(--accent)]">
+        <h3 className="text-base font-medium text-[var(--accent)]">
           &quot;{project.name}&quot; approved
         </h3>
         <p className="text-sm text-[var(--text-strong)] leading-relaxed">
@@ -238,7 +238,7 @@ export default function PendingApprovalCard({ project }: { project: PendingProje
         dismissible={false}
         borderClassName="border-[var(--border-strong)]"
       >
-        <h3 className="text-base font-medium tracking-[-0.01em] text-[var(--text-muted)]">
+        <h3 className="text-base font-medium text-[var(--text-muted)]">
           Please check the balance first
         </h3>
         <p className="text-sm text-[var(--text-strong)] leading-relaxed">
@@ -285,7 +285,7 @@ export default function PendingApprovalCard({ project }: { project: PendingProje
       >
         {insufficientFunds && (
           <>
-            <h3 className="text-base font-medium tracking-[-0.01em] text-[var(--text-muted)]">
+            <h3 className="text-base font-medium text-[var(--text-muted)]">
               Not enough {insufficientFunds.service} credit
             </h3>
             <p className="text-sm text-[var(--text-strong)] leading-relaxed">

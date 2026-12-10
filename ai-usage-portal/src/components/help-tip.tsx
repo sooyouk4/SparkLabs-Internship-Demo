@@ -82,7 +82,7 @@ export default function HelpTip({ text, label }: { text: ReactNode; label?: stri
         onFocus={() => show(true)}
         onBlur={hide}
         onClick={() => (open ? hide() : show(true))}
-        className="u-no-press flex items-center justify-center w-[17px] h-[17px] rounded-full border border-[var(--border-strong)] text-[11px] font-medium leading-none text-[var(--text-faint)] cursor-help select-none hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        className="u-no-press flex items-center justify-center w-[17px] h-[17px] rounded-full border border-[var(--border-strong)] text-2xs font-medium leading-none text-[var(--text-faint)] cursor-help select-none hover:border-[var(--accent)] hover:text-[var(--accent)]"
       >
         ?
       </button>
@@ -90,7 +90,7 @@ export default function HelpTip({ text, label }: { text: ReactNode; label?: stri
         <span
           id={noteId}
           role="tooltip"
-          className={`fixed pointer-events-none w-64 max-w-[80vw] rounded-lg bg-[var(--text-strong)] text-[var(--surface)] text-[12px] font-normal tracking-normal px-3 py-2 leading-relaxed shadow-[var(--shadow-lg)] z-30 ${
+          className={`fixed pointer-events-none w-64 max-w-[80vw] rounded-lg bg-[var(--text-strong)] text-[var(--surface)] text-xs font-normal tracking-normal px-3 py-2 leading-relaxed shadow-[var(--shadow-lg)] z-30 ${
             warm ? "" : "u-tip-in"
           }`}
           style={{ top: pos.top, left: pos.left }}

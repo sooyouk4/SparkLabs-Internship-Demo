@@ -1,23 +1,9 @@
 /* Fonts are served from this app's own /public/fonts, so the demo still makes
    no outbound request. Licences sit next to the files.
 
-   Geist carries headings and the figures; Inter carries body text; Geist Mono
-   carries counts, meta and key fragments. Inter is split by unicode-range so a
-   name with Vietnamese diacritics renders in the same face as the rest. */
-@font-face {
-  font-family: "Geist";
-  src: url("/fonts/Geist-Variable.woff2") format("woff2");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Geist Mono";
-  src: url("/fonts/GeistMono-Variable.woff2") format("woff2");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
+   Inter is the one family: headings, body, figures and meta. Figures that line
+   up use tabular-nums instead of a mono face. Inter is split by unicode-range
+   so a name with Vietnamese diacritics renders in the same face as the rest. */
 @font-face {
   font-family: "Inter";
   src: url("/fonts/inter-vietnamese-wght-normal.woff2") format("woff2");
@@ -64,7 +50,7 @@
   /* light-dark() in the chart colours resolves against this. */
   color-scheme: light dark;
 
-  --background: #f4f6f9;
+  --background: #eef0f4;
   --foreground: #2c313b;
 
   --text-strong: #2c313b;
@@ -74,7 +60,7 @@
 
   --surface: #ffffff;
   --surface-muted: #eaedf2;
-  --border: #e8e9ee;
+  --border: #e5e7ec;
   --border-strong: #d8dae2;
 
   --accent: #3b5bdb;
@@ -91,15 +77,23 @@
   --chart-1: #3b5bdb;
 
   /* Hairlines and two shadow steps. No glows, no coloured shadows. */
-  --shadow-sm: 0 1px 2px -1px rgba(20, 22, 29, 0.05);
-  --shadow-md: 0 1px 3px rgba(20, 22, 29, 0.05), 0 6px 16px -10px rgba(20, 22, 29, 0.1);
-  --shadow-lg: 0 2px 6px -2px rgba(20, 22, 29, 0.06), 0 16px 36px -14px rgba(20, 22, 29, 0.16);
+  --shadow-sm: 0 1px 2px -1px rgb(17 24 39 / 0.05);
+  --shadow-md: 0 1px 3px rgb(17 24 39 / 0.05), 0 6px 16px -10px rgb(17 24 39 / 0.1);
+  --shadow-lg: 0 2px 6px -2px rgb(17 24 39 / 0.06), 0 16px 36px -14px rgb(17 24 39 / 0.16);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
   --r-sm: 8px;
   --r-md: 12px;
   --r-lg: 16px;
+
+  /* Panels sit on the canvas through a soft two-layer shadow instead of a
+     border; in dark mode depth comes from a surface step and a hairline. */
+  --panel-edge: transparent;
+  --shadow-panel: 0 1px 2px rgb(17 24 39 / 0.04), 0 6px 20px -8px rgb(17 24 39 / 0.08);
+  --shadow-panel-hover: 0 1px 2px rgb(17 24 39 / 0.05), 0 10px 28px -10px rgb(17 24 39 / 0.14);
+  /* The one shadow and overlay colour, used as rgb(var(--shade) / a). */
+  --shade: 17 24 39;
 }
 
 @theme inline {
@@ -110,13 +104,23 @@
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-display: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --font-display: var(--font-sans);
+  --font-mono: var(--font-sans);
+
+  /* The type scale: the only font sizes in the app. */
+  --text-2xs: 11px;  --text-2xs--line-height: 1.45;
+  --text-xs: 12px;   --text-xs--line-height: 1.5;
+  --text-md: 13px;   --text-md--line-height: 1.5;
+  --text-sm: 14px;   --text-sm--line-height: 1.45;
+  --text-base: 16px; --text-base--line-height: 1.45;
+  --text-lg: 20px;   --text-lg--line-height: 1.3;
+  --text-xl: 28px;   --text-xl--line-height: 1.15;
+  --text-2xl: 34px;  --text-2xl--line-height: 1.1;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0f1116;
+    --background: #0c0e13;
     --foreground: #e9ebf0;
 
     --text-strong: #e9ebf0;
@@ -124,7 +128,7 @@
     --text-faint: #8c93a2;
     --text-dim: #565d6b;
 
-    --surface: #171a21;
+    --surface: #161920;
     --surface-muted: #252a33;
     --border: #2a2f3a;
     --border-strong: #39404d;
@@ -141,9 +145,14 @@
        bars use their own validated value. */
     --chart-1: #7c92f3;
 
-    --shadow-sm: 0 1px 2px -1px rgba(0, 0, 0, 0.35), 0 1px 1px -1px rgba(0, 0, 0, 0.25);
-    --shadow-md: 0 2px 10px -3px rgba(0, 0, 0, 0.45), 0 1px 3px -1px rgba(0, 0, 0, 0.3);
-    --shadow-lg: 0 10px 28px -8px rgba(0, 0, 0, 0.55), 0 2px 8px -2px rgba(0, 0, 0, 0.35);
+    --panel-edge: #252a33;
+    --shadow-panel: none;
+    --shadow-panel-hover: none;
+    --shade: 0 0 0;
+
+    --shadow-sm: 0 1px 2px -1px rgb(0 0 0 / 0.35), 0 1px 1px -1px rgb(0 0 0 / 0.25);
+    --shadow-md: 0 2px 10px -3px rgb(0 0 0 / 0.45), 0 1px 3px -1px rgb(0 0 0 / 0.3);
+    --shadow-lg: 0 10px 28px -8px rgb(0 0 0 / 0.55), 0 2px 8px -2px rgb(0 0 0 / 0.35);
   }
 }
 
@@ -154,21 +163,21 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Headings and the figures beside them are the display face. 560 is a little
-   heavier than regular without reading as bold, and the tracking is only
-   tightened at display sizes — small text never gets negative tracking. */
+/* Three weights in the whole app: 400 for reading, 500 for emphasis, 600 for
+   headings and figures. */
 h1, h2, h3, h4, .u-display {
   font-family: var(--font-display);
-  font-weight: 560;
-  letter-spacing: -0.012em;
+  font-weight: 600;
+  letter-spacing: 0;
 }
+/* Tracking tightens only at display sizes; small text never gets negative tracking. */
+h1, .u-figure.text-xl, .u-figure.text-2xl, .text-xl, .text-2xl { letter-spacing: -0.02em; }
 
 /* Figures that have to line up in a column: usage tables, costs, token counts,
    dates. Standalone figures keep proportional digits. */
 .u-figure {
   font-family: var(--font-display);
-  font-weight: 560;
-  letter-spacing: -0.015em;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 

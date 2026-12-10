@@ -57,12 +57,12 @@ export default function MemberUsageTable({
             },
             { label: "Forecast spend", value: `$${data.totalSpendUsd.toFixed(2)}`, tone: "" },
           ].map((s) => (
-            <div key={s.label} className="px-5 py-4">
-              <div className="text-[11px] font-medium text-[var(--text-faint)]">
+            <div key={s.label} className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] px-6 py-5 min-w-0">
+              <div className="text-md text-[var(--text-muted)]">
                 {s.label}
               </div>
               <div
-                className={`u-figure text-[22px] leading-none mt-2 ${
+                className={`u-figure text-xl leading-none mt-3 ${
                   s.tone || "text-[var(--text-strong)]"
                 }`}
               >
@@ -75,7 +75,7 @@ export default function MemberUsageTable({
 
       {idle.length > 0 && (
         <Card tone="warning">
-          <h3 className="text-[13px] font-medium tracking-[-0.01em] text-[var(--text-strong)]">
+          <h3 className="text-md font-medium text-[var(--text-strong)]">
             {idle.length} seats went completely unused in this period
           </h3>
           <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">
@@ -86,7 +86,7 @@ export default function MemberUsageTable({
 
       <Card padded={false}>
         <div className="px-4 pt-4 pb-3">
-          <h3 className="flex items-center text-[13px] font-medium tracking-[-0.01em] text-[var(--text-strong)]">
+          <h3 className="flex items-center text-md font-medium text-[var(--text-strong)]">
             <span>Usage by member</span>
             <HelpTip text="Taken straight from the member analytics export. The estimated spend is the provider's own estimate and may differ from what is actually billed." />
           </h3>

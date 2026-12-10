@@ -95,7 +95,7 @@ export default function CopyKeyModal({
               This has been recorded on the project&apos;s page. Use the button below to copy the key.
             </p>
             {service === "Gemini" && (
-              <p className="text-xs text-[var(--text-muted)] rounded-md bg-[var(--surface-muted)] p-2">
+              <p className="text-xs text-[var(--text-muted)] rounded-lg bg-[var(--surface-muted)] p-2">
                 This is the full JSON of a Gemini service account key. Save it as a <code>.json</code>{" "}
                 file using the button below, then either point the{" "}
                 <code>GOOGLE_APPLICATION_CREDENTIALS</code> environment variable at that path, or pass the
@@ -129,7 +129,7 @@ export default function CopyKeyModal({
             {isFixed ? (
               <div className="text-xs text-[var(--text-muted)]">
                 Project:{" "}
-                <span className="font-medium text-black dark:text-white">{fixedProjectName}</span>{" "}
+                <span className="font-medium text-[var(--text-strong)]">{fixedProjectName}</span>{" "}
                 (this key only)
               </div>
             ) : (

@@ -12,9 +12,9 @@ export default function PageHeader({
   return (
     <div className="flex flex-col sm:flex-row items-start sm:justify-between gap-3 sm:gap-6 pb-1">
       <div className="min-w-0">
-        <h1 className="text-[20px] text-[var(--text-strong)]">{title}</h1>
+        <h1 className="text-xl text-[var(--text-strong)]">{title}</h1>
         {subtitle && (
-          <p className="text-[13px] leading-relaxed text-[var(--text-muted)] mt-1.5 max-w-3xl">{subtitle}</p>
+          <p className="text-md leading-relaxed text-[var(--text-muted)] mt-1.5 max-w-3xl">{subtitle}</p>
         )}
       </div>
       {action && <div className="shrink-0">{action}</div>}

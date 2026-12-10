@@ -31,7 +31,7 @@ export default function ProviderAccountForm() {
           }
         })
       }
-      className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] p-5 flex flex-col gap-4"
+      className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] p-5 flex flex-col gap-4"
     >
       <h2 className="text-sm font-medium">Add an account or key</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

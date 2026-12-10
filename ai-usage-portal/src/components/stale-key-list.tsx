@@ -84,7 +84,7 @@ export default function StaleKeyList({ keys }: { keys: StaleKey[] }) {
                     {k.projectName && <span className="text-xs text-[var(--text-faint)]">{k.projectName}</span>}
                   </div>
                   <p className="text-xs text-[var(--text-muted)] mt-1">{k.reason}</p>
-                  <p className="text-[11px] text-[var(--text-faint)] mt-1 tabular-nums">
+                  <p className="text-2xs text-[var(--text-faint)] mt-1 tabular-nums">
                     Registered {formatDate(k.createdOn)} · last copied {formatDate(k.lastCopiedAt)}
                   </p>
                 </div>

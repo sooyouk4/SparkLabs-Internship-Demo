@@ -140,15 +140,15 @@ export default async function ActivityLogPage() {
         subtitle="Sign-ins, project registrations, approvals and renames, key copies, emergency issues and their reviews, and top-up requests, gathered in time order. Up to 300 of each."
       />
 
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] overflow-hidden">
+      <div className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-[var(--surface-muted)] text-left text-black/45 dark:text-white/45">
-                <th className="px-4 py-3.5 text-[11px] font-medium ">Time</th>
-                <th className="px-4 py-3.5 text-[11px] font-medium ">Type</th>
-                <th className="px-4 py-3.5 text-[11px] font-medium ">Who</th>
-                <th className="px-4 py-3.5 text-[11px] font-medium ">Detail</th>
+              <tr className="bg-[var(--surface-muted)] text-left text-[var(--text-faint)]">
+                <th className="px-4 py-3.5 text-2xs font-medium ">Time</th>
+                <th className="px-4 py-3.5 text-2xs font-medium ">Type</th>
+                <th className="px-4 py-3.5 text-2xs font-medium ">Who</th>
+                <th className="px-4 py-3.5 text-2xs font-medium ">Detail</th>
               </tr>
             </thead>
             <tbody>

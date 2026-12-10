@@ -83,8 +83,8 @@ export default function ReconciliationForm({
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex flex-col gap-1 text-xs text-[var(--text-muted)]">
             Portal subscription total (KRW, automatic)
-            <div className="u-figure text-[18px]">{formatKrw(trackedTotalKrw)}</div>
-            <span className="text-[11px] text-[var(--text-faint)]">{usageUsdNote}</span>
+            <div className="u-figure text-lg">{formatKrw(trackedTotalKrw)}</div>
+            <span className="text-2xs text-[var(--text-faint)]">{usageUsdNote}</span>
           </div>
           <label className="flex flex-col gap-1 text-xs text-[var(--text-muted)]">
             Actual statement total
@@ -101,7 +101,7 @@ export default function ReconciliationForm({
             <div className="flex flex-col gap-1 text-xs text-[var(--text-muted)]">
               Difference
               <div
-                className={`u-figure text-[18px] ${
+                className={`u-figure text-lg ${
  Math.abs(diff) < 1 ? "text-[var(--accent)]" : "text-[var(--text-muted)]"
                 }`}
               >
@@ -136,7 +136,7 @@ export default function ReconciliationForm({
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-[var(--surface-muted)] text-left text-black/45 dark:text-white/45">
+                <tr className="bg-[var(--surface-muted)] text-left text-[var(--text-faint)]">
                   <th className="px-4 py-2.5 font-medium">Period</th>
                   <th className="px-4 py-2.5 font-medium text-right">Portal total (subscriptions)</th>
                   <th className="px-4 py-2.5 font-medium text-right">Actual total</th>

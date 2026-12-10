@@ -112,14 +112,14 @@ export default function GlobalSearch() {
       <button
         type="button"
         onClick={openPalette}
-        className="flex items-center gap-2 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-[13px] text-[var(--text-faint)] hover:border-[var(--border-strong)] hover:text-[var(--text-muted)] transition-colors"
+        className="flex items-center gap-2 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-md text-[var(--text-faint)] hover:border-[var(--border-strong)] hover:text-[var(--text-muted)] transition-colors"
       >
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
           <circle cx="11" cy="11" r="7" />
           <path d="M20 20l-3.5-3.5" />
         </svg>
         <span className="flex-1 text-left">Search</span>
-        <kbd className="rounded border border-[var(--border-strong)] px-1.5 py-0.5 text-[11px] font-medium tabular-nums">
+        <kbd className="rounded border border-[var(--border-strong)] px-1.5 py-0.5 text-2xs font-medium tabular-nums">
           ⌘K
         </kbd>
       </button>
@@ -127,7 +127,7 @@ export default function GlobalSearch() {
       {open && (
         <div className="fixed inset-0 z-[110] flex items-start justify-center px-4 pt-[12vh]">
           <div
-            className="absolute inset-0 bg-black/40"
+            className="absolute inset-0 bg-[rgb(var(--shade)/0.4)]"
             style={{ animation: "modal-backdrop-in 0.15s ease-out" }}
             onClick={() => setOpen(false)}
           />
@@ -160,7 +160,7 @@ export default function GlobalSearch() {
                 placeholder="Search divisions, projects, keys and menus"
                 className="flex-1 bg-transparent py-3.5 text-sm outline-none placeholder:text-[var(--text-faint)]"
               />
-              <kbd className="rounded border border-[var(--border-strong)] px-1.5 py-0.5 text-[11px] text-[var(--text-faint)]">
+              <kbd className="rounded border border-[var(--border-strong)] px-1.5 py-0.5 text-2xs text-[var(--text-faint)]">
                 ESC
               </kbd>
             </div>
@@ -183,7 +183,7 @@ export default function GlobalSearch() {
                 return (
                   <div key={`${entry.group}-${entry.href}-${entry.label}-${i}`}>
                     {showGroup && (
-                      <div className="px-3 pt-2.5 pb-1 text-[11px] font-medium text-[var(--text-faint)]">
+                      <div className="px-3 pt-2.5 pb-1 text-2xs font-medium text-[var(--text-faint)]">
                         {entry.group}
                       </div>
                     )}
@@ -200,7 +200,7 @@ export default function GlobalSearch() {
                     >
                       <span className="truncate font-medium">{entry.label}</span>
                       {entry.hint && (
-                        <span className="shrink-0 text-[11px] text-[var(--text-faint)]">{entry.hint}</span>
+                        <span className="shrink-0 text-2xs text-[var(--text-faint)]">{entry.hint}</span>
                       )}
                     </button>
                   </div>

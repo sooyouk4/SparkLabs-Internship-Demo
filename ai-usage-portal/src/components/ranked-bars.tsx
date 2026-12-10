@@ -46,7 +46,7 @@ export default function RankedBars({
   const peak = Math.max(...rows.map((r) => r.value), 0);
 
   if (rows.length === 0 || peak <= 0) {
-    return <p className="text-[13px] text-[var(--text-faint)]">No data yet.</p>;
+    return <p className="text-md text-[var(--text-faint)]">No data yet.</p>;
   }
 
   return (
@@ -67,10 +67,10 @@ export default function RankedBars({
               }}
             >
               <div className="flex items-baseline justify-between gap-3">
-                <span className="min-w-0 truncate text-[13px] text-[var(--text-strong)]" title={r.label}>
+                <span className="min-w-0 truncate text-md text-[var(--text-strong)]" title={r.label}>
                   {r.label}
                 </span>
-                <span className="u-meta shrink-0 whitespace-nowrap text-[12px] text-[var(--text-muted)]">
+                <span className="u-meta shrink-0 whitespace-nowrap text-xs text-[var(--text-muted)]">
                   {formatUsageValue(r.value, format)}
                   <span className="text-[var(--text-faint)]"> · {pct < 1 ? "<1" : Math.round(pct)}%</span>
                 </span>

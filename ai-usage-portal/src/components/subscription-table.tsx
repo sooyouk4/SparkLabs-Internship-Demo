@@ -145,7 +145,7 @@ export default function SubscriptionTable({
       </div>
 
       {groups.length === 0 && (
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] px-4 py-6 text-center text-sm text-[var(--text-faint)]">
+        <div className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] px-4 py-6 text-center text-sm text-[var(--text-faint)]">
           {rows.length === 0 ? "No subscriptions registered." : "No results."}
         </div>
       )}
@@ -155,7 +155,7 @@ export default function SubscriptionTable({
         return (
           <div
             key={group.key}
-            className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] overflow-hidden"
+            className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] overflow-hidden"
           >
             <button
               type="button"
@@ -165,7 +165,7 @@ export default function SubscriptionTable({
               <span className="flex items-center gap-2.5 font-medium text-base">
                 <ChevronIcon open={!isCollapsed} />
                 {group.key}
-                <span className="text-sm font-normal text-black/35 dark:text-white/35">
+                <span className="text-sm font-normal text-[var(--text-faint)]">
                   {group.rows.length}
                 </span>
               </span>
@@ -175,7 +175,7 @@ export default function SubscriptionTable({
               <div className="overflow-x-auto border-t border-[var(--border)]">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="bg-[var(--surface-muted)] text-left text-black/45 dark:text-white/45">
+                    <tr className="bg-[var(--surface-muted)] text-left text-[var(--text-faint)]">
                       <SortableTh className="px-4 py-2.5 font-medium" label="Service" sortKey="name" sort={sort} onSort={toggle} />
                       {groupBy === "team" ? (
                         <SortableTh className="px-4 py-2.5 font-medium" label="Category" sortKey="category" sort={sort} onSort={toggle} />

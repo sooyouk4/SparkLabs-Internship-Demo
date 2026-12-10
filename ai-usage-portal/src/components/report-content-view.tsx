@@ -49,7 +49,7 @@ export default function ReportContentView({ content, compact = false }: { conten
 
   return (
     <div className={`flex flex-col ${compact ? "gap-4" : "gap-5"}`}>
-      <p className={`leading-relaxed font-medium ${compact ? "text-xs" : "text-[15px]"}`}>{parsed.summary}</p>
+      <p className={`leading-relaxed font-medium ${compact ? "text-xs" : "text-base"}`}>{parsed.summary}</p>
 
       <div className={`grid grid-cols-1 ${compact ? "" : "sm:grid-cols-2"} gap-4`}>
         <Section title="Division spend highlights">

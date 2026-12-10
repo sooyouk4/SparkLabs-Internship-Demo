@@ -73,7 +73,7 @@ type NavTeam = { id: string; name: string; count?: number };
 function NavGroupLabel({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="mt-1.5 flex flex-col gap-0.5">
-      <span className="flex items-center px-2.5 pb-1 text-[11px] font-medium text-[var(--text-faint)] ">
+      <span className="flex items-center px-2.5 pb-1 text-2xs font-medium text-[var(--text-faint)] ">
         {label}
       </span>
       <div className="flex flex-col gap-0.5">{children}</div>
@@ -118,7 +118,7 @@ function ExpandableNavLink({
   return (
     <div className="flex flex-col">
       <div
-        className={`relative flex items-center gap-1 rounded-lg text-[13px] font-medium transition-colors ${
+        className={`relative flex items-center gap-1 rounded-lg text-md font-medium transition-colors ${
  pathname === link.href
             ? "bg-[var(--accent-soft)] text-[var(--accent)] before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 before:h-4 before:w-[3px] before:rounded-r-full before:bg-[var(--accent)]"
             : "text-[var(--text-muted)] hover:text-[var(--text-strong)] hover:bg-[var(--surface-muted)]"
@@ -142,7 +142,7 @@ function ExpandableNavLink({
           {allHref && allLabel && (
             <Link
               href={allHref}
-              className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-[13px] transition-colors ${
+              className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-md transition-colors ${
  pathname === allHref
                   ? "text-[var(--accent)] font-medium"
                   : "text-[var(--text-muted)] hover:text-[var(--text-strong)] hover:bg-[var(--surface-muted)]"
@@ -160,7 +160,7 @@ function ExpandableNavLink({
                   <Link
                     key={l.href}
                     href={l.href}
-                    className={`flex items-center px-2.5 py-1.5 rounded-md text-[13px] transition-colors ${
+                    className={`flex items-center px-2.5 py-1.5 rounded-lg text-md transition-colors ${
  linkActive
                         ? "text-[var(--accent)] font-medium"
                         : "text-[var(--text-muted)] hover:text-[var(--text-strong)] hover:bg-[var(--surface-muted)]"
@@ -181,7 +181,7 @@ function ExpandableNavLink({
                   <Link
                     key={t.id}
                     href={href}
-                    className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-[13px] transition-colors ${
+                    className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-md transition-colors ${
  teamActive
                         ? "text-[var(--accent)] font-medium"
                         : "text-[var(--text-muted)] hover:text-[var(--text-strong)] hover:bg-[var(--surface-muted)]"
@@ -282,13 +282,13 @@ export default function Nav({
             <path d="M4 7h16M4 12h16M4 17h16" />
           </svg>
         </button>
-        <span className="text-[13px] font-medium text-[var(--text-strong)]">Northwind Labs</span>
-        <span className="text-[11px] font-medium text-[var(--accent)]">AI Usage</span>
+        <span className="text-md font-medium text-[var(--text-strong)]">Northwind Labs</span>
+        <span className="text-2xs font-medium text-[var(--accent)]">AI Usage</span>
       </div>
 
       {mobileOpen && (
         <div
-          className="lg:hidden fixed inset-0 z-40 bg-black/40"
+          className="lg:hidden fixed inset-0 z-40 bg-[rgb(var(--shade)/0.4)]"
           style={{ animation: "modal-backdrop-in 0.15s ease-out" }}
           onClick={() => setMobileOpen(false)}
         />
@@ -306,10 +306,10 @@ export default function Nav({
         }`}
       >
         <div className="h-16 shrink-0 flex flex-col justify-center px-5 border-b border-[var(--border)]">
-        <span className="text-[15px] font-medium tracking-[-0.02em] text-[var(--text-strong)] leading-none">
+        <span className="text-base font-medium text-[var(--text-strong)] leading-none">
           Northwind Labs
         </span>
-        <span className="text-[11px] font-medium text-[var(--accent)] mt-1 leading-none">
+        <span className="text-2xs font-medium text-[var(--accent)] mt-1 leading-none">
           AI Usage Portal
         </span>
       </div>
@@ -319,7 +319,7 @@ export default function Nav({
       <nav className="flex flex-col gap-4 p-3 flex-1 min-h-0 overflow-y-auto">
         {groups.map((group) => (
           <div key={group.label} className="flex flex-col gap-0.5">
-            <span className="px-3 pb-1.5 text-[11px] font-medium text-[var(--text-faint)] ">
+            <span className="px-3 pb-1.5 text-2xs font-medium text-[var(--text-faint)] ">
               {group.label}
             </span>
             {group.links.map((link) => {
@@ -404,7 +404,7 @@ export default function Nav({
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`relative flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium transition-colors ${
+                  className={`relative flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-md font-medium transition-colors ${
  active
                       ? "bg-[var(--accent-soft)] text-[var(--accent)] before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 before:h-4 before:w-[3px] before:rounded-r-full before:bg-[var(--accent)]"
                       : "text-[var(--text-muted)] hover:text-[var(--text-strong)] hover:bg-[var(--surface-muted)]"
@@ -438,7 +438,7 @@ export default function Nav({
           <form action={resetAction}>
             <button
               type="submit"
-              className="w-full text-left px-2.5 py-2 rounded-lg text-[13px] font-medium text-[var(--text-muted)] hover:text-[var(--text-strong)] hover:bg-[var(--surface-muted)] transition-colors"
+              className="w-full text-left px-2.5 py-2 rounded-lg text-md font-medium text-[var(--text-muted)] hover:text-[var(--text-strong)] hover:bg-[var(--surface-muted)] transition-colors"
             >
               Reset Demo
             </button>

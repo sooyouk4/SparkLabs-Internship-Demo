@@ -85,7 +85,7 @@ function GuideContentView({ content }: { content: string }) {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-black/45 dark:text-white/45">
+                  <tr className="text-left text-[var(--text-faint)]">
                     <th className="py-1.5 pr-4 font-medium">Service</th>
                     <th className="py-1.5 pr-4 font-medium">How to access</th>
                     <th className="py-1.5 font-medium">Owner</th>
@@ -110,15 +110,15 @@ function GuideContentView({ content }: { content: string }) {
             {block.items.map((item, j) => (
               <li key={j} className="text-sm leading-relaxed">
                 <div className="flex items-start gap-2.5">
-                  <span className="mt-0.5 shrink-0 w-5 h-5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-[11px] font-medium flex items-center justify-center">
+                  <span className="mt-0.5 shrink-0 w-5 h-5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-2xs font-medium flex items-center justify-center">
                     {j + 1}
                   </span>
-                  <span className="text-black/80 dark:text-white/80">{item.text}</span>
+                  <span className="text-[var(--text-strong)]">{item.text}</span>
                 </div>
                 {item.subItems.length > 0 && (
                   <ol className="mt-1.5 ml-7 flex flex-col gap-1">
                     {item.subItems.map((sub, k) => (
-                      <li key={k} className="flex items-start gap-2 text-xs text-black/55 dark:text-white/55">
+                      <li key={k} className="flex items-start gap-2 text-xs text-[var(--text-muted)]">
                         <span className="mt-0.5 shrink-0 tabular-nums">{k + 1})</span>
                         {sub}
                       </li>

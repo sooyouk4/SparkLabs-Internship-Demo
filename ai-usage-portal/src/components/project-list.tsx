@@ -34,17 +34,17 @@ export default function ProjectList({
   showTeamColumn?: boolean;
 }) {
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] overflow-hidden">
+    <div className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="bg-[var(--surface-muted)] text-left text-black/45 dark:text-white/45">
-              {showTeamColumn && <th className="px-4 py-3.5 text-[11px] font-medium ">Division</th>}
-              <th className="px-4 py-3.5 text-[11px] font-medium ">Project</th>
-              <th className="px-4 py-3.5 text-[11px] font-medium ">Owner</th>
-              <th className="px-4 py-3.5 text-[11px] font-medium ">Description</th>
-              <th className="px-4 py-3.5 text-[11px] font-medium ">Status</th>
-              <th className="px-4 py-3.5 text-[11px] font-medium text-right">Estimated savings</th>
+            <tr className="bg-[var(--surface-muted)] text-left text-[var(--text-faint)]">
+              {showTeamColumn && <th className="px-4 py-3.5 text-2xs font-medium ">Division</th>}
+              <th className="px-4 py-3.5 text-2xs font-medium ">Project</th>
+              <th className="px-4 py-3.5 text-2xs font-medium ">Owner</th>
+              <th className="px-4 py-3.5 text-2xs font-medium ">Description</th>
+              <th className="px-4 py-3.5 text-2xs font-medium ">Status</th>
+              <th className="px-4 py-3.5 text-2xs font-medium text-right">Estimated savings</th>
               <th className="w-12"></th>
             </tr>
           </thead>

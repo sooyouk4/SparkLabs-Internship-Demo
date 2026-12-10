@@ -56,10 +56,10 @@ export default function AwaitingKeyCard({ row }: { row: AwaitingKeyRow }) {
   const scope = scopeLabel(row.service);
 
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] p-5">
+    <div className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] p-5">
       <div className="flex items-center gap-2 flex-wrap">
         <Badge>{row.teamName}</Badge>
-        <span className="font-medium text-[15px]">{row.projectName ?? row.label}</span>
+        <span className="font-medium text-base">{row.projectName ?? row.label}</span>
         <Badge>{row.service}</Badge>
         <Badge kind="status">Awaiting key</Badge>
       </div>

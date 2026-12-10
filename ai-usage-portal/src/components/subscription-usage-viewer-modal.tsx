@@ -30,7 +30,7 @@ export default function SubscriptionUsageViewerModal({
       widthClassName="w-[460px]"
     >
       <div className="flex flex-col gap-3">
-        <h3 className="text-[15px]">Projects using {subscriptionName}</h3>
+        <h3 className="text-base">Projects using {subscriptionName}</h3>
         <p className="text-xs text-[var(--text-muted)]">
           Recorded by project owners on their own project pages, as an indication of where this subscription is actually being used.
         </p>

@@ -51,7 +51,7 @@ export default function ToastRegion() {
           role={t.tone === "error" ? "alert" : undefined}
           data-leaving={t.leaving ? "true" : "false"}
           onClick={() => dismiss(t.id)}
-          className={`u-toast pointer-events-auto cursor-pointer rounded-lg border px-3 py-2 text-[13px] shadow-[var(--shadow-md)] ${
+          className={`u-toast pointer-events-auto cursor-pointer rounded-lg border px-3 py-2 text-md shadow-[var(--shadow-md)] ${
             t.tone === "error"
               ? "border-[var(--alarm)]/35 bg-[var(--alarm-soft)] text-[var(--alarm)]"
               : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-strong)]"

@@ -30,7 +30,7 @@ export default function ProjectModelBars({ rows }: { rows: ProjectBarRow[] }) {
                   {r.teamName}
                 </span>
                 {!r.isMeasured && (
-                  <span className="shrink-0 text-[11px] text-[var(--text-faint)]">(estimated)</span>
+                  <span className="shrink-0 text-2xs text-[var(--text-faint)]">(estimated)</span>
                 )}
               </div>
               <span className="u-meta shrink-0 whitespace-nowrap text-[var(--text-muted)]">
@@ -51,7 +51,7 @@ export default function ProjectModelBars({ rows }: { rows: ProjectBarRow[] }) {
             </div>
             <div className="flex flex-wrap gap-x-3 gap-y-1 mt-1.5">
               {r.models.map((m) => (
-                <span key={m.model} className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+                <span key={m.model} className="flex items-center gap-1 text-2xs text-[var(--text-muted)]">
                   <span
                     className="w-2 h-2 rounded-full shrink-0"
                     style={{ background: colorByModel.get(m.model) }}
@@ -64,7 +64,7 @@ export default function ProjectModelBars({ rows }: { rows: ProjectBarRow[] }) {
         );
       })}
       {rows.length === 0 && (
-        <p className="text-[13px] text-[var(--text-faint)]">No model usage data yet.</p>
+        <p className="text-md text-[var(--text-faint)]">No model usage data yet.</p>
       )}
 
       <ChartTable

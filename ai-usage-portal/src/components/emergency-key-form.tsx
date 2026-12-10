@@ -161,7 +161,7 @@ export default function EmergencyKeyForm({
       </p>
 
       {revealedKey ? (
-        <div className="rounded-md border border-[var(--accent)]/30 bg-[var(--accent-soft)] p-3 flex flex-col gap-2">
+        <div className="rounded-lg border border-[var(--accent)]/30 bg-[var(--accent-soft)] p-3 flex flex-col gap-2">
           <p className="text-xs text-[var(--accent)]">
             {service === "OpenRouter"
               ? "The key has been issued. Use the button below to copy it — you can copy it again at any time from the API key list."

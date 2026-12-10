@@ -79,7 +79,7 @@ export default function ModelUsageChart({
           {Array.from({ length: GRID_LINES + 1 }).map((_, i) => {
             const v = (max * (GRID_LINES - i)) / GRID_LINES;
             return (
-              <span key={i} className="text-[11px] text-black/35 dark:text-white/35 tabular-nums leading-none">
+              <span key={i} className="text-2xs text-[var(--text-faint)] tabular-nums leading-none">
                 {metric === "usd" ? formatUsd(v, v >= 10 ? 0 : 1) : formatTokens(Math.round(v))}
               </span>
             );
@@ -89,7 +89,7 @@ export default function ModelUsageChart({
         <div className="relative flex-1 flex items-end gap-1">
           <div className="absolute inset-0 flex flex-col justify-between pointer-events-none">
             {Array.from({ length: GRID_LINES + 1 }).map((_, i) => (
-              <div key={i} className="border-t border-black/[0.06] dark:border-white/[0.08]" />
+              <div key={i} className="border-t border-[var(--border)]" />
             ))}
           </div>
 
@@ -105,11 +105,11 @@ export default function ModelUsageChart({
               >
                 {hovered === i && (
                   <div
-                    className={`absolute top-1/2 -translate-y-1/2 z-10 whitespace-nowrap max-w-[90vw] rounded-lg bg-white dark:bg-neutral-900 border border-[var(--border)] text-black dark:text-white text-xs px-4 py-3 shadow-xl flex flex-col gap-2 ${
+                    className={`absolute top-1/2 -translate-y-1/2 z-10 whitespace-nowrap max-w-[90vw] rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--text-strong)] text-xs px-4 py-3 shadow-xl flex flex-col gap-2 ${
  i > chartData.length / 2 ? "right-full mr-2" : "left-full ml-2"
                     }`}
                   >
-                    <span className="font-medium text-[13px]">
+                    <span className="font-medium text-md">
                       {new Date(d.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                     </span>
                     <div className="flex flex-col gap-1.5">
@@ -168,7 +168,7 @@ export default function ModelUsageChart({
         {chartData.map((d) => (
           <span
             key={d.date}
-            className="flex-1 text-center text-[11px] text-[var(--text-faint)] whitespace-nowrap overflow-hidden"
+            className="flex-1 text-center text-2xs text-[var(--text-faint)] whitespace-nowrap overflow-hidden"
           >
             {new Date(d.date).getDate()}
           </span>
@@ -187,7 +187,7 @@ export default function ModelUsageChart({
         ))}
       </div>
       {folded.length > 0 && (
-        <p className="text-[11px] text-[var(--text-faint)] pl-[72px] -mt-2">
+        <p className="text-2xs text-[var(--text-faint)] pl-[72px] -mt-2">
           Other = {folded.join(", ")} — grouped together because usage is low
         </p>
       )}

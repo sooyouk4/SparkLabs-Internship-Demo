@@ -46,15 +46,14 @@ export default async function RootLayout({
   return (
     <html lang="en" className="h-full antialiased">
       <head>
-        {/* The two faces that render above the fold. The Inter subsets load on
-            demand through their unicode-range, so they are not preloaded. */}
-        <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        {/* The one face above the fold. The other Inter subsets load on demand
+            through their unicode-range, so they are not preloaded. */}
         <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body className="h-full flex overflow-hidden">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:z-[200] focus:top-3 focus:left-3 focus:rounded-lg focus:bg-[var(--accent)] focus:px-3 focus:py-2 focus:text-[13px] focus:font-medium focus:text-white"
+          className="sr-only focus:not-sr-only focus:absolute focus:z-[200] focus:top-3 focus:left-3 focus:rounded-lg focus:bg-[var(--accent)] focus:px-3 focus:py-2 focus:text-md focus:font-medium focus:text-white"
         >
           Skip to content
         </a>

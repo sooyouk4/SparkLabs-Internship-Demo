@@ -80,7 +80,7 @@ export default function ProxyKeyTable({
   }
 
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] overflow-hidden">
+    <div className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] overflow-hidden">
       <ConfirmDialog
         open={pendingRevokeId !== null}
         title="Revoke key"
@@ -123,16 +123,16 @@ export default function ProxyKeyTable({
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="bg-[var(--surface-muted)] text-left text-black/45 dark:text-white/45">
+            <tr className="bg-[var(--surface-muted)] text-left text-[var(--text-faint)]">
               {showTeamColumn && (
-                <SortableTh className="px-4 py-3.5 text-[11px] font-medium " label="Division" sortKey="teamName" sort={sort} onSort={toggle} />
+                <SortableTh className="px-4 py-3.5 text-2xs font-medium " label="Division" sortKey="teamName" sort={sort} onSort={toggle} />
               )}
-              <SortableTh className="px-4 py-3.5 text-[11px] font-medium " label="Issued to" sortKey="projectName" sort={sort} onSort={toggle} />
-              <th className="px-4 py-3.5 text-[11px] font-medium ">Key (masked)</th>
-              <SortableTh className="px-4 py-3.5 text-[11px] font-medium " label="Monthly limit" sortKey="limitUsd" sort={sort} onSort={toggle} />
-              <SortableTh className="px-4 py-3.5 text-[11px] font-medium " label="Status" sortKey="status" sort={sort} onSort={toggle} />
-              <SortableTh className="px-4 py-3.5 text-[11px] font-medium " label="Issued by · date" sortKey="createdOn" sort={sort} onSort={toggle} />
-              {isAdmin && <th className="px-4 py-3.5 text-[11px] font-medium text-right">Manage</th>}
+              <SortableTh className="px-4 py-3.5 text-2xs font-medium " label="Issued to" sortKey="projectName" sort={sort} onSort={toggle} />
+              <th className="px-4 py-3.5 text-2xs font-medium ">Key (masked)</th>
+              <SortableTh className="px-4 py-3.5 text-2xs font-medium " label="Monthly limit" sortKey="limitUsd" sort={sort} onSort={toggle} />
+              <SortableTh className="px-4 py-3.5 text-2xs font-medium " label="Status" sortKey="status" sort={sort} onSort={toggle} />
+              <SortableTh className="px-4 py-3.5 text-2xs font-medium " label="Issued by · date" sortKey="createdOn" sort={sort} onSort={toggle} />
+              {isAdmin && <th className="px-4 py-3.5 text-2xs font-medium text-right">Manage</th>}
             </tr>
           </thead>
           <tbody>

@@ -5,9 +5,7 @@ import HelpTip from "@/components/help-tip";
  * One figure inside a {@link FigureStrip}: a label, the number, and a change
  * that says what it is measured against.
  *
- * It no longer draws its own card. The strip owns the surface and the
- * hairlines, so a cell is just padding — which is what lets four of them sit in
- * a row without reading as four separate panels. Nothing decorative goes in
+ * Each figure is its own tile in the panel style. Nothing decorative goes in
  * here: no sparkline, no icon, no mini bar. A figure that needs a chart to be
  * understood belongs in the page's chart.
  */
@@ -26,17 +24,17 @@ export default function StatCard({
   subTone?: "accent" | "alarm";
 }) {
   return (
-    <div className="bg-[var(--surface)] px-5 py-4">
-      <div className="flex items-center text-[12px] text-[var(--text-faint)]">
+    <div className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] px-6 py-5 min-w-0">
+      <div className="flex items-center text-md text-[var(--text-muted)]">
         <span>{label}</span>
         {tip && <HelpTip text={tip} />}
       </div>
       {/* Standalone figures keep proportional digits; only columns that have to
           line up get tabular ones. */}
-      <div className="u-figure text-[22px] leading-none mt-2 text-[var(--text-strong)]">{value}</div>
+      <div className="u-figure text-xl leading-none mt-3 text-[var(--text-strong)]">{value}</div>
       {sub && (
         <div
-          className={`text-[12px] mt-2 ${
+          className={`text-xs mt-2 ${
             subTone === "alarm"
               ? "text-[var(--alarm)]"
               : subTone === "accent"

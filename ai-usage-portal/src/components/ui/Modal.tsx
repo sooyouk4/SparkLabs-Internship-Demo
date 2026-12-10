@@ -95,7 +95,7 @@ export default function Modal({
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       <div
-        className="absolute inset-0 bg-black/40 u-backdrop-in"
+        className="absolute inset-0 bg-[rgb(var(--shade)/0.4)] u-backdrop-in"
         onClick={dismissible ? onClose : undefined}
       />
       <div

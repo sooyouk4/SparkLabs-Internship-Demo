@@ -49,14 +49,14 @@ export default function AdminTeamTable({ teams }: { teams: AdminTeamRow[] }) {
   const { rows: sortedTeams, sort, toggle } = useTableSort(teams, valueOf, "totalKrw");
 
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] overflow-hidden">
+    <div className="rounded-2xl border border-[var(--panel-edge)] bg-[var(--surface)] shadow-[var(--shadow-panel)] overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="bg-[var(--surface-muted)] text-left text-black/45 dark:text-white/45">
-              <SortableTh className="px-4 py-3.5 text-[11px] font-medium whitespace-nowrap" label="Division" sortKey="name" sort={sort} onSort={toggle} />
+            <tr className="bg-[var(--surface-muted)] text-left text-[var(--text-faint)]">
+              <SortableTh className="px-4 py-3.5 text-2xs font-medium whitespace-nowrap" label="Division" sortKey="name" sort={sort} onSort={toggle} />
               <SortableTh
-                className="px-4 py-3.5 text-[11px] font-medium text-right whitespace-nowrap"
+                className="px-4 py-3.5 text-2xs font-medium text-right whitespace-nowrap"
                 label="Cumulative payments"
                 sortKey="totalKrw"
                 sort={sort}
@@ -66,7 +66,7 @@ export default function AdminTeamTable({ teams }: { teams: AdminTeamRow[] }) {
                 <HelpTip text="Cumulative corporate card spend for this division, in won. Separate from API usage." />
               </SortableTh>
               <SortableTh
-                className="px-4 py-3.5 text-[11px] font-medium text-right whitespace-nowrap"
+                className="px-4 py-3.5 text-2xs font-medium text-right whitespace-nowrap"
                 label="Agents"
                 sortKey="agentCount"
                 sort={sort}
@@ -74,7 +74,7 @@ export default function AdminTeamTable({ teams }: { teams: AdminTeamRow[] }) {
                 align="right"
               />
               <SortableTh
-                className="px-4 py-3.5 text-[11px] font-medium text-right whitespace-nowrap"
+                className="px-4 py-3.5 text-2xs font-medium text-right whitespace-nowrap"
                 label="Projects"
                 sortKey="projectCount"
                 sort={sort}
@@ -82,7 +82,7 @@ export default function AdminTeamTable({ teams }: { teams: AdminTeamRow[] }) {
                 align="right"
               />
               <SortableTh
-                className="px-4 py-3.5 text-[11px] font-medium text-right whitespace-nowrap"
+                className="px-4 py-3.5 text-2xs font-medium text-right whitespace-nowrap"
                 label="Estimated savings"
                 sortKey="estimatedSavingsKrw"
                 sort={sort}
@@ -91,9 +91,9 @@ export default function AdminTeamTable({ teams }: { teams: AdminTeamRow[] }) {
               >
                 <HelpTip text="Total of the monthly savings estimates entered per project by the division itself, in won. Self-reported rather than calculated." />
               </SortableTh>
-              <SortableTh className="px-4 py-3.5 text-[11px] font-medium whitespace-nowrap" label="Most recent billing month" sortKey="lastActivity" sort={sort} onSort={toggle} />
-              <th className="px-4 py-3.5 text-[11px] font-medium whitespace-nowrap">Status</th>
-              <th className="px-4 py-3.5 text-[11px] font-medium whitespace-nowrap">Actions</th>
+              <SortableTh className="px-4 py-3.5 text-2xs font-medium whitespace-nowrap" label="Most recent billing month" sortKey="lastActivity" sort={sort} onSort={toggle} />
+              <th className="px-4 py-3.5 text-2xs font-medium whitespace-nowrap">Status</th>
+              <th className="px-4 py-3.5 text-2xs font-medium whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody>
