@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 const FOCUSABLE = [
   "a[href]",
@@ -18,8 +18,12 @@ const FOCUSABLE = [
  * closed by Escape, focus moved in on open, kept inside while open, and handed
  * back to whatever opened it on close. The entrance is the shared one —
  * scale(.97) plus opacity, centred, 200ms on the single easing token — because
- * a modal has no trigger on screen to grow out of.
+ * a modal has no trigger on screen to grow out of. It leaves the same way but
+ * quicker, at 150ms: by then the reader has decided and is waiting on the
+ * screen behind it. Without that, a dialog that fades in would vanish in a
+ * single frame, which reads as the page having broken rather than closed.
  */
+const EXIT_MS = 150;
 export default function Modal({
   open,
   onClose,
@@ -61,6 +65,25 @@ export default function Modal({
     };
   }, [open, focusable]);
 
+  // `open` going false starts the exit; the dialog unmounts once it is done.
+  // Whether it is still leaving is derived rather than stored, so opening again
+  // part-way through cancels the exit without a second state update and a quick
+  // close-then-open never leaves the panel stuck mid-fade.
+  const [exiting, setExiting] = useState(false);
+  const leaving = exiting && !open;
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    if (open) {
+      wasOpen.current = true;
+      return;
+    }
+    if (!wasOpen.current) return;
+    wasOpen.current = false;
+    setExiting(true);
+    const t = setTimeout(() => setExiting(false), EXIT_MS);
+    return () => clearTimeout(t);
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     function onKeyDown(e: KeyboardEvent) {
@@ -90,13 +113,19 @@ export default function Modal({
     return () => document.removeEventListener("keydown", onKeyDown, true);
   }, [open, onClose, dismissible, focusable]);
 
-  if (!open) return null;
+  if (!open && !leaving) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+    <div
+      className={`fixed inset-0 z-[100] flex items-center justify-center p-4 ${
+        leaving ? "pointer-events-none" : ""
+      }`}
+    >
       <div
-        className="absolute inset-0 bg-[rgb(var(--shade)/0.4)] u-backdrop-in"
-        onClick={dismissible ? onClose : undefined}
+        className={`absolute inset-0 bg-[rgb(var(--shade)/0.4)] ${
+          leaving ? "u-backdrop-out" : "u-backdrop-in"
+        }`}
+        onClick={dismissible && !leaving ? onClose : undefined}
       />
       <div
         ref={panelRef}
@@ -105,7 +134,7 @@ export default function Modal({
         aria-label={title ?? "Dialog"}
         aria-labelledby={title ? undefined : labelId}
         tabIndex={-1}
-        className={`relative ${widthClassName} max-w-[calc(100vw-2rem)] max-h-[calc(100vh-2rem)] overflow-y-auto overscroll-contain rounded-2xl bg-[var(--surface)] border ${borderClassName} shadow-[var(--shadow-lg)] p-5 sm:p-6 flex flex-col gap-4 u-dialog-in`}
+        className={`relative ${widthClassName} max-w-[calc(100vw-2rem)] max-h-[calc(100vh-2rem)] overflow-y-auto overscroll-contain rounded-2xl bg-[var(--surface)] border ${borderClassName} shadow-[var(--shadow-lg)] p-5 sm:p-6 flex flex-col gap-4 ${leaving ? "u-dialog-out" : "u-dialog-in"}`}
       >
         {children}
       </div>

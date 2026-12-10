@@ -50,18 +50,18 @@
   /* light-dark() in the chart colours resolves against this. */
   color-scheme: light dark;
 
-  --background: #eef0f4;
-  --foreground: #2c313b;
+  --background: #ffffff;
+  --foreground: #0c0a08;
 
-  --text-strong: #2c313b;
-  --text-muted: #5a606e;
-  --text-faint: #656a79;
-  --text-dim: #bbbfca;
+  --text-strong: #0c0a08;
+  --text-muted: #5f5e5c;
+  --text-faint: #6d6c6b;
+  --text-dim: #d2cecb;
 
   --surface: #ffffff;
-  --surface-muted: #eaedf2;
-  --border: #e5e7ec;
-  --border-strong: #d8dae2;
+  --surface-muted: #f4f2f0;
+  --border: #e5e2df;
+  --border-strong: #d2cecb;
 
   --accent: #3b5bdb;
   --accent-hover: #3049b8;
@@ -72,28 +72,32 @@
   --alarm: #c13a34;
   --alarm-soft: #fdeeec;
 
-  /* Charts. --chart-1 is the single-series colour; the categorical ramp below
-     is fixed in order so a model keeps its colour from one chart to the next. */
-  --chart-1: #3b5bdb;
+  /* Charts. A single series is drawn in ink: there is nothing to tell apart,
+     and spending blue on it would leave the eye with no way to find the one
+     thing on the screen that is actually actionable. The categorical ramp is
+     fixed in order so a model keeps its colour from one chart to the next. */
+  --chart-1: #0c0a08;
 
-  /* Hairlines and two shadow steps. No glows, no coloured shadows. */
-  --shadow-sm: 0 1px 2px -1px rgb(17 24 39 / 0.05);
-  --shadow-md: 0 1px 3px rgb(17 24 39 / 0.05), 0 6px 16px -10px rgb(17 24 39 / 0.1);
-  --shadow-lg: 0 2px 6px -2px rgb(17 24 39 / 0.06), 0 16px 36px -14px rgb(17 24 39 / 0.16);
+  /* Hairlines carry every edge. A panel sitting on the page is a surface step
+     and a 1px line, never a shadow; only a dialog, a menu or a tooltip, which
+     really does float above the page, still casts one. */
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: 0 2px 6px -2px rgb(12 10 8 / 0.08), 0 16px 36px -14px rgb(12 10 8 / 0.18);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
-  --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 16px;
+  /* Two action radii and two panel radii, nothing in between. */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 12px;
 
-  /* Panels sit on the canvas through a soft two-layer shadow instead of a
-     border; in dark mode depth comes from a surface step and a hairline. */
-  --panel-edge: transparent;
-  --shadow-panel: 0 1px 2px rgb(17 24 39 / 0.04), 0 6px 20px -8px rgb(17 24 39 / 0.08);
-  --shadow-panel-hover: 0 1px 2px rgb(17 24 39 / 0.05), 0 10px 28px -10px rgb(17 24 39 / 0.14);
+  /* A panel is marked by its edge in both modes. */
+  --panel-edge: #e5e2df;
+  --shadow-panel: none;
+  --shadow-panel-hover: none;
   /* The one shadow and overlay colour, used as rgb(var(--shade) / a). */
-  --shade: 17 24 39;
+  --shade: 12 10 8;
 }
 
 @theme inline {
@@ -104,6 +108,18 @@
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  /* There is one weight. `font-medium` resolves to it, so the 255 places that
+     ask for emphasis get it from colour and size instead. */
+  --font-weight-normal: 400;
+  --font-weight-medium: 400;
+
+  /* Two radii, mapped onto the classes the app already writes: `rounded-lg` is
+     every control (button, input, nav row, badge, toast, tooltip) and
+     `rounded-2xl` is every panel. Nothing sits between them. */
+  --radius-sm: 4px;
+  --radius-lg: var(--r-sm);
+  --radius-xl: var(--r-md);
+  --radius-2xl: var(--r-lg);
   --font-display: var(--font-sans);
   --font-mono: var(--font-sans);
 
@@ -120,18 +136,18 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0c0e13;
-    --foreground: #e9ebf0;
+    --background: #0b0b0a;
+    --foreground: #f5f3f0;
 
-    --text-strong: #e9ebf0;
-    --text-muted: #a9afbd;
-    --text-faint: #8c93a2;
-    --text-dim: #565d6b;
+    --text-strong: #f5f3f0;
+    --text-muted: #a5a39f;
+    --text-faint: #908e8a;
+    --text-dim: #4a4845;
 
-    --surface: #161920;
-    --surface-muted: #252a33;
-    --border: #2a2f3a;
-    --border-strong: #39404d;
+    --surface: #141413;
+    --surface-muted: #1c1b1a;
+    --border: #262522;
+    --border-strong: #35332f;
 
     --accent: #8ea2f7;
     --accent-hover: #a9b8fa;
@@ -143,15 +159,15 @@
 
     /* The light accent's dark step sits outside the chart lightness band, so
        bars use their own validated value. */
-    --chart-1: #7c92f3;
+    --chart-1: #f5f3f0;
 
-    --panel-edge: #252a33;
+    --panel-edge: #262522;
     --shadow-panel: none;
     --shadow-panel-hover: none;
     --shade: 0 0 0;
 
-    --shadow-sm: 0 1px 2px -1px rgb(0 0 0 / 0.35), 0 1px 1px -1px rgb(0 0 0 / 0.25);
-    --shadow-md: 0 2px 10px -3px rgb(0 0 0 / 0.45), 0 1px 3px -1px rgb(0 0 0 / 0.3);
+    --shadow-sm: none;
+    --shadow-md: none;
     --shadow-lg: 0 10px 28px -8px rgb(0 0 0 / 0.55), 0 2px 8px -2px rgb(0 0 0 / 0.35);
   }
 }
@@ -163,11 +179,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Three weights in the whole app: 400 for reading, 500 for emphasis, 600 for
-   headings and figures. */
+/* One weight in the whole app. Nothing is bold, at any size: a heading is a
+   heading because it is larger and because the line it leads is set in
+   --text-strong while what qualifies it drops to --text-muted. Weight is kept
+   in reserve so that it never competes with that. */
 h1, h2, h3, h4, .u-display {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 0;
 }
 /* Tracking tightens only at display sizes; small text never gets negative tracking. */
@@ -177,7 +195,7 @@ h1, .u-figure.text-xl, .u-figure.text-2xl, .text-xl, .text-2xl { letter-spacing:
    dates. Standalone figures keep proportional digits. */
 .u-figure {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 
@@ -202,14 +220,31 @@ h1, .u-figure.text-xl, .u-figure.text-2xl, .text-xl, .text-2xl { letter-spacing:
   to { opacity: 1; transform: scale(1); }
 }
 
-@keyframes u-tip-in {
-  from { opacity: 0; transform: scale(0.97); }
-  to { opacity: 1; transform: scale(1); }
+@keyframes u-dialog-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.98); }
 }
 
 .u-backdrop-in { animation: u-fade-in 160ms var(--ease-out); }
 .u-dialog-in { animation: u-dialog-in 200ms var(--ease-out); }
-.u-tip-in { animation: u-tip-in 125ms var(--ease-out); }
+
+/* Leaving is quicker than arriving: the dialog is on its way out and the
+   reader has already decided. */
+.u-dialog-out { animation: u-dialog-out 150ms var(--ease-out) forwards; }
+.u-backdrop-out { animation: u-fade-in 150ms var(--ease-out) reverse forwards; }
+
+/* A tip is a transition rather than a keyframe so that sweeping along a row of
+   markers retargets the current one instead of restarting it, and it grows
+   from the edge nearest whatever it describes. */
+.u-tip-in {
+  opacity: 1;
+  transform: scale(1);
+  transform-origin: var(--tip-origin, center);
+  transition: opacity 125ms var(--ease-out), transform 125ms var(--ease-out);
+}
+@starting-style {
+  .u-tip-in { opacity: 0; transform: scale(0.97); }
+}
 
 /* A toast enters from below and leaves the same way, so it never vanishes in a
    single frame. */
@@ -238,7 +273,9 @@ button, .u-row {
   transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out),
     color 150ms var(--ease-out), transform 160ms var(--ease-out);
 }
-.u-row:hover { background: var(--surface-muted); }
+@media (hover: hover) and (pointer: fine) {
+  .u-row:hover { background: var(--surface-muted); }
+}
 .u-row:active { background: var(--surface-muted); }
 
 /* A bar's magnitude is a transform, not a width. */
@@ -267,8 +304,13 @@ button, .u-row {
     scroll-behavior: auto !important;
   }
   button:not(:disabled):active { transform: none; }
-  .u-dialog-in, .u-tip-in { animation: u-fade-in 160ms ease-out !important; }
+  .u-dialog-in { animation: u-fade-in 160ms ease-out !important; }
+  .u-dialog-out { animation: u-fade-in 150ms ease-out reverse forwards !important; }
   .u-backdrop-in { animation: u-fade-in 160ms ease-out !important; }
+  .u-tip-in { transition: opacity 160ms ease-out !important; transform: none !important; }
+  @starting-style {
+    .u-tip-in { opacity: 0; transform: none; }
+  }
   .u-toast { transition: opacity 160ms ease-out !important; }
   @starting-style {
     .u-toast { opacity: 0; transform: none; }

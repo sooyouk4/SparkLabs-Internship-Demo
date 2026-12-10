@@ -141,7 +141,14 @@ export default async function DashboardPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Dashboard"
-        subtitle="Division spend comes from corporate card records; API spend is synced from the Anthropic, OpenAI and OpenRouter accounts"
+        subtitle={
+          <>
+            <span className="text-[var(--text-strong)]">
+              Division spend comes from corporate card records
+            </span>
+            ; API spend is synced from the Anthropic, OpenAI and OpenRouter accounts
+          </>
+        }
       />
 
       {isOperator && actionCount > 0 && (
@@ -191,7 +198,7 @@ export default async function DashboardPage() {
             </div>
             <div>
               <div className="text-2xs text-[var(--text-faint)]">Forecast at month end</div>
-              <div className="u-figure text-xl mt-1 text-[var(--accent)]">
+              <div className="u-figure text-xl mt-1 text-[var(--text-muted)]">
                 {formatUsd(forecastUsd)}
               </div>
               <div className="text-2xs mt-1 tabular-nums text-[var(--text-muted)]">
@@ -333,7 +340,7 @@ export default async function DashboardPage() {
                   </div>
                   <div className="h-1.5 rounded-full bg-[var(--surface-muted)] overflow-hidden">
                     <div
-                      className="u-bar-fill h-full w-full rounded-full bg-[var(--accent)]"
+                      className="u-bar-fill h-full w-full rounded-full bg-[var(--text-strong)]"
                       style={
                         {
                           "--v": Math.max(teamBarValue(t) / teamBarMax, 0.02),
@@ -349,8 +356,10 @@ export default async function DashboardPage() {
           )}
           {topTeams.length > 0 && (
             <p className="text-2xs text-[var(--text-muted)] mt-4 pt-3 border-t border-[var(--border)]">
-              Top {topTeams.length} of {teamSpend.teams.length} divisions ·{" "}
-              {formatUsd(teamUsageTotal)} in API spend across all of them
+              <span className="text-[var(--text-strong)]">
+                Top {topTeams.length} of {teamSpend.teams.length} divisions ·{" "}
+                {formatUsd(teamUsageTotal)} in API spend across all of them
+              </span>
               {unattributedUsd > 0.01 && (
                 <>
                   {" · "}
@@ -387,8 +396,11 @@ export default async function DashboardPage() {
           </div>
           {companyModels.costByPlatform.length > 0 && (
             <p className="text-2xs text-[var(--text-muted)] mt-4 pt-3 border-t border-[var(--border)]">
-              Provider consoles {formatUsd(providerTotal)} · portal records{" "}
-              {formatUsd(usageTotal)} ·{" "}
+              <span className="text-[var(--text-strong)]">
+                Provider consoles {formatUsd(providerTotal)} · portal records{" "}
+                {formatUsd(usageTotal)}
+              </span>{" "}
+              ·{" "}
               {Math.abs(providerGap) < 0.01 ? (
                 <span>the two agree</span>
               ) : providerGap > 0 ? (

@@ -309,7 +309,7 @@ export default function Nav({
         <span className="text-base font-medium text-[var(--text-strong)] leading-none">
           Northwind Labs
         </span>
-        <span className="text-2xs font-medium text-[var(--accent)] mt-1 leading-none">
+        <span className="text-2xs font-medium text-[var(--text-muted)] mt-1 leading-none">
           AI Usage Portal
         </span>
       </div>

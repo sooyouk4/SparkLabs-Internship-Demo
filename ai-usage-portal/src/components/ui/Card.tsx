@@ -29,7 +29,7 @@ export default function Card({
  padded ? "p-6" : "overflow-hidden"
       } ${
         interactive
-          ? "transition-[box-shadow,border-color] duration-200 hover:shadow-[var(--shadow-panel-hover)] hover:border-[var(--border-strong)]"
+          ? "transition-[border-color] duration-200 hover:border-[var(--border-strong)]"
           : ""
       } ${className}`}
     >
