@@ -9,13 +9,6 @@ import * as ENGINE from "./matching/engine.ts";
 import { ALUMNI, APPLICANTS, COHORTS as DEMO_COHORTS, DIVISIONS as DEMO_DIVISIONS, TOPICS as DEMO_TOPICS, BRAND, INVEST_STATUS } from "./demo-data.js";
 import { sendMail, tplToMentor, tplRelacjaRequested, tplCancelled, tplRelacjaCancelled, tplRescheduleToMentor, tplRelacjaRescheduled, tplToMentorReminder, tplToMenteeReminder, tplToMentorFromMenteeReminder, tplStuckToMentor, tplStuckToMentee, tplRelacjaStuck, tplToMentee, tplToMentorFromMentee, tplConfirmed, tplToMenteeRepropose, EDITABLE_MAIL_TEMPLATES, setMailTemplateOverrides } from "./mailer.js";
 
-// Wordmark. The original shipped a raster logo; this is an inline vector so the
-// repository carries no binary brand asset.
-const LOGO =
-  "data:image/svg+xml;utf8," +
-  encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#3B5BDB"/><circle cx="22" cy="32" r="8" fill="#fff"/><circle cx="43" cy="32" r="7" fill="none" stroke="#fff" stroke-width="4"/><path d="M30 32h6" stroke="#fff" stroke-width="4"/></svg>`
-  );
 
 const MAIL_KIND = {
   request:     { label: "Meeting request", cls: "iv", desc: "The email where we first asked the mentor, \"Can you meet with the mentee team?\"" },
@@ -1967,6 +1960,440 @@ button,input,select,textarea{font-family:inherit}
     background:var(--panel);border:1px solid var(--panel-edge);border-radius:var(--r-panel);box-shadow:var(--shadow-panel)}
 }
 .mc-applist{border-radius:12px;overflow:hidden}
+
+/* ==========================================================================
+   People and rhythm (Cal.com / Linear direction, kept quiet).
+   Neutral initials avatars give each row an anchor; no new colours.
+   One inverted panel on Home carries the focus: the next meeting.
+   ========================================================================== */
+.mc-av{flex:none;display:inline-grid;place-items:center;border-radius:50%;background:var(--elev2);color:var(--muted);
+  font-weight:600;letter-spacing:.01em;line-height:1;user-select:none}
+:root[data-theme="dark"] .mc-av{background:#262B35;color:var(--muted)}
+.mc-avpair{display:inline-flex;flex:none}
+.mc-avpair .mc-av+.mc-av{margin-left:-6px;box-shadow:0 0 0 2px var(--panel)}
+.mc-avpair.sm .mc-av+.mc-av{margin-left:-5px}
+.mc-h1-more{color:var(--faint);font-weight:500}
+
+/* Home: next meeting, the one inverted panel */
+.mc-kpis{grid-template-columns:minmax(0,1.6fr) repeat(4,minmax(0,1fr))}
+.mc-kpi-next{order:-1;background:var(--ink);color:var(--panel);border-color:transparent;display:flex;flex-direction:column}
+.mc-kpi-next .l{color:color-mix(in srgb,var(--panel) 62%,var(--ink))}
+.mc-kpi-next .who{display:flex;align-items:center;gap:12px;margin-top:14px;min-width:0}
+.mc-kpi-next .pair{font-size:var(--fs-lg);font-weight:600;letter-spacing:-.01em;line-height:1.3;min-width:0}
+.mc-kpi-next .sep{opacity:.5;margin:0 6px;font-weight:400}
+.mc-kpi-next .s{margin-top:auto;padding-top:14px;color:color-mix(in srgb,var(--panel) 62%,var(--ink))}
+.mc-kpi-next .s b{color:var(--panel);font-weight:500;font-variant-numeric:tabular-nums}
+.mc-kpi-next .mc-av{background:color-mix(in srgb,var(--panel) 14%,var(--ink));color:var(--panel)}
+.mc-kpi-next .mc-avpair .mc-av+.mc-av{box-shadow:0 0 0 2px var(--ink)}
+@media (hover:hover) and (pointer:fine){.mc-kpi-next.is-link:hover{background:color-mix(in srgb,var(--ink) 90%,var(--panel))}}
+:root[data-theme="dark"] .mc-kpi-next.is-link:hover{background:color-mix(in srgb,var(--ink) 92%,var(--panel))}
+@media(max-width:1100px){.mc-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.mc-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Home: meeting rows lead with the pair */
+.mc-hrow{align-items:center;justify-content:flex-start}
+.mc-hrow .pair{flex:1}
+.mc-hrow .mc-avpair .mc-av+.mc-av{box-shadow:0 0 0 2px var(--panel)}
+
+/* Matching: team list rows */
+.mc-app{gap:10px;padding:10px 12px}
+.mc-app.sel{background:var(--accent-tint)}
+.mc-app.sel::before{display:none}
+.mc-app.sel .mc-av{background:var(--accent-soft);color:var(--accent)}
+.mc-profname{display:flex;align-items:center;gap:12px}
+.mc-profname .co{min-width:0}
+
+/* ==========================================================================
+   CAL.COM SYSTEM — the base design of this console.
+   Source: Cal.com DESIGN.md (getdesign.md / VoltAgent awesome-design-md).
+   White canvas, a near-black ink, light-grey cards with no shadow, hairline
+   #E5E7EB outlines, 8px controls, 12px cards, 16px dialogs, pill groups for
+   segmented choices, and pill badges on the grey card fill.
+   One deviation: the primary action is our indigo (#3B5BDB) instead of
+   Cal.com's black; it sits in the system's own brand-accent slot.
+   Cal Sans (display) is substituted with Inter 600 at -0.5px tracking.
+   This layer is last on purpose: it re-points the tokens every rule above
+   already reads, then restyles the components that carry the look.
+   ========================================================================== */
+:root{
+  --bg:#FFFFFF; --panel:#FFFFFF; --elev:#FFFFFF; --elev2:#F5F5F5;
+  --cal-soft:#F8F9FA; --cal-card:#F5F5F5; --cal-strong:#E5E7EB;
+  --line:#E5E7EB; --line2:#E5E7EB; --cal-hair-soft:#F3F4F6;
+  --tx:#111111; --cal-body:#374151; --muted:#6B7280; --faint:#6B7280; --dim:#D1D5DB;
+  --ink:#111111; --inkbg:#111111; --headbg:#FFFFFF;
+  --accent:#3B5BDB; --accent-strong:#3049B8; --accent-soft:#EEF1FC; --accent-tint:#F5F7FE;
+  --accent-fill:#3B5BDB; --accent-fill-strong:#3049B8;
+  --shadow-xs:none;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.05);
+  --shadow-md:0 4px 12px rgba(0,0,0,.08);
+  --shadow-spark:none;
+  --cal-dialog:0 24px 48px -12px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.05);
+  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-panel:12px;
+  --panel-edge:#E5E7EB; --shadow-panel:none; --shadow-panel-hover:0 4px 12px rgba(0,0,0,.08);
+  --cal-seg-on-shadow:0 1px 2px rgba(0,0,0,.06),0 0 0 1px rgba(0,0,0,.04);
+}
+:root[data-theme="dark"]{
+  /* Cal.com's surface-dark #101010 and surface-dark-elevated #1A1A1A, on-dark-soft #A1A1AA */
+  --bg:#101010; --panel:#161616; --elev:#1A1A1A; --elev2:#202020;
+  --cal-soft:#141414; --cal-card:#1C1C1C; --cal-strong:#2A2A2A;
+  --line:#262626; --line2:#2E2E2E; --cal-hair-soft:#1F1F1F;
+  --tx:#F4F4F5; --cal-body:#D4D4D8; --muted:#A1A1AA; --faint:#8E8E96; --dim:#3F3F46;
+  --ink:#FFFFFF; --inkbg:#1A1A1A; --headbg:#101010;
+  --accent:#8EA2F7; --accent-strong:#A9B8FA; --accent-soft:#1F2647; --accent-tint:#171B30;
+  --accent-fill:#4C63D9; --accent-fill-strong:#5A71E3;
+  --shadow-sm:none; --shadow-md:none;
+  --cal-dialog:0 24px 48px -12px rgba(0,0,0,.6);
+  --panel-edge:#262626; --shadow-panel:none; --shadow-panel-hover:none;
+  --cal-seg-on-shadow:0 0 0 1px #333333;
+}
+.mc-root{background:var(--bg);color:var(--tx);font-size:14px}
+
+/* type: display-sm 28/600/-0.5px, title-md 18/600, title-sm 16/600, caption 13/500 */
+.mc-root h1,.mc-hero h1{font-size:28px;font-weight:600;letter-spacing:-.5px;line-height:1.2;color:var(--ink)}
+.mc-root h2{letter-spacing:0}
+.mc-homesec-h h2,.mc-actions-h h2{font-size:16px;font-weight:600}
+.mc-hero-sub{font-size:16px;color:var(--cal-body);font-weight:400;margin-top:6px}
+.mc-herodemo{color:var(--muted)}
+.mc-herodemo b{color:var(--cal-body)}
+/* Cal.com labels are sentence-case captions, never tracked capitals */
+.mc-rail h2,.mc-main h2,.mc-ctrl-lbl,.mc-ps .lab,.mc-skel-label,.mc-bdcap,.mc-sidebar-brandtxt span{
+  text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;color:var(--muted)}
+.mc-ps .lab{color:var(--muted)}
+
+/* ---------- sidebar: surface-soft rail, category-tab active state ---------- */
+.mc-sidebar{background:var(--cal-soft);border-right:1px solid var(--line)}
+.mc-sidebar-brand{padding:20px 18px 16px}
+.mc-sidebar-brandtxt b{font-size:15px;font-weight:600;letter-spacing:-.2px;color:var(--ink)}
+.mc-sidebar-brandtxt span{font-size:12px}
+.mc-sidesec-label{font-size:12px;font-weight:500;color:var(--muted);padding:12px 20px 6px}
+.mc-sidebar-nav{gap:2px}
+.mc-sidenav-btn{height:36px;padding:0 10px;border-radius:8px;font-size:14px;font-weight:500;color:var(--cal-body);border:1px solid transparent}
+.mc-sidenav-btn:hover{background:var(--cal-hair-soft);color:var(--ink)}
+.mc-sidenav-btn.on{background:var(--panel);color:var(--ink);font-weight:600;border-color:var(--line);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+:root[data-theme="dark"] .mc-sidenav-btn:hover{background:#1C1C1C}
+:root[data-theme="dark"] .mc-sidenav-btn.on{background:#222222;border-color:#2E2E2E;box-shadow:none}
+.mc-sidenav-sub{border-left-color:var(--line)}
+.mc-sidectx-item{height:32px;padding:0 9px;border-radius:8px;font-size:13px;color:var(--muted);border:1px solid transparent}
+.mc-sidectx-item:hover{background:var(--cal-hair-soft);color:var(--ink)}
+.mc-sidectx-item.on{background:var(--panel);color:var(--ink);font-weight:600;border-color:var(--line)}
+.mc-sidectx-item.on .ct{color:var(--muted);opacity:1}
+:root[data-theme="dark"] .mc-sidectx-item:hover{background:#1C1C1C}
+:root[data-theme="dark"] .mc-sidectx-item.on{background:#222222;border-color:#2E2E2E}
+.mc-sidebar-bottom{border-top:1px solid var(--line)}
+.mc-sidebar-toolbtn{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--cal-body);font-size:12px;font-weight:500}
+.mc-sidebar-toolbtn:hover{color:var(--ink);border-color:var(--cal-strong);background:var(--panel)}
+.mc-navbtn.on,:root[data-theme="dark"] .mc-navbtn.on{color:var(--ink);background:var(--cal-card)}
+
+/* ---------- nav-pill-group: every segmented choice ---------- */
+.mc-themeseg,.mc-grouptab,.mc-roleseg{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:var(--cal-soft);border:1px solid var(--cal-hair-soft)}
+:root[data-theme="dark"] .mc-themeseg,:root[data-theme="dark"] .mc-grouptab{background:#141414;border-color:#222}
+.mc-themeseg-b,.mc-grouptab button,.mc-roleb{height:28px;padding:0 12px;border-radius:999px;border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:500}
+.mc-themeseg-b.on,.mc-grouptab button.on,.mc-grouptab button[aria-pressed="true"],.mc-roleb.on{background:var(--panel);color:var(--ink);box-shadow:var(--cal-seg-on-shadow)}
+:root[data-theme="dark"] .mc-themeseg-b.on{background:#262626}
+.mc-viewseg-b{height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--cal-body);font-size:13px;font-weight:500}
+.mc-viewseg-b.on,.mc-viewseg-b[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+/* match-on criteria: a pill group of toggles */
+.mc-modes{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px;padding:4px;border-radius:999px;background:var(--cal-soft);border:1px solid var(--cal-hair-soft)}
+:root[data-theme="dark"] .mc-modes{background:#141414;border-color:#222}
+.mc-mode{height:30px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:13px;font-weight:500}
+.mc-mode:hover{color:var(--ink)}
+.mc-mode.on{background:var(--panel);color:var(--ink);border:0;box-shadow:var(--cal-seg-on-shadow)}
+:root[data-theme="dark"] .mc-mode.on{background:#262626}
+.mc-mode.chk input{accent-color:var(--accent);margin-right:4px}
+/* underline tabs become category tabs */
+.mc-mailtabs-b,.mc-cardtabs-b{border-bottom-color:transparent}
+.mc-mailtabs-b.on,.mc-cardtabs-b.on{color:var(--ink);border-bottom-color:var(--ink)}
+
+/* ---------- buttons: 8px radius, 600 label, no glow ---------- */
+.mc-btn{height:36px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:14px;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.mc-btn:hover{background:var(--cal-soft);border-color:var(--cal-strong)}
+:root[data-theme="dark"] .mc-btn{box-shadow:none}
+:root[data-theme="dark"] .mc-btn:hover{background:#1F1F1F}
+.mc-btn.sm{height:30px;padding:0 12px;font-size:13px;border-radius:8px}
+.mc-btn.primary,.mc-btn.accent{background:var(--accent-fill);border-color:var(--accent-fill);color:#FFFFFF;box-shadow:none}
+.mc-btn.primary:hover,.mc-btn.accent:hover{background:var(--accent-fill-strong);border-color:var(--accent-fill-strong)}
+.mc-btn.ink{background:var(--ink);border-color:var(--ink);color:var(--bg);box-shadow:none}
+.mc-btn.quiet{border-color:transparent;background:transparent;box-shadow:none;color:var(--muted)}
+.mc-btn.quiet:hover{background:var(--cal-card);color:var(--ink)}
+.mc-btn.plain{color:var(--cal-body)}
+.mc-cta{height:40px;padding:0 20px;margin-top:0;border-radius:8px;font-size:14px;font-weight:600;background:var(--accent-fill);border-color:var(--accent-fill);color:#FFFFFF;box-shadow:none}
+.mc-cta:hover{background:var(--accent-fill-strong);border-color:var(--accent-fill-strong);box-shadow:none}
+.mc-cta.ghost{background:var(--panel);border:1px solid var(--line);color:var(--ink)}
+.mc-matchbtn,.mc-matchbtn.req{height:34px;padding:0 14px;border-radius:8px;font-size:13px;font-weight:600;background:var(--accent-fill);border-color:var(--accent-fill);color:#FFFFFF;box-shadow:none}
+.mc-matchbtn:hover{filter:none;background:var(--accent-fill-strong);box-shadow:none}
+.mc-newprojbtn{border-radius:8px;background:var(--accent-fill);border-color:var(--accent-fill);box-shadow:none}
+.mc-newprojbtn:hover{box-shadow:none;background:var(--accent-fill-strong)}
+.mc-addtab{height:36px;padding:0 16px;border-radius:8px;border:1px solid var(--line);color:var(--cal-body);font-weight:500}
+.mc-precomp{border-radius:8px}
+.mc-more,.mc-homesec-link,.mc-link{color:var(--ink);font-weight:500}
+.mc-more:hover,.mc-homesec-link:hover,.mc-link:hover{color:var(--accent)}
+
+/* ---------- inputs: 40px, 8px, hairline, white ---------- */
+.mc-search,.mc-omni{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:40px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.mc-search:focus-within,.mc-omni:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 8%,transparent)}
+.mc-in,.mc-select,.mc-root input[type="text"],.mc-root input[type="email"],.mc-root input[type="search"],.mc-root input[type="date"],.mc-root input[type="time"],.mc-root textarea,.mc-root select{
+  background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--ink)}
+.mc-search input,.mc-omni input{border:0!important;background:transparent!important;box-shadow:none!important}
+.mc-in,.mc-select{min-height:40px;padding:9px 12px;font-size:14px}
+.mc-in:focus,.mc-select:focus,.mc-root textarea:focus,.mc-root select:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 8%,transparent)}
+.mc-root *:focus-visible{outline-color:var(--ink)}
+
+/* ---------- badges: pill on the grey card fill ---------- */
+.mc-chip,.mc-chip.sec{height:24px;display:inline-flex;align-items:center;padding:0 10px;border-radius:999px;background:var(--cal-card);border:0;color:var(--cal-body);font-size:12px;font-weight:500}
+.mc-chip.tech{background:transparent;border:1px solid var(--line);color:var(--cal-body);font-weight:500}
+.mc-tag{border-radius:999px;font-weight:500}
+.mc-tag.demo,.mc-tag.add,.mc-tag.neutral{background:var(--cal-card);color:var(--cal-body);border-color:transparent}
+.mc-attr{color:var(--muted)}
+.mc-sig{height:24px;border-radius:999px;border-color:var(--line);background:var(--panel);font-weight:500}
+.mc-spill,.mc-matchcnt,.mc-reqstate{border-radius:999px}
+.mc-slotchip{border-radius:8px;border-color:var(--line);background:var(--panel)}
+.mc-tg{border-radius:999px;background:var(--cal-card)}
+
+/* ---------- surfaces ---------- */
+/* product-mockup-card: white, hairline, 12px, no resting shadow */
+.mc-hrows,.mc-actions-list,.mc-dbars,.mc-homesec-empty,.mc-prof,.mc-ctrl,.mc-card,.mc-applist,.mc-dashcard,.mc-divcard,.mc-projcard,.mc-homecard,.mc-teamrows{
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:none}
+.mc-card{padding-bottom:4px}
+.mc-card:hover,.mc-divcard:hover,.mc-projcard:hover,.mc-homecard:hover{box-shadow:var(--shadow-md);border-color:var(--line)}
+:root[data-theme="dark"] .mc-card:hover,:root[data-theme="dark"] .mc-divcard:hover,:root[data-theme="dark"] .mc-projcard:hover{border-color:#333}
+.mc-prof{padding:24px}
+.mc-ctrl{padding:20px 24px}
+/* feature-card: the grey card fill, no outline — the summary figures */
+.mc-kpi,.mc-stat{background:var(--cal-card);border:0;border-radius:12px;box-shadow:none;padding:24px}
+.mc-kpi .l{font-size:13px;font-weight:500;color:var(--muted)}
+.mc-kpi .n{font-size:36px;font-weight:600;letter-spacing:-1px;color:var(--ink);margin-top:12px}
+.mc-kpi .s{font-size:13px;color:var(--muted)}
+@media (hover:hover) and (pointer:fine){.mc-kpi.is-link:hover{background:var(--cal-strong);box-shadow:none}}
+:root[data-theme="dark"] .mc-kpi.is-link:hover{background:#242424}
+/* pricing-tier-card-featured: the one surface-dark panel */
+.mc-kpi-next{background:#101010;color:#FFFFFF;border:0}
+.mc-kpi-next .l,.mc-kpi-next .s{color:#A1A1AA}
+.mc-kpi-next .s b{color:#FFFFFF}
+.mc-kpi-next .mc-av{background:#262626;color:#FFFFFF}
+.mc-kpi-next .mc-avpair .mc-av+.mc-av{box-shadow:0 0 0 2px #101010}
+@media (hover:hover) and (pointer:fine){.mc-kpi-next.is-link:hover{background:#1A1A1A}}
+:root[data-theme="dark"] .mc-kpi-next{background:#FFFFFF;color:#111111}
+:root[data-theme="dark"] .mc-kpi-next .l,:root[data-theme="dark"] .mc-kpi-next .s{color:#6B7280}
+:root[data-theme="dark"] .mc-kpi-next .s b{color:#111111}
+:root[data-theme="dark"] .mc-kpi-next .mc-av{background:#F5F5F5;color:#111111}
+:root[data-theme="dark"] .mc-kpi-next .mc-avpair .mc-av+.mc-av{box-shadow:0 0 0 2px #FFFFFF}
+:root[data-theme="dark"] .mc-kpi-next.is-link:hover{background:#F4F4F5}
+.mc-dbar .fill{height:10px;border-radius:0 999px 999px 0}
+
+/* rows inside white cards: hairline-soft dividers */
+.mc-hrow,.mc-actions-item,.mc-teamrow,.mc-drow{border-color:var(--cal-hair-soft)}
+@media (hover:hover) and (pointer:fine){.mc-hrow:hover,.mc-actions-item:hover,.mc-teamrow:hover{background:var(--cal-soft)}}
+
+/* ---------- matching: team rail and list ---------- */
+@media(min-width:721px){
+  .mc-rail{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:none}
+}
+.mc-applist{border-radius:12px}
+.mc-app{border-bottom-color:var(--cal-hair-soft);padding:10px 12px}
+.mc-app:hover{background:var(--cal-soft)}
+.mc-app.sel{background:var(--cal-card)}
+.mc-app.sel .nm{color:var(--ink)}
+.mc-app.sel .mc-av{background:var(--ink);color:var(--bg)}
+:root[data-theme="dark"] .mc-app.sel{background:#222}
+
+/* avatar-circle: grey card fill, ink initials */
+.mc-av{background:var(--cal-card);color:var(--ink);font-weight:600}
+:root[data-theme="dark"] .mc-av{background:#262626;color:#F4F4F5}
+
+/* ---------- dialogs: 16px, hairline, one soft shadow ---------- */
+.mc-notebox,.mc-palette{border-radius:16px;border:1px solid var(--line);box-shadow:var(--cal-dialog)}
+.mc-onbbox{border-radius:16px;border:1px solid var(--line);box-shadow:var(--cal-dialog)}
+.mc-noteoverlay,.mc-palette-ov{background:rgba(17,17,17,.4)}
+.mc-toast{border-radius:8px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.mc-toast.info{background:#111111;color:#FFFFFF}
+:root[data-theme="dark"] .mc-toast.info{background:#FFFFFF;color:#111111}
+
+/* directory: one white card holding hairline rows */
+.mc-dirlist{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.mc-direntry{border-bottom-color:var(--cal-hair-soft)}
+.mc-direntry:last-child{border-bottom:0}
+.mc-sidebar-brandtxt span{white-space:nowrap}
+
+/* ==========================================================================
+   Cal.com, as in the example: black primary actions and mark, a one-line
+   page header with a pill period switch, four summary cards, and panels that
+   carry their own header. Indigo stays only for selection and the chart.
+   ========================================================================== */
+:root{--accent-fill:#111111;--accent-fill-strong:#242424;--on-accent:#FFFFFF}
+:root[data-theme="dark"]{--accent-fill:#FFFFFF;--accent-fill-strong:#E4E4E7;--on-accent:#111111}
+.mc-btn.primary,.mc-btn.accent,.mc-cta,.mc-matchbtn,.mc-matchbtn.req,.mc-newprojbtn{color:var(--on-accent)}
+.mc-root *:focus-visible{outline-color:var(--accent)}
+
+/* mark */
+.mc-mark{flex:none;width:28px;height:28px;border-radius:8px;background:var(--accent-fill);color:var(--on-accent);display:grid;place-items:center;font-weight:600;font-size:14px;letter-spacing:-.2px}
+.mc-mark.lg{width:48px;height:48px;border-radius:12px;font-size:22px;margin-bottom:12px}
+.mc-sidebar-brand{gap:10px}
+.mc-sidebar-brandtxt b{line-height:1.25}
+.mc-sidebar-brandtxt span{line-height:1.25;font-size:12px}
+
+/* nav with icons, like the example */
+.mc-sidenav-btn{gap:10px}
+.mc-sidenav-ic{flex:none;color:var(--muted)}
+.mc-sidenav-btn:hover .mc-sidenav-ic,.mc-sidenav-btn.on .mc-sidenav-ic{color:var(--ink)}
+.mc-sidenav-btn.on{font-weight:500}
+.mc-sidesec-label{padding-top:8px}
+
+/* page header: title left, period pills + primary right, one line */
+.mc-home{padding:32px 36px 64px;max-width:1440px}
+.mc-home .mc-hero{display:flex;flex-direction:row;align-items:center;gap:16px;flex-wrap:wrap;padding:0;margin-bottom:24px}
+.mc-home .mc-hero h1{font-size:28px;margin:0}
+.mc-home .mc-hero-cta{margin-left:auto;display:flex;align-items:center;gap:12px}
+.mc-home .mc-cta{height:40px}
+.mc-pillseg{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:var(--cal-soft);border:1px solid var(--cal-hair-soft)}
+.mc-pillseg button{height:30px;padding:0 14px;border-radius:999px;border:0;background:transparent;color:var(--muted);font-size:14px;font-weight:500}
+.mc-pillseg button:hover{color:var(--ink)}
+.mc-pillseg button.on{background:var(--panel);color:var(--ink);box-shadow:var(--cal-seg-on-shadow)}
+:root[data-theme="dark"] .mc-pillseg{background:#141414;border-color:#222}
+:root[data-theme="dark"] .mc-pillseg button.on{background:#262626}
+
+/* four summary cards, the first one wide and dark */
+.mc-kpis.mc-kpis4{display:grid;grid-template-columns:minmax(0,1.45fr) repeat(3,minmax(0,1fr));gap:16px;margin:0 0 16px}
+.mc-kpis4 .mc-kpi{min-height:140px;display:flex;flex-direction:column;padding:22px 24px}
+.mc-kpis4 .mc-kpi .n{margin-top:10px;font-size:36px}
+.mc-kpis4 .mc-kpi .s{margin-top:auto;padding-top:10px}
+.mc-kpis4 .mc-kpi-next{order:0}
+.mc-kpi-next .who{margin-top:12px;gap:14px}
+.mc-kpi-next .pair{font-size:18px;line-height:1.3}
+@media(max-width:1100px){.mc-kpis.mc-kpis4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.mc-kpis.mc-kpis4{grid-template-columns:1fr 1fr}.mc-kpis4 .mc-kpi-next{grid-column:1/-1}.mc-home{padding:20px 16px 56px}.mc-home .mc-hero-cta{margin-left:0;width:100%;justify-content:space-between}}
+
+/* panels with their header inside (product-mockup-card) */
+.mc-homegrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.mc-homecol{display:flex;flex-direction:column;gap:16px;min-width:0}
+@media(max-width:1000px){.mc-homegrid{grid-template-columns:1fr}}
+.mc-hpanel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.mc-hpanel-h{display:flex;align-items:center;gap:8px;padding:18px 20px 10px}
+.mc-hpanel-h h2{font-size:16px;font-weight:600;color:var(--ink);margin:0;letter-spacing:0;text-transform:none}
+.mc-hpanel-meta{font-size:13px;color:var(--muted)}
+.mc-hpanel-h .mc-homesec-link{margin-left:auto;font-size:14px;color:var(--muted);font-weight:500;background:none;border:0;padding:0}
+.mc-hpanel-h .mc-homesec-link:hover{color:var(--ink)}
+.mc-hpanel-empty{padding:8px 20px 20px;color:var(--muted);font-size:14px}
+.mc-hlist{list-style:none;margin:0;padding:0 8px 8px}
+.mc-hitem{display:grid;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;cursor:pointer;transition:background-color .15s}
+.mc-hitem+.mc-hitem{box-shadow:inset 0 1px 0 var(--cal-hair-soft)}
+@media (hover:hover) and (pointer:fine){.mc-hitem:hover{background:var(--cal-soft)}.mc-hitem:hover+.mc-hitem,.mc-hitem:hover{box-shadow:none}}
+:root[data-theme="dark"] .mc-hitem:hover{background:#1C1C1C}
+.mc-root .mc-hitem:focus-visible{outline-offset:-2px;border-radius:8px}
+.mc-hitem .t{font-size:15px;font-weight:500;color:var(--ink);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-hitem .body{display:flex;flex-direction:column;gap:4px;min-width:0}
+.mc-hitem .d{font-size:13px;color:var(--muted)}
+.mc-hitem .when{font-size:14px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mc-hitem-meet{grid-template-columns:auto minmax(0,1fr) auto 148px;min-height:48px}
+.mc-hitem-team{grid-template-columns:auto minmax(0,1fr) auto}
+.mc-hitem-todo{grid-template-columns:auto minmax(0,1fr)}
+.mc-hitem-todo .t{white-space:normal}
+.mc-hmore{padding:8px 12px 4px}
+.mc-hmore .mc-homesec-link{background:none;border:0;padding:0;font-size:13px;color:var(--muted)}
+.mc-hstatus{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap}
+.mc-hstatus i{width:6px;height:6px;border-radius:50%;background:var(--muted);flex:none}
+.mc-hstatus i.ok{background:#10B981}.mc-hstatus i.wait{background:#F59E0B}.mc-hstatus i.bad{background:#EF4444}.mc-hstatus i.new{background:var(--accent)}
+.mc-hpanel .mc-dbars{border:0;border-radius:0;padding:6px 20px 20px;background:transparent}
+.mc-homenote{margin-top:24px;font-size:12px;color:var(--muted);max-width:720px}
+
+/* pill tags (badge-pill) */
+.mc-pilltags{display:flex;flex-wrap:wrap;gap:6px}
+.mc-pilltag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:var(--cal-card);color:var(--ink);font-size:12px;font-weight:500;white-space:nowrap}
+.mc-pilltag.off{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+:root[data-theme="dark"] .mc-pilltag{background:#262626}
+:root[data-theme="dark"] .mc-pilltag.off{background:transparent}
+
+/* result card, as in the example */
+.mc-calcard{padding:20px;display:flex;flex-direction:column;gap:14px}
+.mc-calcard-top{display:flex;align-items:center;gap:12px}
+.mc-calcard-top .who{min-width:0;flex:1}
+.mc-calcard-top .mc-co{font-size:16px;font-weight:600;color:var(--ink);margin:0;letter-spacing:-.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-calcard-top .sub{display:block;font-size:13px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-calcard-rank{display:flex;align-items:center;gap:10px;flex:none}
+.mc-calcard-rank .n{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.mc-calcard-rank .fit{display:inline-flex;align-items:baseline;gap:6px;font-size:20px;font-weight:600;color:var(--ink);letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.mc-calcard-rank .fit small{font-size:12px;font-weight:500;color:var(--muted);letter-spacing:0}
+.mc-calwhy{background:var(--cal-card);border-radius:10px;padding:14px 16px;display:grid;gap:10px}
+:root[data-theme="dark"] .mc-calwhy{background:#1C1C1C}
+.mc-calwhy .row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:start;font-size:13px;color:var(--cal-body)}
+.mc-calwhy .k{color:var(--muted);padding-top:3px}
+.mc-calwhy .v{padding-top:3px;min-width:0}
+.mc-calwhy .v.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mc-calwhy .mc-pilltag{background:var(--panel)}
+.mc-calwhy .mc-pilltag.off{background:transparent}
+.mc-indrel{font-weight:500}
+.mc-indrel.pos{color:#059669}.mc-indrel.mid{color:var(--ink)}.mc-indrel.neg{color:#DC2626}.mc-indrel.unk{color:var(--muted)}
+:root[data-theme="dark"] .mc-indrel.pos{color:#34D399}:root[data-theme="dark"] .mc-indrel.neg{color:#F87171}
+.mc-calcard .mc-sigs{margin:0}
+.mc-calcard-foot{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0}
+.mc-calcard-foot .cap{margin-right:auto;font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:8px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mc-calcard-foot>button,.mc-calcard-foot>.mc-reqwrap{flex:none}
+.mc-calcard-foot .mc-btn.sm{padding:0 10px}
+.mc-calcard-foot .mc-btn.sm{height:34px;font-size:13px}
+.mc-calcard-foot .mc-whytoggle.on{background:var(--cal-card)}
+.mc-calcard-foot .mc-reqwrap{display:inline-flex}
+.mc-res-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+.mc-res-grid>:not(.mc-card){grid-column:1/-1}
+/* team list rows, as in the example: name and stage, CEO, help-wanted pills */
+.mc-app{align-items:flex-start;gap:12px;padding:12px 14px}
+.mc-app .body{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mc-app-top{display:flex;align-items:baseline;gap:8px;min-width:0}
+.mc-app-top .nm{flex:1;min-width:0;font-size:14px;font-weight:500;color:var(--ink)}
+.mc-app-top .stage{flex:none;font-size:12px;color:var(--muted)}
+.mc-app .meta{font-size:13px;color:var(--muted)}
+.mc-app .mc-pilltags{margin-top:6px;gap:4px}
+.mc-app .mc-pilltag{height:22px;padding:0 8px;font-size:12px}
+.mc-app.sel .mc-pilltag{background:var(--panel)}
+:root[data-theme="dark"] .mc-app.sel .mc-pilltag{background:#2E2E2E}
+.mc-calcard .mc-whypanel{margin:2px -20px -20px;border-top:1px solid var(--line);background:var(--cal-soft);padding:18px 20px;border-radius:0 0 12px 12px}
+:root[data-theme="dark"] .mc-calcard .mc-whypanel{background:#141414}
+/* ==========================================================================
+   Motion pass on the Cal.com layer
+   ========================================================================== */
+/* Pill switch: one chip slides under the labels. */
+.mc-pillseg{position:relative;isolation:isolate}
+.mc-pillseg-ind{position:absolute;left:0;top:4px;bottom:4px;border-radius:999px;background:var(--panel);box-shadow:var(--cal-seg-on-shadow);
+  z-index:-1;transition:transform 220ms var(--ease-out),width 220ms var(--ease-out)}
+:root[data-theme="dark"] .mc-pillseg-ind{background:#262626}
+.mc-pillseg button.on{background:transparent;box-shadow:none}
+.mc-pillseg button{transition:color 150ms ease}
+.mc-root .mc-pillseg button:active:not(:disabled){transform:none}
+
+/* A value that changes in place: a short blur cross-fade, no movement. */
+@keyframes mcSwap{from{opacity:0;filter:blur(2px)}to{opacity:1;filter:none}}
+.mc-swap{animation:mcSwap 180ms var(--ease-out)}
+
+/* Lists, rows and nav rows don't shrink when pressed; they take a surface step. */
+.mc-root .mc-sidenav-btn:active:not(:disabled){transform:none;background:var(--cal-strong)}
+:root[data-theme="dark"] .mc-root .mc-sidenav-btn:active:not(:disabled){background:#262626}
+.mc-hitem:active{background:var(--cal-strong)}
+:root[data-theme="dark"] .mc-hitem:active{background:#242424}
+.mc-sidenav-btn{transition:background-color 150ms ease,color 150ms ease}
+
+/* Summary cards are one big target: a barely-there press. */
+.mc-kpis4 .mc-kpi.is-link{transition:background-color 150ms ease,transform 160ms var(--ease-out)}
+.mc-kpis4 .mc-kpi.is-link:active{transform:scale(.985)}
+
+/* Result cards are not one target, so no lift; and hovers only where a pointer hovers. */
+.mc-card:hover,.mc-calcard:hover{box-shadow:none}
+
+/* Results arrive together, settling in a short cascade; it never blocks a click. */
+@keyframes mcRise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.mc-res-grid>.mc-calcard{animation:mcRise 260ms var(--ease-out) both}
+.mc-res-grid>.mc-calcard:nth-child(2){animation-delay:30ms}
+.mc-res-grid>.mc-calcard:nth-child(3){animation-delay:55ms}
+.mc-res-grid>.mc-calcard:nth-child(4){animation-delay:75ms}
+.mc-res-grid>.mc-calcard:nth-child(5){animation-delay:90ms}
+.mc-res-grid>.mc-calcard:nth-child(n+6){animation-delay:100ms}
+
+/* "Why this match" opens inside its own card, one column, from just above. */
+.mc-calcard .mc-whypanel{grid-template-columns:1fr;gap:20px;transform-origin:top center;animation:mcwhyin 200ms var(--ease-out)}
+.mc-calcard-foot .mc-whytoggle{transition:background-color 150ms ease,border-color 150ms ease,transform 160ms var(--ease-out)}
+
+@media (prefers-reduced-motion: reduce){
+  .mc-pillseg-ind{transition:none!important}
+  .mc-swap{animation:mcFadeIn 120ms ease-out both!important}
+  .mc-res-grid>.mc-calcard{animation:mcFadeIn 160ms ease-out both!important}
+}
 `;
 
 /* ============================ matching engine ============================ */
@@ -2155,6 +2582,20 @@ const ICON_PATHS={
   building:"M4 20h16M6 20V5.5A1.5 1.5 0 0 1 7.5 4h5A1.5 1.5 0 0 1 14 5.5V20M14 10h2.5A1.5 1.5 0 0 1 18 11.5V20M9 8h2M9 12h2M9 16h2",
   users:"M4 20v-1.5A3.5 3.5 0 0 1 7.5 15h4A3.5 3.5 0 0 1 15 18.5V20M9.5 11.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6",
 };
+/* Initials avatar. Neutral on purpose: a face-shaped anchor for each row,
+   not another colour. First and last word, skipping suffixes and symbols;
+   graphemes so accented and non-Latin names keep a whole first letter. */
+const INITIAL_SKIP=new Set(["inc","inc.","llc","ltd","ltd.","co","co.","jr","jr.","sr","sr.","ii","iii","iv","&","and","the"]);
+function initialsOf(name){
+  const words=String(name||"").split(/[\s\-–—·/]+/).map(w=>w.replace(/^[^\p{L}\p{N}]+/u,"")).filter(w=>w&&!INITIAL_SKIP.has(w.toLowerCase()));
+  if(!words.length) return "";
+  const first=w=>{const seg=typeof Intl!=="undefined"&&Intl.Segmenter?[...new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(w)][0]?.segment:Array.from(w)[0];return (seg||"").toUpperCase();};
+  return words.length===1?first(words[0]):first(words[0])+first(words[words.length-1]);
+}
+function Avatar({ name, size = 28, className = "" }) {
+  const ini = initialsOf(name);
+  return <span className={"mc-av "+className} style={{width:size,height:size,fontSize:Math.round(size*0.38)}} aria-hidden="true">{ini||<Icon name="users" size={Math.round(size*0.5)}/>}</span>;
+}
 function Icon({ name, size = 16, className, style }) {
   const d = ICON_PATHS[name];
   if (!d) return null;
@@ -2296,18 +2737,6 @@ function scoreBand(pct){
   if(pct>=40) return {k:"fair",   label:"Fair"};
   return {k:"weak", label:"Weak"};
 }
-function Gauge({pct}){
-  const band=scoreBand(pct);
-  return (
-    <div className={"mc-gauge "+band.k}>
-      <div className="mc-gauge-n">{pct}</div>
-      <div className="mc-gauge-track"><i style={{width:Math.max(4,Math.min(100,pct))+'%'}}/></div>
-      <Hint text={MINI_TOPICS.aiScore.description}>
-        <div className="mc-gband hintable">{band.label}</div>
-      </Hint>
-    </div>
-  );
-}
 
 /* provenance dot */
 const PROVC={real:'var(--green)',web:'var(--blue)',inferred:'var(--purple)',mock:'var(--gray)'};
@@ -2422,60 +2851,76 @@ function ResultCard({r,pct,rank,ai,app,onMore,reqStatus,confirmedCount,experienc
   const reqLabel={ "Requested":"Requested · awaiting times", "Times proposed":"Times proposed · awaiting confirmation", "Stuck":"Stuck · needs coordination" };
   const reqTone={ "Requested":"wait", "Times proposed":"mid", "Stuck":"neg" };
 
+  const industrySig=signals.find(x=>/industry/i.test(x.t));
+  const otherSigs=signals.filter(x=>x!==industrySig);
+  const cap=a._kind==='alum'?mentorCap(a):null;
+  const freeSlots=cap!=null?Math.max(0,cap-(experienceCount||0)):null;
+  const subline=[a.ceo,a.batch!=null?`Batch ${a.batch}`:null,a._kind==='team'?a._project:null].filter(Boolean).join(" · ");
+
   return (
-    <div className={"mc-card"+(why?" is-open":"")}>
-      <div className="mc-cardhead">
-        <div className="mc-scorecol">
-          <div className="mc-rank">{rank}</div>
-          <Gauge pct={pct}/>
+    <div className={"mc-card mc-calcard"+(why?" is-open":"")}>
+      <div className="mc-calcard-top">
+        <Avatar name={a.company} size={40}/>
+        <div className="who">
+          <h3 className="mc-co">{a.company}</h3>
+          {subline&&<span className="sub">{subline}</span>}
         </div>
-        <div className="mc-cardbody">
-          <div className="mc-cardtitle">
-            <h3 className="mc-co">{a.company}</h3>
-            {a.batch!=null&&<span className="mc-batch">Batch {a.batch}</span>}
-            <div className="mc-reqwrap" onClick={e=>e.stopPropagation()}>
-              {confirmedCount>0&&<Hint text={"Confirmed meetings with this team"}><span className="mc-matchcnt">✓{confirmedCount}</span></Hint>}
-              {reqStatus
-                ? <span className="mc-reqstat">
-                    <span className={"mc-state "+(reqTone[reqStatus]||"wait")}>{reqLabel[reqStatus]||reqStatus}</span>
-                    <MiniHelp topic={{title:reqStatus||"Status",brief:true,description:STATUS_EXPLAIN[reqStatus]||"Scheduling in progress"}}/>
-                  </span>
-                : <span className="mc-reqstat"><button className="mc-matchbtn req" onClick={()=>onRequest&&onRequest()}>{confirmedCount>0?t("req.rematch"):"Request match"}</button><MiniHelp topic={MINI_TOPICS.requestMatch}/></span>}
-            </div>
-          </div>
-          {signals.length>0&&(
-            <div className="mc-sigs">
-              {signals.map(x=><SigTag key={x.t} k={x.k} tip={x.tip}>{x.t}</SigTag>)}
-            </div>
-          )}
-          {ai.reason&&<p className="mc-rationale">{ai.reason}</p>}
-          {(reason.pros||reason.watch)&&(
-            <div className="mc-evid">
-              {reason.pros&&<div className="mc-pro"><Icon name="check" size={13} /><span>{reason.pros}</span></div>}
-              {reason.watch&&<div className="mc-watch"><Icon name="warn" size={13} /><span>{reason.watch}</span></div>}
-            </div>
-          )}
-          <div className="mc-attrs">
-            {attrs.map(x=><span key={x} className="mc-attr">{x}</span>)}
-            {a._kind==='alum'&&!a.isMentor&&investInfo&&(
-              <span className="mc-attr"><span className={"mc-state "+(investInfo.status==="writeoff"?"neg":"pos")}>{investInfo.status==="writeoff"?"Written off":"Active investment"}</span></span>
-            )}
-            {st&&<span className="mc-attr"><span className="mc-state neg" title={st.title||st.label}>{st.label}</span></span>}
-            {a._kind==='alum'&&(experienceCount||0)>=mentorCap(a)&&<span className="mc-attr"><span className="mc-state neg">{mentorCap(a)===0?"Not taking teams":`At capacity · ${experienceCount}/${mentorCap(a)}`}</span></span>}
-            <span className="mc-attr" title={"Mentoring meetings this mentor has held, across all mentees"}>
-              {experienceCount>0?`${experienceCount} past mentoring ${experienceCount===1?"session":"sessions"}`:"No past sessions"}
-            </span>
-          </div>
+        <div className="mc-calcard-rank">
+          <Hint text={MINI_TOPICS.aiScore.description}><span className="fit hintable">{pct}<small>{scoreBand(pct).label}</small></span></Hint>
+          <span className="n">{"#"}{rank}</span>
         </div>
       </div>
-      <div className="mc-cardfoot">
-        <button className={"mc-whytoggle"+(why?" on":"")} aria-expanded={why} aria-label={`Why this match — ${a.company}`} onClick={()=>setWhy(w=>!w)}>
-          <Icon name="insight" size={15} />{"Why this match"}<Icon name="chevron" size={14} className="chev" />
-        </button>
-        <button className="mc-cardlink" aria-label={`View ${a.company} profile`} onClick={onMore}>{"View profile"}<Icon name="external" size={13} /></button>
+
+      <div className="mc-calwhy">
+        <div className="row"><span className="k">{"Fits on"}</span>
+          <span className="mc-pilltags">{dims.map(d=><span key={d.k} className={"mc-pilltag"+(d.v>=55?"":" off")} title={`${d.k} ${d.v}/100`}>{d.k}</span>)}</span>
+        </div>
+        <div className="row"><span className="k">{"Industry"}</span>
+          <span className="v">{industrySig?<span className={"mc-indrel "+industrySig.k}>{industrySig.t}</span>:null}{industrySig&&displaySector(a).length?" · ":""}{displaySector(a).slice(0,2).join(" / ")||(industrySig?"":"—")}</span>
+        </div>
+        {ai.reason&&<div className="row"><span className="k">{"Why"}</span><span className="v clamp">{ai.reason}</span></div>}
+      </div>
+
+      {otherSigs.length>0&&(
+        <div className="mc-sigs">{otherSigs.map(x=><SigTag key={x.t} k={x.k} tip={x.tip}>{x.t}</SigTag>)}</div>
+      )}
+
+      <div className="mc-calcard-foot">
+        <span className="cap">
+          {st?<span className="mc-state neg" title={st.title||st.label}>{st.label}</span>
+            :cap!=null?(cap===0?"Not taking teams":freeSlots===0?`At capacity · ${experienceCount}/${cap}`:`${freeSlots}/${cap} slots free`)
+            :(a.isMentor?"Individual mentor":"Applicant team")}
+          {confirmedCount>0&&<span className="mc-matchcnt" title={"Confirmed meetings with this team"}>{"✓"}{confirmedCount}</span>}
+        </span>
+        <button className={"mc-btn sm mc-whytoggle"+(why?" on":"")} aria-expanded={why} aria-label={`Why this match — ${a.company}`} onClick={()=>setWhy(w=>!w)}>{"Why this match"}</button>
+        <button className="mc-btn sm quiet" aria-label={`View ${a.company} profile`} onClick={onMore}>{"Profile"}</button>
+        <span className="mc-reqwrap" onClick={e=>e.stopPropagation()}>
+          {reqStatus
+            ? <span className="mc-reqstat">
+                <span className={"mc-state "+(reqTone[reqStatus]||"wait")}>{reqLabel[reqStatus]||reqStatus}</span>
+                <MiniHelp topic={{title:reqStatus||"Status",brief:true,description:STATUS_EXPLAIN[reqStatus]||"Scheduling in progress"}}/>
+              </span>
+            : <button className="mc-matchbtn req" onClick={()=>onRequest&&onRequest()}>{confirmedCount>0?t("req.rematch"):"Request"}</button>}
+        </span>
       </div>
       {why&&(
         <div className="mc-whypanel">
+          {(reason.pros||reason.watch)&&(
+            <section>
+              <h4>{"In short"}</h4>
+              <div className="mc-evid">
+                {reason.pros&&<div className="mc-pro"><Icon name="check" size={13} /><span>{reason.pros}</span></div>}
+                {reason.watch&&<div className="mc-watch"><Icon name="warn" size={13} /><span>{reason.watch}</span></div>}
+              </div>
+              <div className="mc-attrs">
+                {attrs.map(x=><span key={x} className="mc-attr">{x}</span>)}
+                {a._kind==='alum'&&!a.isMentor&&investInfo&&(
+                  <span className="mc-attr"><span className={"mc-state "+(investInfo.status==="writeoff"?"neg":"pos")}>{investInfo.status==="writeoff"?"Written off":"Active investment"}</span></span>
+                )}
+                <span className="mc-attr">{experienceCount>0?`${experienceCount} past mentoring ${experienceCount===1?"session":"sessions"}`:"No past sessions"}</span>
+              </div>
+            </section>
+          )}
           <section>
             <h4>{"Reasoning by axis"}</h4>
             {whyState==="loading"&&<div className="mc-whyloading">{"Working out the fit…"}</div>}
@@ -4502,7 +4947,31 @@ function pressable(fn){
       if(e.key==="Enter"||e.key===" "){ e.preventDefault(); fn(); } } };
 }
 
-function Home({alumni,cohorts,requests=[],matches=[],go,onOpenTodo}){
+/* Segmented pill switch. The white chip slides to the chosen option, so the
+   change reads as one thing moving rather than two buttons swapping colour. */
+function PillSeg({ label, options, value, onChange }) {
+  const ref = useRef(null);
+  const [ind, setInd] = useState(null);
+  useLayoutEffect(() => {
+    const el = ref.current?.querySelector('button[aria-pressed="true"]');
+    if (el) setInd({ x: el.offsetLeft, w: el.offsetWidth });
+  }, [value]);
+  return (
+    <div className="mc-pillseg" role="group" aria-label={label} ref={ref}>
+      {ind && <span className="mc-pillseg-ind" aria-hidden="true" style={{ width: ind.w, transform: `translateX(${ind.x}px)` }} />}
+      {options.map(([k, l]) => (
+        <button key={k} type="button" aria-pressed={value === k} className={value === k ? "on" : ""} onClick={() => onChange(k)}>{l}</button>
+      ))}
+    </div>
+  );
+}
+
+function Home({alumni,cohorts,requests=[],matches=[],go,onOpenTodo,onOpenTeam}){
+  const [period,setPeriodRaw]=useState("week");
+  // Cross-fade the figures only when the period changes, not every time Home opens.
+  const [swapped,setSwapped]=useState(false);
+  const setPeriod=k=>{setSwapped(true);setPeriodRaw(k);};
+  const sw=swapped?" mc-swap":"";
   const totalApps=cohorts.reduce((n,c)=>n+c.applicants.length,0);
 
   const needsAttn=requests.filter(r=>r.status==="Stuck").length;
@@ -4529,8 +4998,6 @@ function Home({alumni,cohorts,requests=[],matches=[],go,onOpenTodo}){
     .map(r=>({...r,ts:new Date(String(r.finalSlot).replace(" ","T")+"+09:00").getTime()}))
     .filter(r=>r.ts>=now)
     .sort((a,b)=>a.ts-b.ts);
-  const weekMs=7*24*60*60*1000;
-  const upcomingThisWeek=upcoming.filter(r=>r.ts<=now+weekMs).length;
 
   const dayMs=24*60*60*1000;
   const daysSince=r=>Math.floor((now-new Date(r.updatedTs||r.createdTs||now).getTime())/dayMs);
@@ -4550,113 +5017,123 @@ function Home({alumni,cohorts,requests=[],matches=[],go,onOpenTodo}){
     ...staleConfirm.map(r=>({r,kind:'Time not confirmed',emoji:'',detail:`${r.days} days since times were proposed, nothing confirmed`,urgent:r.days>=7})),
   ].sort((a,b)=>(b.urgent?1:0)-(a.urgent?1:0));
 
+  // Teams with no request and no match yet: the ones waiting for a mentor.
+  const asked=new Set([...requests.map(r=>r.menteeId),...matches.map(m=>m.applicantId)].filter(Boolean));
+  const waitingTeams=cohorts.filter(c=>c.id!=='portfolio'&&c.id!=='mentor')
+    .flatMap(c=>c.applicants.map(a=>({a,c})))
+    .filter(({a})=>!asked.has(a.id));
+  const periodMs={week:7*dayMs,month:31*dayMs,all:Infinity}[period];
+  const periodLabel={week:"this week",month:"this month",all:"in this cohort"}[period];
+  const inPeriod=upcoming.filter(r=>r.ts<=now+periodMs);
+  const needTime=requests.filter(r=>r.status==="Times proposed");
+  const meetRows=[...inPeriod.map(r=>({r,when:slotLabel(r.finalSlot),ok:true})),...needTime.map(r=>({r,when:"—",ok:false}))].slice(0,6);
+  const next=upcoming[0];
+
   return (
     <div className="mc-home">
       <div className="mc-hero">
-        <div className="mc-hero-row">
-          <h1>{t("home.heroTitle")}</h1>
-          <div className="mc-hero-sub">{t("home.heroSub")}</div>
-          <div className="mc-demobar mc-herodemo">
-            <span>
-              <b>Every company, person, email address and meeting in this console is invented.</b>{" "}
-              Matching runs on a deterministic local engine — no language model is called, and nothing
-              leaves your browser. Emails are written to a local outbox rather than sent.
-            </span>
-          </div>
-        </div>
+        <h1>{"Home"}<span className="mc-h1-more">{" · "}{waitingTeams.length===0?"every team has a mentor":`${waitingTeams.length} ${waitingTeams.length===1?"team":"teams"} waiting for a mentor`}</span></h1>
         <div className="mc-hero-cta">
-            <button className="mc-cta" onClick={()=>go('matching')}>Start matching →</button>
-          <MiniHelp topic={MINI_TOPICS.homeStartMatching}/>
-        </div>
-      </div>
-      <div className="mc-kpis">
-        <div className="mc-kpi">
-          <div className="l">{t("home.stat.portfolio")}</div>
-          <div className="n">{alumni.length.toLocaleString("en-US")}</div>
-          <div className="s">{t("home.stat.portfolioSub")}</div>
-        </div>
-        <div className="mc-kpi">
-          <div className="l">{t("home.stat.teams")}</div>
-          <div className="n">{totalApps.toLocaleString("en-US")}</div>
-          <div className="s">{t("home.stat.teamsSub")}</div>
-        </div>
-        <div className="mc-kpi is-link" {...pressable(()=>go('scheduling'))} aria-label={`${t("home.card.inProgress")}: ${inProgress}. Open Meetings`}>
-          <div className="l">{t("home.card.inProgress")}</div>
-          <div className="n">{inProgress}</div>
-          <div className="s">{waitingMentor} awaiting mentor · {waitingConfirm} awaiting time{needsAttn>0&&<> · <span className="warn">{needsAttn} {t("home.card.needCoord").toLowerCase()}</span></>}</div>
-        </div>
-        <div className="mc-kpi is-link" {...pressable(()=>go('scheduling'))} aria-label={`${t("home.card.done")}: ${confirmed+doneCount}. Open Meetings`}>
-          <div className="l">{t("home.card.done")}</div>
-          <div className="n">{confirmed+doneCount}</div>
-          <div className="s">{confirmed} time confirmed · {doneCount} met</div>
-        </div>
-        <div className="mc-kpi is-link" {...pressable(()=>go('scheduling'))} aria-label={`${t("home.card.upcoming")}: ${upcoming.length}. Open Meetings`}>
-          <div className="l">{t("home.card.upcoming")}</div>
-          <div className="n">{upcoming.length}</div>
-          <div className="s">{upcomingThisWeek} this week</div>
+          <PillSeg label={"Period"} value={period} onChange={setPeriod} options={[["week","This week"],["month","This month"],["all","Cohort"]]}/>
+          <button className="mc-cta" onClick={()=>go('matching')}>{"Start matching"}</button>
         </div>
       </div>
 
-      <div className="mc-homecols">
-      <div className="mc-homemain">
-      {actionItems.length>0&&(()=>{
-        const picList=actionItems.slice(0,8).map(a=>picContactsDisplay(a.r));
-        const sharedPic=picList.every(p=>p===picList[0])?picList[0]:null;
-        return (
-        <div className="mc-actions">
-          <div className="mc-actions-h"><h2 style={{whiteSpace:"nowrap"}}>{t("home.actions.h")}</h2> <span className="mc-actions-count">{actionItems.length}{t("home.actions.count")}</span>
-            {sharedPic&&<span className="mc-actions-sharedpic">{t("home.actions.pic")} {sharedPic}</span>}</div>
-          <div className="mc-actions-list">
-            {actionItems.slice(0,8).map((a,i)=>(
-              <div key={a.r.id+':'+a.kind} className="mc-actions-item" {...pressable(()=>onOpenTodo?onOpenTodo(a.r.id):go('scheduling'))}>
-                <span className="mc-actions-emoji">{a.emoji}</span>
-                <div className="mc-actions-body">
-                  <div className="mc-actions-kind">{a.kind} · {a.r.menteeCompany}↔{a.r.mentorCompany}</div>
-                  <div className="mc-actions-detail">{a.detail}</div>
-                  {!sharedPic&&<div className="mc-actions-pic">{t("home.actions.pic")} {picContactsDisplay(a.r)}</div>}
-                </div>
+      <div className="mc-kpis mc-kpis4">
+        {next
+          ? <div className="mc-kpi is-link mc-kpi-next" {...pressable(()=>onOpenTodo?onOpenTodo(next.id):go('scheduling'))} aria-label={`Next meeting: ${next.menteeCompany} with ${next.mentorCompany}, ${slotLabel(next.finalSlot)}. Open it`}>
+              <div className="l">{"Next meeting"}</div>
+              <div className="who">
+                <span className="mc-avpair"><Avatar name={next.menteeCompany} size={36}/><Avatar name={next.mentorCompany} size={36}/></span>
+                <span className="pair">{next.menteeCompany}{" × "}{next.mentorCompany}</span>
               </div>
-            ))}
-          </div>
-          {actionItems.length>8&&(
-            <button type="button" className="mc-actions-more" onClick={()=>go('scheduling')}>
-              {`${actionItems.length-8} more — see all in Meetings →`}
-            </button>
+              <div className="s"><b>{slotLabel(next.finalSlot)}</b>{next.mentorName||next.menteeName?` · ${[next.menteeName,next.mentorName].filter(Boolean).join(" with ")}`:""}</div>
+            </div>
+          : <div className="mc-kpi is-link" {...pressable(()=>go('scheduling'))}>
+              <div className="l">{"Next meeting"}</div>
+              <div className="n">{"—"}</div>
+              <div className="s">{"Nothing booked yet"}</div>
+            </div>}
+        <div className="mc-kpi is-link" {...pressable(()=>go('teamlist'))} aria-label={`Teams registered: ${totalApps}. Open Team list`}>
+          <div className="l">{"Teams registered"}</div>
+          <div className="n">{totalApps.toLocaleString("en-US")}</div>
+          <div className="s">{`${divStats.length} ${divStats.length===1?"division":"divisions"}`}</div>
+        </div>
+        <div className="mc-kpi is-link" {...pressable(()=>go('scheduling'))} aria-label={`Matches confirmed: ${confirmed+doneCount}. Open Meetings`}>
+          <div className="l">{"Matches confirmed"}</div>
+          <div className="n">{confirmed+doneCount}</div>
+          <div className="s">{inProgress>0?`${inProgress} still in progress`:"None in progress"}{needsAttn>0&&<> · <span className="warn">{needsAttn} {"need coordination"}</span></>}</div>
+        </div>
+        <div className="mc-kpi is-link" {...pressable(()=>go('scheduling'))} aria-label={`Meetings ${periodLabel}: ${inPeriod.length}. Open Meetings`}>
+          <div className={"l"+sw} key={"l"+period}>{`Meetings ${periodLabel}`}</div>
+          <div className={"n"+sw} key={period}>{inPeriod.length}</div>
+          <div className="s">{needTime.length>0?`${needTime.length} ${needTime.length===1?"needs":"need"} a time`:"All times confirmed"}</div>
+        </div>
+      </div>
+
+      <div className="mc-homegrid">
+        <div className="mc-homecol">
+          <section className="mc-hpanel" aria-labelledby="mc-h-upcoming">
+            <div className="mc-hpanel-h"><h2 id="mc-h-upcoming">{"Upcoming meetings"}</h2><button type="button" className="mc-homesec-link" onClick={()=>go('scheduling')}>{"Meetings →"}</button></div>
+            {meetRows.length===0
+              ? <div className="mc-hpanel-empty">{`No meetings ${periodLabel}.`}</div>
+              : <ul className={"mc-hlist"+sw} key={period}>
+                  {meetRows.map(({r,when,ok})=>(
+                    <li key={r.id} className="mc-hitem mc-hitem-meet" {...pressable(()=>onOpenTodo?onOpenTodo(r.id):go('scheduling'))}>
+                      <span className="mc-avpair sm"><Avatar name={r.menteeCompany} size={28}/><Avatar name={r.mentorCompany} size={28}/></span>
+                      <span className="t">{r.menteeCompany}{" × "}{r.mentorCompany}</span>
+                      <span className="mc-hstatus"><i className={ok?"ok":"wait"}/>{ok?"Confirmed":"Needs a time"}</span>
+                      <span className="when">{when}</span>
+                    </li>
+                  ))}
+                </ul>}
+          </section>
+
+          {actionItems.length>0&&(
+            <section className="mc-hpanel" aria-labelledby="mc-h-todo">
+              <div className="mc-hpanel-h"><h2 id="mc-h-todo">{t("home.actions.h")}</h2><span className="mc-hpanel-meta">{actionItems.length}</span><button type="button" className="mc-homesec-link" onClick={()=>go('scheduling')}>{"Meetings →"}</button></div>
+              <ul className="mc-hlist">
+                {actionItems.slice(0,6).map(a=>(
+                  <li key={a.r.id+':'+a.kind} className="mc-hitem mc-hitem-todo" {...pressable(()=>onOpenTodo?onOpenTodo(a.r.id):go('scheduling'))}>
+                    <span className="mc-hstatus"><i className={a.urgent?"bad":"wait"}/></span>
+                    <span className="body"><span className="t">{a.kind}{" · "}{a.r.menteeCompany}{" × "}{a.r.mentorCompany}</span><span className="d">{a.detail}</span></span>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
         </div>
-        );
-      })()}
 
-      <section className="mc-homesec" aria-labelledby="mc-h-upcoming">
-        <div className="mc-homesec-h">
-          <h2 id="mc-h-upcoming">{t("home.card.upcoming")}</h2>
-          <span className="meta">{upcomingThisWeek} this week</span>
-          <button type="button" className="mc-homesec-link" onClick={()=>go('scheduling')}>{"Meetings →"}</button>
+        <div className="mc-homecol">
+          <section className="mc-hpanel" aria-labelledby="mc-h-waiting">
+            <div className="mc-hpanel-h"><h2 id="mc-h-waiting">{"Waiting for a mentor"}</h2><button type="button" className="mc-homesec-link" onClick={()=>go('matching')}>{"Matching →"}</button></div>
+            {waitingTeams.length===0
+              ? <div className="mc-hpanel-empty">{"Every registered team has a request or a match."}</div>
+              : <ul className="mc-hlist">
+                  {waitingTeams.slice(0,5).map(({a,c})=>(
+                    <li key={a.id} className="mc-hitem mc-hitem-team" {...pressable(()=>onOpenTeam?onOpenTeam(c,a):go('matching'))}>
+                      <Avatar name={a.company} size={36}/>
+                      <span className="body">
+                        <span className="t">{a.company}</span>
+                        {(a.helpWanted||[]).length>0&&<span className="mc-pilltags">{a.helpWanted.slice(0,2).map(h=><span key={h} className="mc-pilltag">{h}</span>)}</span>}
+                      </span>
+                      <span className="mc-hstatus"><i className="new"/>{"New"}</span>
+                    </li>
+                  ))}
+                  {waitingTeams.length>5&&<li className="mc-hmore"><button type="button" className="mc-homesec-link" onClick={()=>go('teamlist')}>{`${waitingTeams.length-5} more →`}</button></li>}
+                </ul>}
+          </section>
+
+          {divStats.length>0&&(
+            <section className="mc-hpanel" aria-labelledby="mc-h-divs">
+              <div className="mc-hpanel-h"><h2 id="mc-h-divs">{t("home.card.byDivision")}</h2><button type="button" className="mc-homesec-link" onClick={()=>go('teamlist')}>{"Team list →"}</button></div>
+              <DivisionBars rows={divStats} onOpen={()=>go('teamlist')}/>
+            </section>
+          )}
         </div>
-        {upcoming.length===0
-          ? <div className="mc-homesec-empty">{t("home.card.noUpcoming")}</div>
-          : <ul className="mc-hrows">
-              {upcoming.slice(0,5).map(r=>(
-                <li key={r.id} className="mc-hrow" {...pressable(()=>onOpenTodo?onOpenTodo(r.id):go('scheduling'))}>
-                  <span className="pair">{r.menteeCompany}<span className="sep" aria-hidden="true">↔</span>{r.mentorCompany}</span>
-                  <span className="when">{slotLabel(r.finalSlot)}</span>
-                </li>
-              ))}
-            </ul>}
-      </section>
       </div>
 
-      <section className="mc-homesec mc-homeside" aria-labelledby="mc-h-divs">
-        <div className="mc-homesec-h">
-          <h2 id="mc-h-divs">{t("home.card.byDivision")}</h2>
-          <span className="meta">Teams</span>
-          <button type="button" className="mc-homesec-link" onClick={()=>go('teamlist')}>{"Team list →"}</button>
-        </div>
-        {divStats.length===0
-          ? <div className="mc-homesec-empty">{t("home.card.noTeams")}</div>
-          : <DivisionBars rows={divStats} onOpen={()=>go('teamlist')}/>}
-      </section>
-      </div>
+      <p className="mc-homenote">{"Every company, person, email address and meeting in this console is invented. Matching runs on a deterministic local engine — no language model is called, and nothing leaves your browser."}</p>
     </div>
   );
 }
@@ -6643,6 +7120,26 @@ export default function App(){
   const [teamPage,setTeamPage]=useState(1);
   const TEAM_PAGE_SIZE=24;
   const [selId,setSel]=useState(APPLICANTS[0].id);
+  // J / K step through the visible team list, the way an issue list works.
+  // Only while the list is on screen and focus is not in a field or dialog.
+  const appListRef=useRef(null);
+  useEffect(()=>{
+    const onKey=(e)=>{
+      if(e.metaKey||e.ctrlKey||e.altKey||(e.key!=="j"&&e.key!=="k")) return;
+      const list=appListRef.current; if(!list||!list.isConnected) return;
+      const el=document.activeElement;
+      if(el&&(el.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||el.closest('[role="dialog"]'))) return;
+      const rows=[...list.querySelectorAll("[data-appid]")]; if(!rows.length) return;
+      const i=rows.findIndex(b=>b.getAttribute("aria-pressed")==="true");
+      const next=rows[e.key==="j"?Math.min(rows.length-1,i+1):Math.max(0,i<0?0:i-1)];
+      e.preventDefault();
+      setSel(next.dataset.appid);
+      next.focus({preventScroll:true});
+      next.scrollIntoView({block:"nearest"});
+    };
+    window.addEventListener("keydown",onKey);
+    return ()=>window.removeEventListener("keydown",onKey);
+  },[]);
   const [topicsOn,setTopicsOn]=useState({sector:true,solution:false,problem:false,target:false,exp:false});
   const lastOn=Object.values(topicsOn).filter(Boolean).length===1;
   const weights=useMemo(()=>{
@@ -7802,7 +8299,7 @@ export default function App(){
       <a href="#mc-main" className="mc-skip">Skip to content</a>
       <aside className="mc-sidebar">
         <div className="mc-sidebar-brand" onClick={()=>setView("home")}>
-          <img className="mc-spark" data-tour="logo" src={LOGO} alt=""/>
+          <span className="mc-mark" data-tour="logo" aria-hidden="true">{initialsOf(BRAND).slice(0,1)}</span>
           <div className="mc-sidebar-brandtxt"><b>{BRAND}</b><span>{t("brand.tagline")}</span></div>
         </div>
         <div className="mc-sidebar-scroll">
@@ -7811,13 +8308,14 @@ export default function App(){
             Synthetic demo data
           </span>
         </div>
-        <div className="mc-sidesec-label">{"Menu"}</div>
+        <div className="mc-sidesec-label">{"Program"}</div>
         <nav className="mc-sidebar-nav">
           {[["home","Home",false],["teamlist","Team list",true],["matching","Matching",true],["scheduling","Meetings",true],["mail","Mail",false],["directory","Directory",false],...(isAdmin?[["admin","Admin",true]]:[])].map(([v,l,hasTree])=>{
             const active=view===v, expanded=hasTree&&active;
             return (
             <div key={v} className="mc-sidenav-group">
               <button data-tour={"nav-"+v} className={"mc-sidenav-btn"+(active?" on":"")} onClick={()=>{if(v==="matching"||v==="teamlist"){setTlDivision(null);setCohortId(null);setSel(null);setShowAddPanel(false);setTeamModal(null);setMatchAllSearch(false);setMatchAllQuery("");} if(v==="scheduling"){setSchedDivisionG(null);setSchedCohortIdG(null);} setDirOverlayOpen(false); setSchedOverlayOpen(false);  setView(v);}}>
+                <Icon name={{home:"home",teamlist:"teams",matching:"match",scheduling:"calendar",mail:"mail",directory:"book",admin:"doc"}[v]} size={16} className="mc-sidenav-ic"/>
                 <span className="lb">{l}</span>
                 {hasTree&&<span className={"mc-sidenav-chev"+(expanded?" open":"")}>›</span>}
               </button>
@@ -7924,7 +8422,7 @@ export default function App(){
       <div className="mc-shellmain">
       <div className="mc-shellcontent" id="mc-main" tabIndex={-1}>
 
-      {view==="home" && <Home alumni={alumni} cohorts={cohorts} requests={requests} matches={matches} go={v=>{if(v==="matching"){setTlDivision(null);setCohortId(null);setSel(null);} setDirOverlayOpen(false); setSchedOverlayOpen(false);  setView(v);}} onOpenTodo={reqId=>openRequest(reqId,null,'home')}/>}
+      {view==="home" && <Home alumni={alumni} cohorts={cohorts} requests={requests} matches={matches} go={v=>{if(v==="matching"){setTlDivision(null);setCohortId(null);setSel(null);} setDirOverlayOpen(false); setSchedOverlayOpen(false);  setView(v);}} onOpenTodo={reqId=>openRequest(reqId,null,'home')} onOpenTeam={(c,a)=>{setTlDivision(c.division);setCohortId(c.id);setSel(a.id);setDirOverlayOpen(false);setSchedOverlayOpen(false);setView("matching");}}/>}
       {view==="directory" && <Directory summaries={{head:headSum,prob:probSum,sol:solSum,tar:tarSum}} alumni={alumni} cohorts={cohorts} editAlum={editAlum} updateApplicant={updateApplicantAny} focus={dirFocus} clearFocus={()=>setDirFocus(null)} matchesForAlum={matchesForAlum} matchesForApplicant={matchesForApplicant} alumById={alumById} matches={matches} resetAll={resetAll} getEntries={getEntries} addNote={addNote} deleteNote={deleteNote} userEmail={session?.user?.email} userName={member?.name} isAdmin={isAdmin} investStatusFor={investStatusFor} onBackToMatching={null}/>}
       {dirOverlayOpen && (
         <div className="mc-dir-overlay">
@@ -8314,12 +8812,16 @@ export default function App(){
               {appQuery&&<button className="mc-omnix" onClick={()=>setAppQuery("")}>×</button>}
             </div>
           )}
-          <div className="mc-applist">
-          {(appQuery.trim()?applicants.filter(a=>(((a.company||"")+" "+(a.ceo||"")+" "+(a.sector||[]).join(" ")).toLowerCase().includes(appQuery.trim().toLowerCase()))):applicants).map(a=>(
-            <button type="button" key={a.id} className={"mc-app"+(a.id===selId?" sel":"")} aria-pressed={a.id===selId} onClick={()=>setSel(a.id)} title={a.company}>
+          <div className="mc-applist" ref={appListRef}>
+          {(appQuery.trim()?applicants.filter(a=>(((a.company||"")+" "+(a.ceo||"")+" "+(a.sector||[]).join(" ")+" "+(a.helpWanted||[]).join(" ")).toLowerCase().includes(appQuery.trim().toLowerCase()))):applicants).map(a=>(
+            <button type="button" key={a.id} className={"mc-app"+(a.id===selId?" sel":"")} aria-pressed={a.id===selId} onClick={()=>setSel(a.id)} title={a.company} data-appid={a.id}>
+              <Avatar name={a.company} size={32}/>
               <span className="body">
-                <span className="nm">{a.company}</span>
-                <span className="meta">{[a.ceo,displaySector(a).length?displaySector(a).slice(0,3).join(' / '):"Industry unknown"].filter(Boolean).join(" · ")}</span>
+                <span className="mc-app-top"><span className="nm">{a.company}</span>{a.stage?.round&&<span className="stage">{a.stage.round}</span>}</span>
+                {a.ceo&&<span className="meta">{a.ceo}</span>}
+                {(a.helpWanted||[]).length>0
+                  ? <span className="mc-pilltags">{a.helpWanted.slice(0,3).map(h=><span key={h} className="mc-pilltag">{h}</span>)}</span>
+                  : <span className="meta">{displaySector(a).length?displaySector(a).slice(0,2).join(' / '):"Industry unknown"}</span>}
               </span>
             </button>
           ))}
@@ -8331,7 +8833,7 @@ export default function App(){
         <main className="mc-main">
           {!app && (
             <div className="mc-empty">
-              <img src={LOGO} alt="" style={{width:52,height:52,marginBottom:8,opacity:.9}}/>
+              <span className="mc-mark lg" aria-hidden="true">{initialsOf(BRAND).slice(0,1)}</span>
               {applicants.length?"Pick an applicant team on the left to start matching.":<>{"This project has no teams yet."} <button className="mc-link" onClick={()=>setView("teamlist")}>{"Add from Team list →"}</button></>}
             </div>
           )}
@@ -8341,7 +8843,7 @@ export default function App(){
           <section className="mc-prof">
             <div className="mc-profgrid">
               <div className="mc-profleft">
-                <div className="co">{app.company}</div>
+                <div className="mc-profname"><Avatar name={app.company} size={40}/><div className="co">{app.company}</div></div>
                 <div className="tagline">{headSum[app.id]?headSum[app.id]:((headSum[app.id]===undefined&&!genErr)?<span className="mc-loadtxt" style={{color:'var(--faint)'}}>Generating summary…</span>:(app.history||"—"))}</div>
                 <div className="mc-chips">{(displaySector(app).length?displaySector(app):["Unclassified"]).map(s=><span key={s} className="mc-chip sec">{s}</span>)}
                   {recTech(app).map(s=><span key={s} className="mc-chip tech" title={"Technology used"}>{s}</span>)}</div>
@@ -8613,7 +9115,7 @@ export default function App(){
             </div>
           )}
 
-          <div className="mc-res">
+          <div className="mc-res mc-res-grid">
             {display.map((x,i)=><ResultCard key={x.r.a.id} r={x.r} pct={x.pct} rank={i+1} ai={x.ai} app={app} reqStatus={app?((openReqForPair(app.id,x.r.a.id)||{}).status||null):null} confirmedCount={app?matches.filter(m=>m.applicantId===app.id&&m.alumId===x.r.a.id).length:0} experienceCount={alumLoad[x.r.a.id]||0} investInfo={investStatusFor(x.r.a)} sameIndustry={x.sameIndustry} nearIndustry={x.nearIndustry} crossIndustry={x.crossIndustry} crossByTaxonomy={x.crossByTaxonomy} industryUnknown={x.industryUnknown} industryInferred={x.industryInferred} notes={x.notes} onRequest={()=>app&&setReqDraft({applicant:app,alum:x.r.a})} onMore={()=>openInDirectory(x.r.a.id,x.r.a._kind==='team'?"applicant":"alum",true)} whyCache={whyCache} onWhySaved={saveWhy}/>)}
             {display.length===0&&<EmptyHint icon="">{"Too many exclusion conditions. Please turn some off."}</EmptyHint>}
           </div>
