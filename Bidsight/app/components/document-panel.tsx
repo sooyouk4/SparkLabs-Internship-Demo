@@ -112,7 +112,7 @@ export default function DocumentPanel({
   return (
     <div>
       {!bare && (
-      <h4 className="mb-2 flex flex-wrap items-center gap-2 text-[12px] font-medium text-ink-500">
+      <h4 className="mb-2 flex flex-wrap items-center gap-2 text-[12px] text-ink-500">
         Documents
         {docs && (
           <span className="normal-case tracking-normal text-ink-500">
@@ -145,13 +145,13 @@ export default function DocumentPanel({
                       style={{ background: doc.parsed ? "var(--color-s5)" : "var(--color-danger)" }}
                     />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[13px] font-semibold text-ink-800">
+                      <span className="block text-[13px] text-ink-800">
                         {doc.name}
                       </span>
                       <span className="mt-1 flex flex-wrap items-center gap-1.5">
                         <span
                           title={origin.hint}
-                          className="rounded px-1.5 py-0.5 text-[12px] font-medium"
+                          className="rounded px-1.5 py-0.5 text-[12px]"
                           style={
                             origin.tone === "ok"
                               ? { background: "var(--color-s5-tint)", color: "var(--color-s5-text)" }
@@ -171,7 +171,7 @@ export default function DocumentPanel({
                           </span>
                         )}
                         {!doc.parsed && (
-                          <span className="text-[12px] font-semibold text-[var(--color-danger-text)]">
+                          <span className="text-[12px] text-[var(--color-danger-text)]">
                             not readable
                           </span>
                         )}
@@ -185,14 +185,14 @@ export default function DocumentPanel({
                     <span className="flex shrink-0 gap-1.5">
                       <button
                         onClick={() => setOpenDoc(isOpen ? null : doc.name)}
-                        className="rounded-lg border border-ink-200 px-2 py-1 text-[12px] font-semibold text-ink-600 transition hover:border-ink-300 hover:bg-ink-50"
+                        className="rounded-lg border border-ink-200 px-2 py-1 text-[12px] text-ink-600 transition-colors hover:border-ink-300 hover:bg-ink-50"
                       >
                         {isOpen ? "Hide text" : "Extracted text"}
                       </button>
                       {doc.origin !== "simulated" && (
                         <a
                           href={doc.url}
-                          className="rounded-lg border border-ink-200 px-2 py-1 text-[12px] font-semibold text-ink-600 transition hover:border-ink-300 hover:bg-ink-50"
+                          className="rounded-lg border border-ink-200 px-2 py-1 text-[12px] text-ink-600 transition-colors hover:border-ink-300 hover:bg-ink-50"
                           title="Download the file the extractor read"
                         >
                           Download
@@ -213,7 +213,7 @@ export default function DocumentPanel({
 
         {/* ── Try it with a document of your own ── */}
         <div className="border-t border-ink-100 bg-ink-50 px-3.5 py-3">
-          <p className="text-[12px] font-semibold text-ink-700">Attach your own document</p>
+          <p className="text-[12px] text-ink-700">Attach your own document</p>
           <p className="prose-body mt-0.5 text-[12px] text-ink-500">
             PDF, DOCX, HWPX, HWP, XLSX, ODT, ZIP, TXT or CSV. It is parsed here, on this machine,
             by the same extractor — then the tender is screened again.
@@ -227,22 +227,22 @@ export default function DocumentPanel({
                 const f = e.target.files?.[0];
                 if (f) void send(f);
               }}
-              className="block max-w-full text-[12px] text-ink-600 file:mr-3 file:rounded-lg file:border-0 file:bg-ink-200 file:px-3 file:py-1.5 file:text-[12px] file:font-semibold file:text-ink-700"
+              className="block max-w-full text-[12px] text-ink-600 file:mr-3 file:rounded-lg file:border-0 file:bg-ink-200 file:px-3 file:py-1.5 file:text-[12px] file:file:text-ink-700"
             />
             {upload.kind === "busy" && (
-              <span className="text-[12px] font-semibold text-ink-500">Parsing…</span>
+              <span className="text-[12px] text-ink-500">Parsing…</span>
             )}
           </div>
 
           {upload.kind === "error" && (
-            <p className="mt-2 text-[12px] font-semibold text-[var(--color-danger-text)]">
+            <p className="mt-2 text-[12px] text-[var(--color-danger-text)]">
               {upload.message}
             </p>
           )}
 
           {upload.kind === "done" && (
             <div className="animate-reveal mt-2 rounded-lg border border-ink-200 bg-surface px-3 py-2.5">
-              <p className="text-[12px] font-semibold text-ink-800">
+              <p className="text-[12px] text-ink-800">
                 {upload.name} —{" "}
                 {upload.parsed ? (
                   <span className="text-[var(--color-s5-text)]">

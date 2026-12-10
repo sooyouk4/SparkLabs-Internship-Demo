@@ -5,6 +5,7 @@ import type { DashboardRow } from "@/lib/types";
 import Comments from "./comments";
 import DocumentPanel from "./document-panel";
 import AuditTrail from "./audit-trail";
+import { useExit } from "./use-exit";
 import {
   AXES,
   Badge,
@@ -98,7 +99,7 @@ function TeamDecision({ row }: { row: DashboardRow }) {
         : "transparent";
   return (
     <div className="min-w-0">
-      <span className="inline-flex items-center gap-2 text-[14px] font-medium text-ink-900">
+      <span className="inline-flex items-center gap-2 text-[14px] text-ink-900">
         <span
           aria-hidden
           className="h-2 w-2 shrink-0 rounded-full"
@@ -123,7 +124,7 @@ function Closes({ iso }: { iso: string | null }) {
   const urgent = d !== null && d >= 0 && d <= 7;
   return (
     <div>
-      <div className="tnum text-[14px] font-medium text-ink-900">{fmtDate(iso)}</div>
+      <div className="tnum text-[14px] text-ink-900">{fmtDate(iso)}</div>
       <div
         className="tnum text-[12px]"
         style={{ color: urgent ? "var(--color-s3-text)" : "var(--color-ink-500)" }}
@@ -134,17 +135,26 @@ function Closes({ iso }: { iso: string | null }) {
   );
 }
 
-/** Columns shared by the header and every row, so the list reads as a table. */
+/**
+ * Columns shared by the header and every row, so the list reads as a table.
+ *
+ * The notice reference only gets a column of its own at `xl`. Below that the
+ * six existing columns already leave the title about 140px, and a title is
+ * the thing you actually read; the reference folds into the line under it
+ * instead. Both cells are display:none at their other size, so the grid
+ * places six items into six columns or seven into seven.
+ */
 const COLS =
-  "grid grid-cols-[44px_minmax(0,1fr)_32px] gap-x-4 lg:grid-cols-[44px_minmax(0,1fr)_96px_80px_148px_32px]";
+  "grid grid-cols-[44px_minmax(0,1fr)_32px] gap-x-4 lg:grid-cols-[44px_minmax(0,1fr)_96px_80px_148px_32px] xl:grid-cols-[44px_minmax(0,1fr)_116px_96px_80px_148px_32px]";
 
 export function NoticeListHeader() {
   return (
     <div
-      className={`${COLS} hidden border-b border-ink-200 px-5 py-2.5 text-[12px] font-medium text-ink-500 lg:grid`}
+      className={`${COLS} hidden border-b border-ink-200 px-5 py-2.5 text-[12px] text-ink-500 lg:grid`}
     >
       <span>Score</span>
       <span>Tender</span>
+      <span className="hidden xl:block">Reference</span>
       <span>Closes</span>
       <span className="text-right">Value</span>
       <span>Team decision</span>
@@ -155,17 +165,17 @@ export function NoticeListHeader() {
 
 export default function NoticeCard({
   row,
-  index = 0,
   onPatch,
   siblings = 0,
 }: {
   row: DashboardRow;
-  index?: number;
   onPatch: (noticeId: string, patch: ReviewPatch) => void;
   /** How many other tenders share this title — flagged, not merged. */
   siblings?: number;
 }) {
   const [open, setOpen] = useState(false);
+  // 140ms is the `depart` duration `.animate-reveal` uses on the way out.
+  const detail = useExit(open, 140);
   const budget = row.budget_estimate ?? row.budget_amount ?? row.estimated_price;
   const orgType = row.review_org_type ?? row.org_type;
   const against = againstOf(row);
@@ -175,14 +185,13 @@ export default function NoticeCard({
   return (
     <article
       data-row
-      className={`animate-rise transition-colors duration-150 ${open ? "bg-surface" : "hover:bg-ink-50"}`}
-      style={{ animationDelay: `${Math.min(index, 8) * 28}ms` }}
+      className={`animate-rise transition-colors ${open ? "bg-surface" : "hover:bg-ink-50"}`}
     >
       <div className={`${COLS} items-start px-5 py-4 lg:items-center`}>
         <ScoreRing total={row.total} max={row.max_possible} size={44} />
 
         <div className="min-w-0">
-          <h3 className="text-[16px] font-semibold leading-snug text-ink-900">
+          <h3 className="text-[16px] leading-snug text-ink-900">
             {/* The title opens the review. The source portal is one click
                 further, inside it. */}
             <button
@@ -200,6 +209,8 @@ export default function NoticeCard({
             <span className="text-ink-600">
               {row.notice_institution || row.demand_institution || "Buying authority unknown"}
             </span>
+            <span aria-hidden className="xl:hidden">·</span>
+            <span className="tnum xl:hidden">{row.id}</span>
             {orgType && <span aria-hidden>·</span>}
             {orgType && <span>{orgType}</span>}
             {row.needs_review && <Badge kind="status" tone="var(--color-s3)">Needs review</Badge>}
@@ -214,7 +225,7 @@ export default function NoticeCard({
               {against.map((c) => (
                 <span key={c.key} className="whitespace-nowrap">
                   {c.label}{" "}
-                  <span className="tnum font-semibold text-brand-700">{c.value}/5</span>
+                  <span className="tnum text-brand-700">{c.value}/5</span>
                 </span>
               ))}
             </div>
@@ -222,15 +233,21 @@ export default function NoticeCard({
           {/* Below lg the columns fold into one line under the title. */}
           <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink-600 lg:hidden">
             <span className="tnum">Closes {fmtDate(row.closes_at)}</span>
-            <span className="tnum font-medium text-ink-900">{fmtMoney(budget)}</span>
+            <span className="tnum text-ink-900">{fmtMoney(budget)}</span>
             <TeamDecision row={row} />
           </div>
         </div>
 
+        {/* The number the buying authority files this tender under. It is
+            what someone searching the source portal, or quoting the tender in
+            an email, actually types. */}
+        <div className="tnum hidden text-[12px] leading-snug text-ink-500 xl:block">
+          {row.id}
+        </div>
         <div className="hidden lg:block">
           <Closes iso={row.closes_at} />
         </div>
-        <div className="tnum hidden text-right text-[14px] font-medium text-ink-900 lg:block">
+        <div className="tnum hidden text-right text-[14px] text-ink-900 lg:block">
           {fmtMoney(budget)}
         </div>
         <div className="hidden lg:block">
@@ -243,14 +260,18 @@ export default function NoticeCard({
           aria-expanded={open}
           aria-controls={detailId}
           aria-label={open ? "Close the review" : "Open the review"}
-          className="grid h-8 w-8 place-items-center rounded-lg text-ink-500 transition hover:bg-ink-100 hover:text-ink-900"
+          className="grid h-8 w-8 place-items-center rounded-lg text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900"
         >
           <Chevron up={open} />
         </button>
       </div>
 
-      {open && (
-        <div id={detailId} className="animate-reveal border-t border-ink-200 px-5 pb-6 pt-6">
+      {detail.render && (
+        <div
+          id={detailId}
+          data-state={detail.state}
+          className="animate-reveal border-t border-ink-200 px-5 pb-6 pt-6"
+        >
           <NoticeDetail row={row} onPatch={onPatch} />
         </div>
       )}
@@ -296,7 +317,7 @@ export function NoticeDetail({
           </div>
         )}
 
-        <h4 className="text-[13px] font-medium text-ink-500">
+        <h4 className="text-[13px] text-ink-500">
           {against.length > 0
             ? "What holds the score down"
             : lead.length > 0
@@ -313,11 +334,11 @@ export function NoticeDetail({
           <div className="mt-8 border-t border-ink-200 pt-6">
             {favour.length > 0 && (
               <>
-                <h4 className="text-[13px] font-medium text-ink-500">In its favour</h4>
+                <h4 className="text-[13px] text-ink-500">In its favour</h4>
                 <ul className="mt-3 space-y-2">
                   {favour.map((c) => (
                     <li key={c.key} className="flex flex-col gap-x-3 text-[14px] leading-relaxed sm:flex-row">
-                      <span className="shrink-0 font-medium text-ink-900 sm:w-52">
+                      <span className="shrink-0 text-ink-900 sm:w-52">
                         {c.label} <span className="tnum text-ink-500">{c.value}/5</span>
                       </span>
                       <span className="min-w-0 text-ink-600">{c.note || "—"}</span>
@@ -328,7 +349,7 @@ export function NoticeDetail({
             )}
             {row.kpi_issue && (
               <p className={`text-[14px] text-ink-600 ${favour.length > 0 ? "mt-4" : ""}`}>
-                <span className="font-medium text-ink-900">Committed target</span> · {row.kpi_issue}
+                <span className="text-ink-900">Committed target</span> · {row.kpi_issue}
               </p>
             )}
           </div>
@@ -347,7 +368,7 @@ export function NoticeDetail({
               <li key={a.key} className="flex items-start gap-3 py-2.5">
                 <ScorePill value={row[a.key] as number | null} />
                 <div className="min-w-0 flex-1 pt-[2px]">
-                  <div className="text-[13px] font-medium text-ink-900">{a.label}</div>
+                  <div className="text-[13px] text-ink-900">{a.label}</div>
                   <div className="prose-body text-[13px] text-ink-600">
                     {(row.rationale ?? {})[a.rationale] ?? "—"}
                   </div>
@@ -391,9 +412,9 @@ function Evidence({ c }: { c: Criterion }) {
   return (
     <li>
       <div className="flex items-baseline gap-2.5">
-        <span className="text-[16px] font-semibold text-ink-900">{c.label}</span>
+        <span className="text-[16px] text-ink-900">{c.label}</span>
         <span
-          className="tnum text-[16px] font-semibold"
+          className="tnum text-[16px]"
           style={{ color: weak ? "var(--color-brand-700)" : "var(--color-ink-600)" }}
         >
           {c.value ?? "–"}/5
@@ -438,14 +459,14 @@ function DecisionPanel({
       <dl className="grid grid-cols-2 gap-4">
         <div>
           <dt className="text-[12px] text-ink-500">Screener</dt>
-          <dd className="mt-1 text-[14px] font-semibold leading-snug text-ink-900">{grade.label}</dd>
+          <dd className="mt-1 text-[14px] leading-snug text-ink-900">{grade.label}</dd>
           <dd className="tnum text-[13px] text-ink-500">
             {row.total ?? "–"} of {row.max_possible ?? "–"}
           </dd>
         </div>
         <div>
           <dt className="text-[12px] text-ink-500">Team decision</dt>
-          <dd className="mt-1 text-[14px] font-semibold leading-snug text-ink-900">
+          <dd className="mt-1 text-[14px] leading-snug text-ink-900">
             {STATUS_LABEL[status] ?? status}
           </dd>
           {row.reviewed_by && (
@@ -474,7 +495,7 @@ function DecisionPanel({
               role="radio"
               aria-checked={on}
               onClick={() => !on && onPatch(row.id, { status: d.value })}
-              className={`h-9 whitespace-nowrap rounded-lg border px-2 text-[13px] font-semibold transition ${style}`}
+              className={`h-9 whitespace-nowrap rounded-lg border px-2 text-[13px] transition-colors ${style}`}
             >
               {d.label}
             </button>
@@ -510,7 +531,7 @@ function DecisionPanel({
           onBlur={(e) => onPatch(row.id, { memo: e.target.value })}
           rows={2}
           placeholder="Saved when you click away"
-          className="w-full resize-y rounded-lg border border-ink-200 bg-surface px-3 py-2 text-[13px] leading-relaxed transition placeholder:text-ink-500 hover:border-ink-300 focus:border-brand-500"
+          className="w-full resize-y rounded-lg border border-ink-200 bg-surface px-3 py-2 text-[13px] leading-relaxed transition-colors placeholder:text-ink-500 hover:border-ink-300 focus:border-brand-500"
         />
       </label>
     </div>
@@ -529,7 +550,7 @@ function More({
 }) {
   return (
     <details className="group border-b border-ink-200 last:border-b-0">
-      <summary className="flex cursor-pointer list-none items-center gap-2 py-3.5 text-[14px] font-medium text-ink-900 [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-2 py-3.5 text-[14px] text-ink-900 [&::-webkit-details-marker]:hidden">
         {title}
         {meta && <span className="tnum text-[13px] font-normal text-ink-500">{meta}</span>}
         <Chevron className="ml-auto text-ink-500 transition-transform duration-200 group-open:rotate-180" />
@@ -573,7 +594,7 @@ function ContractFacts({ row }: { row: DashboardRow }) {
           href={row.detail_url ?? "#"}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1 text-[13px] font-semibold text-brand-700 hover:underline"
+          className="inline-flex items-center gap-1 text-[13px] text-brand-700 hover:underline"
         >
           Open on the source portal ↗
         </a>
@@ -605,7 +626,7 @@ function ReviewFlag({
       className="rounded-lg border px-3.5 py-3"
       style={{ borderColor: "var(--color-s3)", background: "var(--color-s3-tint)" }}
     >
-      <p className="text-[13px] font-medium" style={{ color: "var(--color-s3-text)" }}>
+      <p className="text-[13px]" style={{ color: "var(--color-s3-text)" }}>
         The screener flagged this for a person
       </p>
       <p className="prose-body mt-1 text-[13px]" style={{ color: "var(--color-s3-text)" }}>
@@ -620,13 +641,13 @@ function ReviewFlag({
       <div className="mt-2.5 flex flex-wrap items-center gap-2">
         <button
           onClick={() => onPatch(row.id, { acknowledge: true })}
-          className="rounded-lg bg-ink-900 px-3 py-1.5 text-[12px] font-semibold text-on-solid transition hover:bg-ink-700"
+          className="rounded-lg bg-ink-900 px-3 py-1.5 text-[12px] text-on-solid transition-colors hover:bg-ink-700"
         >
           I have checked this
         </button>
         <button
           onClick={() => setOpen(!open)}
-          className="rounded-lg border border-ink-300 bg-surface px-3 py-1.5 text-[12px] font-semibold text-ink-700 transition hover:bg-ink-50"
+          className="rounded-lg border border-ink-300 bg-surface px-3 py-1.5 text-[12px] text-ink-700 transition-colors hover:bg-ink-50"
         >
           {open ? "Cancel" : "Record an override"}
         </button>
@@ -647,7 +668,7 @@ function ReviewFlag({
               setOpen(false);
             }}
             disabled={!reason.trim()}
-            className="mt-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-[12px] font-semibold text-on-solid transition hover:bg-brand-700 disabled:bg-ink-300"
+            className="mt-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-[12px] text-on-solid transition-colors hover:bg-brand-700 disabled:bg-ink-300"
           >
             Save override
           </button>
@@ -684,7 +705,7 @@ function SourceFacts({ row }: { row: DashboardRow }) {
       <div className="space-y-4">
         {inScope && <p className="max-w-[72ch] text-[13px] text-ink-700">{inScope}</p>}
         <div>
-          <div className="mb-1.5 text-[12px] font-medium text-ink-500">
+          <div className="mb-1.5 text-[12px] text-ink-500">
             Intake route
           </div>
           {unknown ? (
@@ -714,7 +735,7 @@ function SourceFacts({ row }: { row: DashboardRow }) {
         </div>
 
         <div>
-          <div className="mb-1.5 text-[12px] font-medium text-ink-500">
+          <div className="mb-1.5 text-[12px] text-ink-500">
             Keywords matching the title · current settings
           </div>
           {matched.length === 0 ? (
@@ -727,7 +748,7 @@ function SourceFacts({ row }: { row: DashboardRow }) {
               {matched.map((k) => (
                 <span
                   key={k}
-                  className="rounded-md border border-ink-200 px-2 py-0.5 text-[12px] font-semibold text-ink-700"
+                  className="rounded-md border border-ink-200 px-2 py-0.5 text-[12px] text-ink-700"
                 >
                   {k}
                 </span>
@@ -736,7 +757,7 @@ function SourceFacts({ row }: { row: DashboardRow }) {
           )}
           <a
             href="/settings"
-            className="mt-2 inline-block text-[12px] font-semibold text-brand-600 hover:underline"
+            className="mt-2 inline-block text-[12px] text-brand-600 hover:underline"
           >
             Edit keywords →
           </a>
@@ -753,7 +774,7 @@ function capitalise(s: string): string {
 export function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h4 className="mb-2 text-[12px] font-medium text-ink-500">{title}</h4>
+      <h4 className="mb-2 text-[12px] text-ink-500">{title}</h4>
       {children}
     </div>
   );

@@ -13,7 +13,6 @@ import {
   dday,
   fmtMoney,
   gradeOf,
-  scoreTone,
 } from "./components/ui";
 
 type SortKey = "score" | "deadline" | "budget";
@@ -346,7 +345,7 @@ export default function Dashboard({
           actions, like every other screen. */}
       <header className="flex flex-wrap items-end gap-x-6 gap-y-3 px-6 pb-2 pt-8">
         <div className="min-w-0">
-          <h1 className="text-[28px] font-semibold leading-tight text-ink-900">
+          <h1 className="text-[24px] leading-tight text-ink-900">
             {viewingAs ? tenant.name : "Tenders"}
           </h1>
           <p className="mt-1 text-[14px] text-ink-500">{brand.tagline}</p>
@@ -357,7 +356,7 @@ export default function Dashboard({
               <button
                 onClick={() => refresh()}
                 disabled={busy?.tone === "info"}
-                className="h-9 rounded-lg bg-brand-600 px-3.5 text-[13px] font-semibold text-on-solid transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-ink-300"
+                className="h-9 rounded-lg bg-brand-600 px-3.5 text-[13px] text-on-solid transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-ink-300"
               >
                 {busy?.tone === "info" ? "Running…" : "Run intake"}
               </button>
@@ -385,7 +384,7 @@ export default function Dashboard({
               <button
                 onClick={() => refresh(true)}
                 disabled={busy?.tone === "info"}
-                className="rounded-lg bg-brand-600 px-3 py-2 text-[12px] font-semibold text-on-solid transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-ink-300"
+                className="rounded-lg bg-brand-600 px-3 py-2 text-[12px] text-on-solid transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-ink-300"
               >
                 {busy?.tone === "info"
                   ? "Screening…"
@@ -409,7 +408,7 @@ export default function Dashboard({
                 window.location.href = "/portfolio";
               }}
               title="Back to the matching screen"
-              className="rounded-lg border border-brand-400 bg-brand-50 px-3 py-2 text-[12px] font-semibold text-brand-700 transition hover:bg-brand-100"
+              className="rounded-lg border border-ink-200 px-3 py-2 text-[12px] text-ink-700 transition-colors hover:bg-ink-50"
             >
               ← Matching
             </button>
@@ -418,7 +417,7 @@ export default function Dashboard({
           <button
             onClick={resetDemo}
             title="Discard everything and rebuild the demo from its fixtures"
-            className="h-9 rounded-lg border border-ink-200 bg-surface px-3.5 text-[13px] font-semibold text-ink-600 transition hover:border-ink-300 hover:text-ink-900"
+            className="h-9 rounded-lg border border-ink-200 bg-surface px-3.5 text-[13px] text-ink-600 transition-colors hover:border-ink-300 hover:text-ink-900"
           >
             Reset demo
           </button>
@@ -441,7 +440,7 @@ export default function Dashboard({
         </div>
 
         {viewingAs && (
-          <div className="mb-4 rounded-2xl border border-brand-300 bg-brand-50 px-4 py-2.5 text-[13px] font-semibold text-brand-800">
+          <div className="mb-4 rounded-lg border border-ink-200 bg-ink-50 px-4 py-2.5 text-[13px] text-ink-700">
             Viewing the list through {tenant.name}&rsquo;s rubric.
           </div>
         )}
@@ -455,10 +454,10 @@ export default function Dashboard({
         {/*
           These were five equal stat cards, which is the template shape and
           also a lie about what they are — they are filters that happen to
-          carry a count. They now read as one strip of controls: label, figure,
-          and the condition each one applies.
+          carry a count. They are one strip now: figure, label, and the
+          condition each one applies, divided by hairlines rather than by gaps.
         */}
-        <section className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        <section className="panel mb-4 grid grid-cols-2 overflow-hidden sm:grid-cols-3 lg:grid-cols-5">
           <Stat
             label="All"
             value={stats.total}
@@ -502,7 +501,7 @@ export default function Dashboard({
         </section>
 
         {/* ══ Filters ════════════════════════════════════════ */}
-        <section className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-2 panel px-3 py-2">
+        <section className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-2 border-b border-ink-200 px-1 pb-3">
           <div className="relative">
             <svg
               className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-500"
@@ -521,10 +520,10 @@ export default function Dashboard({
               onChange={(e) => setQ(e.target.value)}
               placeholder="Tender or buying authority"
               aria-label="Search tenders"
-              className="h-8 w-56 rounded-lg border border-ink-200 pl-8 pr-9 text-[12px] transition placeholder:text-ink-500 hover:border-ink-300 focus:border-brand-500"
+              className="h-8 w-56 rounded-lg border border-ink-200 pl-8 pr-9 text-[12px] transition-colors placeholder:text-ink-500 hover:border-ink-300 focus:border-brand-500"
             />
             {!q && (
-              <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-ink-200 bg-ink-50 px-1 py-px font-medium text-ink-500 micro">
+              <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-ink-200 bg-ink-50 px-1 py-px text-ink-500 micro">
                 /
               </kbd>
             )}
@@ -548,7 +547,7 @@ export default function Dashboard({
           <Divider />
 
           {/* Grade chips reuse the labels already shown on the cards. */}
-          <span className="text-[12px] font-semibold text-ink-500">Grade</span>
+          <span className="text-[12px] text-ink-500">Grade</span>
           <div className="flex items-center gap-1">
             {[
               { v: 0, label: "Any" },
@@ -560,9 +559,9 @@ export default function Dashboard({
                 key={g.v}
                 onClick={() => setMinGrade(minGrade === g.v ? 0 : g.v)}
                 aria-pressed={minGrade === g.v}
-                className={`h-8 rounded-lg px-2.5 text-[12px] font-semibold transition ${
+                className={`h-8 rounded-lg px-2.5 text-[12px] transition-colors ${
                   minGrade === g.v
-                    ? "bg-brand-50 text-brand-700"
+                    ? "bg-ink-100 text-ink-900"
                     : "text-ink-500 hover:bg-ink-100"
                 }`}
               >
@@ -590,14 +589,14 @@ export default function Dashboard({
           {filtersOn && (
             <button
               onClick={resetFilters}
-              className="text-[12px] font-semibold text-ink-500 underline underline-offset-2 transition hover:text-ink-700"
+              className="text-[12px] text-ink-500 underline underline-offset-2 transition-colors hover:text-ink-700"
             >
               Clear
             </button>
           )}
 
           <span className="ml-auto flex items-center gap-3">
-            <span className="text-[12px] font-medium text-ink-500">
+            <span className="text-[12px] text-ink-500">
               {loading ? "Loading…" : `${sorted.length} shown`}
             </span>
             {/* The export is **this filtered list**, so it belongs next to the
@@ -605,7 +604,7 @@ export default function Dashboard({
             <a
               href={`/api/export?${query}`}
               title="Download exactly the list currently on screen"
-              className="text-[12px] font-semibold text-ink-500 underline underline-offset-2 transition hover:text-ink-900"
+              className="text-[12px] text-ink-500 underline underline-offset-2 transition-colors hover:text-ink-900"
             >
               Export to Excel
             </a>
@@ -703,11 +702,10 @@ export default function Dashboard({
                     list", and the gaps added more height than the content. */}
                 <div className="panel divide-y divide-ink-200 overflow-hidden">
                   <NoticeListHeader />
-                  {g.rows.map((r, i) => (
+                  {g.rows.map((r) => (
                     <NoticeCard
                       key={r.id}
                       row={r}
-                      index={i}
                       onPatch={patchReview}
                       siblings={(titleCounts.get(r.title) ?? 1) - 1}
                     />
@@ -727,27 +725,14 @@ export default function Dashboard({
 /* ══ Parts ══════════════════════════════════════════════════ */
 
 function GroupHeader({ label, count }: { label: string; count: number }) {
-  const tone =
-    label === "Strong recommend"
-      ? scoreTone(5)
-      : label === "Recommend"
-        ? scoreTone(4)
-        : label === "Worth reviewing"
-          ? scoreTone(3)
-          : label === "Not recommended"
-            ? scoreTone(1)
-            : scoreTone(null);
+  // The dot used to carry the grade colour. The label beside it already says
+  // the grade in words, so the dot was a second, dimmer copy of the heading —
+  // and five of them put the score ramp back into the chrome, which is the
+  // one place this system keeps clear.
   return (
-    <div className="mb-2.5 flex items-center gap-2.5">
-      <span
-        className="h-2 w-2 rounded-full"
-        style={{ background: tone.solid }}
-      />
-      <h2 className="text-[13px] font-medium text-ink-800">{label}</h2>
-      <span className="tnum rounded-md bg-ink-100 px-1.5 py-0.5 text-[12px] font-medium text-ink-500">
-        {count}
-      </span>
-      <span className="h-px flex-1 bg-ink-200" />
+    <div className="mb-2.5 flex items-baseline gap-2.5 px-1">
+      <h2 className="text-[16px] text-ink-900">{label}</h2>
+      <span className="tnum text-[12px] text-ink-500">{count}</span>
     </div>
   );
 }
@@ -782,22 +767,29 @@ function Stat({
       onClick={onClick}
       disabled={!clickable}
       aria-pressed={clickable ? active : undefined}
-      // Each figure is its own tile. A selected filter takes an accent
-      // hairline inside the tile, so the tile keeps its size.
+      // A cell in one strip, not a tile of its own. The selected filter takes
+      // a surface step; the accent is spent on the chart and the one primary
+      // action, not on five controls that are usually all visible at once.
+      // The pulled-in margins let the strip's own border carry the outer edge.
       data-inset-focus
       data-no-press
-      className={`panel flex min-w-0 flex-col px-5 py-4 text-left transition-[box-shadow,background-color] duration-150 ${
-        clickable ? "cursor-pointer hover:bg-ink-50" : "cursor-default"
-      } ${active && showActiveMark ? "shadow-[inset_0_0_0_1.5px_var(--color-brand-600),var(--shadow-panel)]" : ""}`}
+      className={`-ml-px -mt-px flex min-w-0 flex-col border-l border-t border-ink-200 px-4 py-3.5 text-left transition-colors duration-150 ${
+        clickable ? "cursor-pointer" : "cursor-default"
+      } ${
+        // The selected cell keeps its fill on hover. `hover:` after a flat
+        // background wins the cascade, so an active cell hovered its way back
+        // to a lighter step than its resting one.
+        active ? "bg-ink-100" : clickable ? "hover:bg-ink-50" : ""
+      }`}
     >
-      <span className="flex items-baseline gap-2 text-[13px] text-ink-600">
+      <span className="figure tnum text-[24px] leading-none text-ink-900">{value}</span>
+      <span className="mt-1.5 flex items-baseline gap-2 text-[13px] text-ink-900">
         {label}
         {active && showActiveMark && (
-          <span className="text-[12px] text-brand-700">showing</span>
+          <span className="text-[12px] text-ink-500">showing</span>
         )}
       </span>
-      <span className="figure tnum mt-2 text-[28px] leading-none text-ink-900">{value}</span>
-      <span className="mt-2 text-[12px] leading-tight text-ink-500">{hint ?? ""}</span>
+      <span className="mt-0.5 text-[12px] leading-tight text-ink-500">{hint ?? ""}</span>
     </button>
   );
 }
@@ -818,7 +810,7 @@ function SegmentedControl<T extends string>({
           key={o.value}
           onClick={() => onChange(o.value)}
           title={o.hint}
-          className={`rounded-md px-2.5 py-1 text-[12px] font-semibold transition ${
+          className={`rounded-md px-2.5 py-1 text-[12px] transition-colors ${
             value === o.value
               ? "bg-surface text-ink-900 shadow-[var(--shadow-raise)]"
               : "text-ink-500 hover:text-ink-700"
@@ -852,14 +844,14 @@ function Toggle({
       onClick={() => onChange(!checked)}
       aria-pressed={checked}
       title={title}
-      className={`flex h-8 items-center gap-1.5 rounded-lg px-2 text-[12px] font-semibold transition ${
-        checked ? "bg-brand-50 text-brand-700" : "text-ink-500 hover:bg-ink-100"
+      className={`flex h-8 items-center gap-1.5 rounded-lg px-2 text-[12px] transition-colors ${
+        checked ? "bg-ink-100 text-ink-900" : "text-ink-500 hover:bg-ink-100"
       }`}
     >
       <span
-        className={`grid h-3.5 w-3.5 place-items-center rounded-md border transition ${
+        className={`grid h-3.5 w-3.5 place-items-center rounded-md border transition-colors ${
           checked
-            ? "border-brand-600 bg-brand-600"
+            ? "border-ink-900 bg-ink-900"
             : "border-ink-300 bg-surface"
         }`}
       >
@@ -913,24 +905,24 @@ function Toast({
             color: "var(--color-s5-text)",
           }
         : {
-            borderColor: "var(--color-brand-200)",
-            background: "var(--color-brand-50)",
-            color: "var(--color-brand-700)",
+            borderColor: "var(--color-ink-200)",
+            background: "var(--color-ink-50)",
+            color: "var(--color-ink-700)",
           };
   return (
     <div
-      className="animate-reveal mb-4 flex items-start gap-2.5 rounded-2xl border px-4 py-2.5 text-[13px] font-semibold"
+      className="animate-reveal mb-4 flex items-start gap-2.5 rounded-2xl border px-4 py-2.5 text-[13px]"
       style={style}
     >
       {tone === "info" && (
-        <span className="mt-[3px] h-3 w-3 shrink-0 animate-spin rounded-full border-2 border-brand-200 border-t-brand-600" />
+        <span className="mt-[3px] h-3 w-3 shrink-0 animate-spin rounded-full border-2 border-ink-200 border-t-ink-600" />
       )}
       <span className="prose-body flex-1">{text}</span>
       {tone !== "info" && onClose && (
         <button
           onClick={onClose}
           aria-label="Dismiss"
-          className="shrink-0 rounded px-1.5 text-[14px] leading-none opacity-60 transition hover:opacity-100"
+          className="shrink-0 rounded px-1.5 text-[14px] leading-none opacity-60 transition-opacity hover:opacity-100"
         >
           ×
         </button>
@@ -965,13 +957,13 @@ function SyntheticBanner() {
   return (
     <div className="mb-5 px-1">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="rounded-md bg-ink-900 px-1.5 py-0.5 text-[12px] font-medium leading-none text-on-solid">
+        <span className="rounded-md bg-ink-900 px-1.5 py-0.5 text-[12px] leading-none text-on-solid">
           Demo
         </span>
         <p className="text-[13px] text-ink-700">{SYNTHETIC_NOTICE}</p>
         <button
           onClick={() => setOpen(!open)}
-          className="ml-auto text-[12px] font-medium text-brand-700 hover:underline"
+          className="ml-auto text-[12px] text-ink-700 underline underline-offset-2 hover:text-ink-900"
         >
           {open ? "Hide" : "What is real here?"}
         </button>
@@ -1049,7 +1041,7 @@ function EmptyState({
 
       {active.length > 0 ? (
         <>
-          <p className="text-[14px] font-medium text-ink-800">
+          <p className="text-[14px] text-ink-800">
             Nothing matches the current filters
           </p>
           <p className="mt-1 text-[13px] text-ink-500">
@@ -1060,7 +1052,7 @@ function EmptyState({
               <button
                 key={f.label}
                 onClick={f.clear}
-                className="flex items-center gap-1.5 rounded-lg border border-ink-200 bg-ink-50 px-2.5 py-1.5 text-[12px] font-semibold text-ink-600 transition hover:border-ink-300 hover:bg-surface"
+                className="flex items-center gap-1.5 rounded-lg border border-ink-200 bg-ink-50 px-2.5 py-1.5 text-[12px] text-ink-600 transition-colors hover:border-ink-300 hover:bg-surface"
               >
                 {f.label}
                 <span className="text-ink-500">×</span>
@@ -1069,14 +1061,14 @@ function EmptyState({
           </div>
           <button
             onClick={onReset}
-            className="mt-3.5 text-[13px] font-semibold text-brand-700 hover:underline"
+            className="mt-3.5 text-[13px] text-ink-700 underline underline-offset-2 hover:text-ink-900"
           >
             Clear all filters
           </button>
         </>
       ) : (
         <>
-          <p className="text-[14px] font-medium text-ink-800">
+          <p className="text-[14px] text-ink-800">
             Nothing screened yet
           </p>
           {/* The instruction has to match the situation — from another

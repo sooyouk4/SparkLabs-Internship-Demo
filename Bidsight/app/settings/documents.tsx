@@ -98,7 +98,7 @@ export default function DocumentSettings({
 
   return (
     <section className="pt-4">
-      <h2 className="px-1 text-base font-medium text-ink-900">{tenantName} — screening documents</h2>
+      <h2 className="px-1 text-base text-ink-900">{tenantName} — screening documents</h2>
       <p className="mt-1.5 max-w-2xl px-1 text-sm text-ink-500">
         These two documents are what screening reads. To change how tenders are scored, change them
         here — no code and no deploy.
@@ -208,7 +208,7 @@ function Doc({
     <div className="panel">
       <div className="flex flex-wrap items-start gap-x-4 gap-y-2 border-b border-ink-100 px-6 py-4">
         <div className="min-w-0 flex-1">
-          <div className="text-sm font-medium text-ink-900">{label}</div>
+          <div className="text-sm text-ink-900">{label}</div>
           <p
             className="mt-0.5 text-[13px]"
             style={warn ? { color: "var(--color-s3-text)" } : { color: "var(--color-ink-500)" }}
@@ -226,14 +226,14 @@ function Doc({
                 <button
                   onClick={onCancel}
                   disabled={busy}
-                  className="rounded-lg border border-ink-200 px-3 py-1.5 text-[13px] font-semibold text-ink-600 transition hover:bg-ink-50"
+                  className="rounded-lg border border-ink-200 px-3 py-1.5 text-[13px] text-ink-600 transition-colors hover:bg-ink-50"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={onSave}
                   disabled={busy || !dirty}
-                  className="rounded-lg bg-brand-600 px-3.5 py-1.5 text-[13px] font-semibold text-on-solid transition hover:bg-brand-700 disabled:bg-ink-300"
+                  className="rounded-lg bg-brand-600 px-3.5 py-1.5 text-[13px] text-on-solid transition-colors hover:bg-brand-700 disabled:bg-ink-300"
                 >
                   {busy ? "Saving…" : "Save"}
                 </button>
@@ -241,7 +241,7 @@ function Doc({
             ) : (
               <button
                 onClick={onEdit}
-                className="rounded-lg border border-ink-300 bg-surface px-3.5 py-1.5 text-[13px] font-semibold text-ink-700 transition hover:bg-ink-50"
+                className="rounded-lg border border-ink-300 bg-surface px-3.5 py-1.5 text-[13px] text-ink-700 transition-colors hover:bg-ink-50"
               >
                 Edit
               </button>
@@ -276,7 +276,7 @@ function Doc({
                   <button
                     key={n}
                     onClick={() => setOpen(n)}
-                    className={`whitespace-nowrap rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold transition lg:whitespace-normal ${
+                    className={`whitespace-nowrap rounded-lg px-2.5 py-2 text-left text-[13px] transition-colors lg:whitespace-normal ${
                       n === open
                         ? "bg-brand-50 text-brand-700"
                         : "text-ink-500 hover:bg-ink-50 hover:text-ink-700"
@@ -290,7 +290,7 @@ function Doc({
           )}
           <div className="min-w-0 flex-1 px-6 py-4">
             {sections.length > 1 && (
-              <div className="mb-3 text-[14px] font-semibold text-ink-900">{current.title}</div>
+              <div className="mb-3 text-[14px] text-ink-900">{current.title}</div>
             )}
             <Markdown text={sections.length > 1 ? current.body : value} />
           </div>

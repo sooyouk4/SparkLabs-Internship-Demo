@@ -18,7 +18,7 @@ export default function PageHeader({
   return (
     <header className="flex flex-wrap items-end gap-x-6 gap-y-3 px-6 pb-2 pt-8">
       <div className="min-w-0">
-        <h1 className="text-[28px] font-semibold leading-tight text-ink-900">{title}</h1>
+        <h1 className="text-[24px] leading-tight text-ink-900">{title}</h1>
         {subtitle && <p className="mt-1 text-[14px] text-ink-500">{subtitle}</p>}
       </div>
       {right && <div className="ml-auto flex flex-wrap items-center gap-2">{right}</div>}
@@ -36,7 +36,7 @@ export function BackToDashboard() {
     <div className="pt-2 text-center">
       <Link
         href="/"
-        className="inline-block rounded-lg border border-ink-200 bg-surface px-4 py-2 text-[12px] font-semibold text-ink-600 transition hover:border-ink-300 hover:bg-ink-50 hover:text-ink-900"
+        className="inline-block rounded-lg border border-ink-200 bg-surface px-4 py-2 text-[12px] text-ink-600 transition-colors hover:border-ink-300 hover:bg-ink-50 hover:text-ink-900"
       >
         ← Back to the tender list
       </Link>

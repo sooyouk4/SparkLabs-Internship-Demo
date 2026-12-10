@@ -213,7 +213,7 @@ export default function OnboardingWizard({
   return (
     <div className="mx-auto max-w-3xl px-6 py-12">
       <header className="mb-8">
-        <h1 className="text-2xl font-medium text-ink-900">Set up {tenant.name}</h1>
+        <h1 className="text-2xl text-ink-900">Set up {tenant.name}</h1>
         <p className="mt-1.5 text-sm text-ink-500">
           Define what a tender worth bidding on looks like. Four steps.
         </p>
@@ -223,7 +223,7 @@ export default function OnboardingWizard({
         {STEPS.map((label, i) => (
           <li
             key={label}
-            className={`flex-1 rounded-lg border px-3 py-2 text-xs font-semibold ${
+            className={`flex-1 rounded-lg border px-3 py-2 text-xs ${
               i === step
                 ? "border-brand-500 bg-brand-50 text-brand-700"
                 : i < step
@@ -301,7 +301,7 @@ export default function OnboardingWizard({
               {presets.map((p) => (
                 <label
                   key={p.id}
-                  className={`flex cursor-pointer gap-3 rounded-lg border p-3 transition ${
+                  className={`flex cursor-pointer gap-3 rounded-lg border p-3 transition-colors ${
                     preset === p.id ? "border-brand-500 bg-brand-50" : "border-ink-200 hover:border-ink-300"
                   }`}
                 >
@@ -313,7 +313,7 @@ export default function OnboardingWizard({
                     className="mt-0.5"
                   />
                   <span>
-                    <span className="block text-sm font-semibold text-ink-800">{p.label}</span>
+                    <span className="block text-sm text-ink-800">{p.label}</span>
                     <span className="block text-xs text-ink-500">{p.hint}</span>
                     <span className="mt-1 block text-[12px] text-ink-500">
                       Keywords: {p.keywords.join(" · ")}
@@ -328,7 +328,7 @@ export default function OnboardingWizard({
             onClick={saveStep1}
             disabled={!name.trim() || !!busy}
             title="Save and continue to scoring"
-            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-on-solid disabled:bg-ink-300"
+            className="rounded-lg bg-brand-600 px-4 py-2 text-sm text-on-solid disabled:bg-ink-300"
           >
             {busy ?? "Next — scoring"}
           </button>
@@ -339,7 +339,7 @@ export default function OnboardingWizard({
       {step === 1 && (
         <section className="space-y-6">
           <div className="rounded-lg border border-ink-200 bg-ink-50 p-4 text-sm text-ink-600">
-            <p className="font-semibold text-ink-800">What this step sets</p>
+            <p className="text-ink-800">What this step sets</p>
             <p className="mt-1.5">
               Tenders are scored on <b>six criteria × 5 points = 30</b>. Only the{" "}
               <b>three measured numerically</b> are set here — say what a 5 and a 1 look like and
@@ -360,11 +360,11 @@ export default function OnboardingWizard({
             ] as const
           ).map(([key, label, hint, phBest, phWorst]) => (
             <div key={key}>
-              <p className="text-sm font-semibold text-ink-800">{label}</p>
+              <p className="text-sm text-ink-800">{label}</p>
               <p className="mb-2 text-xs text-ink-500">{hint}</p>
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-ink-600">
+                  <span className="mb-1 block text-xs text-ink-600">
                     5 — ideal
                   </span>
                   <input
@@ -375,7 +375,7 @@ export default function OnboardingWizard({
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-ink-600">
+                  <span className="mb-1 block text-xs text-ink-600">
                     1 — unworkable
                   </span>
                   <input
@@ -418,14 +418,14 @@ export default function OnboardingWizard({
               onClick={saveScoring}
               disabled={!!busy}
               title="Build the scoring tables from the ends you gave"
-              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-on-solid disabled:bg-ink-300"
+              className="rounded-lg bg-brand-600 px-4 py-2 text-sm text-on-solid disabled:bg-ink-300"
             >
               {busy ?? "Next — track record"}
             </button>
             <button
               onClick={() => setStep(0)}
               disabled={!!busy}
-              className="rounded-lg border border-ink-200 px-4 py-2 text-sm font-semibold text-ink-500"
+              className="rounded-lg border border-ink-200 px-4 py-2 text-sm text-ink-500"
             >
               Back
             </button>
@@ -436,7 +436,7 @@ export default function OnboardingWizard({
       {step === 2 && (
         <section className="space-y-6">
           <div className="rounded-lg border border-ink-200 bg-ink-50 p-4 text-sm text-ink-600">
-            <p className="font-semibold text-ink-800">Why the track record matters</p>
+            <p className="text-ink-800">Why the track record matters</p>
             <p className="mt-1.5">
               Five of the thirty points are <b>relevant track record</b>. Without evidence of
               &ldquo;have we done work like this&rdquo;, those five points are{" "}
@@ -451,10 +451,10 @@ export default function OnboardingWizard({
 
           <div className="rounded-lg border border-ink-200 p-4">
             <div className="flex flex-wrap items-center gap-3">
-              <p className="text-sm font-semibold text-ink-800">Which columns change the score</p>
+              <p className="text-sm text-ink-800">Which columns change the score</p>
               <a
                 href="/api/onboarding?action=sample"
-                className="ml-auto rounded-lg border border-ink-200 bg-surface px-3 py-1.5 text-xs font-semibold text-ink-700 transition hover:border-ink-300 hover:bg-ink-50"
+                className="ml-auto rounded-lg border border-ink-200 bg-surface px-3 py-1.5 text-xs text-ink-700 transition-colors hover:border-ink-300 hover:bg-ink-50"
                 title="Download a blank spreadsheet with these columns"
               >
                 ↓ Blank template (.xlsx)
@@ -468,15 +468,15 @@ export default function OnboardingWizard({
               <table className="w-full min-w-[520px] text-left text-xs">
                 <thead className="text-ink-500">
                   <tr>
-                    <th className="pb-1.5 pr-3 font-semibold">Column</th>
-                    <th className="pb-1.5 pr-3 font-semibold">Weight</th>
-                    <th className="pb-1.5 font-semibold">Why</th>
+                    <th className="pb-1.5 pr-3">Column</th>
+                    <th className="pb-1.5 pr-3">Weight</th>
+                    <th className="pb-1.5">Why</th>
                   </tr>
                 </thead>
                 <tbody>
                   {TRACK_COLUMNS.map((c) => (
                     <tr key={c.col} className="border-t border-ink-100 align-top">
-                      <td className="whitespace-nowrap py-2 pr-3 font-semibold text-ink-800">
+                      <td className="whitespace-nowrap py-2 pr-3 text-ink-800">
                         {c.col}
                       </td>
                       <td className="whitespace-nowrap py-2 pr-3 text-ink-500">{c.weight}</td>
@@ -499,7 +499,7 @@ export default function OnboardingWizard({
               type="file"
               accept=".xlsx,.xlsm,.csv,.tsv,.txt,.md"
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              className="block w-full text-sm text-ink-600 file:mr-3 file:rounded-lg file:border-0 file:bg-ink-100 file:px-3 file:py-2 file:text-sm file:font-semibold"
+              className="block w-full text-sm text-ink-600 file:mr-3 file:rounded-lg file:border-0 file:bg-ink-100 file:px-3 file:py-2 file:text-sm file:"
             />
           </Field>
 
@@ -527,14 +527,14 @@ export default function OnboardingWizard({
               onClick={generateProfile}
               disabled={(!file && !pasted.trim()) || !!busy}
               title="Read what you uploaded and assemble a profile you can then edit"
-              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-on-solid disabled:bg-ink-300"
+              className="rounded-lg bg-brand-600 px-4 py-2 text-sm text-on-solid disabled:bg-ink-300"
             >
               {busy ?? "Build the profile"}
             </button>
             <button
               onClick={() => setStep(3)}
               disabled={!!busy}
-              className="rounded-lg border border-ink-200 px-4 py-2 text-sm font-semibold text-ink-500"
+              className="rounded-lg border border-ink-200 px-4 py-2 text-sm text-ink-500"
               title="The track-record criterion will be excluded from scoring"
             >
               Skip for now
@@ -576,7 +576,7 @@ export default function OnboardingWizard({
               onClick={complete}
               disabled={!!busy}
               title="Save and open the tender list. Tenders will be screened against this"
-              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-on-solid disabled:bg-ink-300"
+              className="rounded-lg bg-brand-600 px-4 py-2 text-sm text-on-solid disabled:bg-ink-300"
             >
               {busy ?? "Finish setup"}
             </button>
@@ -584,7 +584,7 @@ export default function OnboardingWizard({
               onClick={() => setStep(2)}
               disabled={!!busy}
               title="Back to the track record step. Nothing you have written is lost"
-              className="rounded-lg border border-ink-200 px-4 py-2 text-sm font-semibold text-ink-500"
+              className="rounded-lg border border-ink-200 px-4 py-2 text-sm text-ink-500"
             >
               Back
             </button>
@@ -607,7 +607,7 @@ function Field({
 }) {
   return (
     <div>
-      <label className="mb-1.5 flex items-center gap-1 text-sm font-semibold text-ink-800">
+      <label className="mb-1.5 flex items-center gap-1 text-sm text-ink-800">
         {label}
       </label>
       {hint && <p className="mb-2 text-xs text-ink-500">{hint}</p>}

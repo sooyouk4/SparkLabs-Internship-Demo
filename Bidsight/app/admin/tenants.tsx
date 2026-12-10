@@ -148,7 +148,7 @@ export default function TenantAdmin({
         <div role={flash?.tone === "error" ? "alert" : "status"} aria-live="polite">
         {flash && (
           <p
-            className="rounded-2xl border px-6 py-3 text-[13px] font-semibold"
+            className="rounded-2xl border px-6 py-3 text-[13px]"
             style={
               flash.tone === "ok"
                 ? {
@@ -181,7 +181,7 @@ export default function TenantAdmin({
 
         {/* ── One at a time ── */}
         <section className={band}>
-          <h2 className="mb-3 flex items-center gap-1.5 text-[13px] font-medium text-ink-900">
+          <h2 className="mb-3 flex items-center gap-1.5 text-[13px] text-ink-900">
             Add a company
             <Help
               wide
@@ -193,7 +193,7 @@ export default function TenantAdmin({
           </h2>
           <div className="flex flex-wrap items-end gap-3">
             <label className="min-w-[200px] flex-1">
-              <span className="mb-1 block text-[12px] font-medium text-ink-500">
+              <span className="mb-1 block text-[12px] text-ink-500">
                 Company name
               </span>
               <input
@@ -201,11 +201,11 @@ export default function TenantAdmin({
                 onChange={(e) => setName(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && addOne()}
                 placeholder="e.g. Harlowe Systems"
-                className="w-full rounded-lg border border-ink-200 px-2.5 py-2 text-[13px] transition placeholder:text-ink-500 hover:border-ink-300 focus:border-brand-500"
+                className="w-full rounded-lg border border-ink-200 px-2.5 py-2 text-[13px] transition-colors placeholder:text-ink-500 hover:border-ink-300 focus:border-brand-500"
               />
             </label>
             <label className="min-w-[160px]">
-              <span className="mb-1 block text-[12px] font-medium text-ink-500">
+              <span className="mb-1 block text-[12px] text-ink-500">
                 Id (optional)
               </span>
               <input
@@ -213,11 +213,11 @@ export default function TenantAdmin({
                 onChange={(e) => setId(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && addOne()}
                 placeholder="derived from the name"
-                className="w-full rounded-lg border border-ink-200 px-2.5 py-2 text-[13px] transition placeholder:text-ink-500 hover:border-ink-300 focus:border-brand-500"
+                className="w-full rounded-lg border border-ink-200 px-2.5 py-2 text-[13px] transition-colors placeholder:text-ink-500 hover:border-ink-300 focus:border-brand-500"
               />
             </label>
             <label className="min-w-[240px]">
-              <span className="mb-1 block text-[12px] font-medium text-ink-500">
+              <span className="mb-1 block text-[12px] text-ink-500">
                 Sector
               </span>
               <Select
@@ -230,7 +230,7 @@ export default function TenantAdmin({
             <button
               onClick={addOne}
               disabled={busy || !name.trim()}
-              className="rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-on-solid transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-ink-300"
+              className="rounded-lg bg-brand-600 px-4 py-2 text-xs text-on-solid transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-ink-300"
             >
               {busy ? "Saving…" : "Add"}
             </button>
@@ -240,7 +240,7 @@ export default function TenantAdmin({
         {/* ── Paste a list ── */}
         <section className={band}>
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className="flex items-center gap-1.5 text-[13px] font-medium text-ink-900">
+            <h2 className="flex items-center gap-1.5 text-[13px] text-ink-900">
               Import a list
               <Help
                 wide
@@ -253,7 +253,7 @@ export default function TenantAdmin({
             </h2>
             <button
               onClick={() => setBulkOpen(!bulkOpen)}
-              className="ml-auto text-[12px] font-medium text-brand-700 hover:underline"
+              className="ml-auto text-[12px] text-brand-700 hover:underline"
             >
               {bulkOpen ? "Hide" : "Show"}
             </button>
@@ -271,7 +271,7 @@ export default function TenantAdmin({
               <button
                 onClick={addMany}
                 disabled={busy || !bulk.trim()}
-                className="mt-2 rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-on-solid transition hover:bg-brand-700 disabled:bg-ink-300"
+                className="mt-2 rounded-lg bg-brand-600 px-4 py-2 text-xs text-on-solid transition-colors hover:bg-brand-700 disabled:bg-ink-300"
               >
                 {busy ? "Importing…" : "Import"}
               </button>
@@ -281,20 +281,20 @@ export default function TenantAdmin({
 
         {/* ── The register ── */}
         <section>
-          <h2 className="px-1 text-[13px] font-medium text-ink-900">
-            Registered <span className="tnum font-medium text-ink-500">{tenants.length}</span>
+          <h2 className="px-1 text-[13px] text-ink-900">
+            Registered <span className="tnum text-ink-500">{tenants.length}</span>
           </h2>
           <ul className="mt-2.5 divide-y divide-ink-100 panel">
             {tenants.map((t) => (
               <li key={t.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-6 py-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[14px] font-medium text-ink-900">{t.name}</span>
+                    <span className="text-[14px] text-ink-900">{t.name}</span>
                     <span className="rounded bg-ink-100 px-1.5 py-0.5 text-[12px] text-ink-500">
                       {t.id}
                     </span>
                     <span
-                      className="rounded-md px-1.5 py-0.5 text-[12px] font-medium"
+                      className="rounded-md px-1.5 py-0.5 text-[12px]"
                       style={
                         t.status === "active"
                           ? { background: "var(--color-s5-tint)", color: "var(--color-s5-text)" }
@@ -337,14 +337,14 @@ export default function TenantAdmin({
                     window.location.href = "/";
                   }}
                   title="Open the tender list through this company's rubric"
-                  className="rounded-lg border border-ink-200 px-2.5 py-1.5 text-[12px] font-semibold text-ink-600 transition hover:border-ink-300 hover:bg-ink-50 hover:text-ink-900"
+                  className="rounded-lg border border-ink-200 px-2.5 py-1.5 text-[12px] text-ink-600 transition-colors hover:border-ink-300 hover:bg-ink-50 hover:text-ink-900"
                 >
                   View as
                 </button>
                 <button
                   onClick={() => remove(t)}
                   disabled={busy}
-                  className="rounded-lg border border-ink-200 px-2.5 py-1.5 text-[12px] font-semibold text-ink-500 transition hover:border-[var(--color-danger)] hover:bg-[var(--color-danger-tint)] hover:text-[var(--color-danger-text)] disabled:opacity-50"
+                  className="rounded-lg border border-ink-200 px-2.5 py-1.5 text-[12px] text-ink-500 transition-colors hover:border-[var(--color-danger)] hover:bg-[var(--color-danger-tint)] hover:text-[var(--color-danger-text)] disabled:opacity-50"
                 >
                   Delete
                 </button>

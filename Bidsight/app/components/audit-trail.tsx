@@ -35,7 +35,7 @@ export default function AuditTrail({ noticeId }: { noticeId: string }) {
       <button
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="mb-2 flex items-center gap-1.5 text-[12px] font-medium text-ink-500 transition hover:text-ink-700"
+        className="mb-2 flex items-center gap-1.5 text-[12px] text-ink-500 transition-colors hover:text-ink-700"
       >
         History
         <Chevron up={open} className="h-4 w-4" />
@@ -60,7 +60,7 @@ export default function AuditTrail({ noticeId }: { noticeId: string }) {
                     })}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[13px] font-semibold text-ink-800">
+                    <span className="block text-[13px] text-ink-800">
                       {r.action}
                       <span className="ml-1.5 font-normal text-ink-500">{r.actor}</span>
                     </span>

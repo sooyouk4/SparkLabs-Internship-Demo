@@ -17,6 +17,7 @@ import {
   tenderName,
 } from "./ui";
 import { NoticeDetail, type ReviewPatch } from "./notice-card";
+import { useExit } from "./use-exit";
 
 type SortDir = "asc" | "desc";
 type SortState = { key: string; dir: SortDir };
@@ -116,6 +117,7 @@ type ColId =
   | "review_due"
   | "closes_at"
   | "institution"
+  | "reference"
   | "budget"
   | "criteria"
   | "status"
@@ -125,6 +127,7 @@ const OPTIONAL_COLS: { id: ColId; label: string }[] = [
   { id: "review_due", label: "Review by" },
   { id: "closes_at", label: "Closes" },
   { id: "institution", label: "Buying authority" },
+  { id: "reference", label: "Notice reference" },
   { id: "budget", label: "Value" },
   { id: "criteria", label: "Per-criterion scores" },
   { id: "status", label: "Decision" },
@@ -218,7 +221,7 @@ function Th({
 
   return (
     <th
-      className={`px-3 py-2.5 font-semibold ${className}`}
+      className={`px-3 py-2.5 ${className}`}
       aria-sort={
         active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"
       }
@@ -236,7 +239,7 @@ function Th({
               onClick={() => onSortDir(sortKey, "asc")}
               aria-label={`Sort ${sortKey} ascending`}
               title="Smallest first"
-              className={`transition ${
+              className={`transition-colors ${
                 active && sort.dir === "asc"
                   ? "text-brand-600"
                   : "text-ink-400 hover:text-ink-600"
@@ -249,7 +252,7 @@ function Th({
               onClick={() => onSortDir(sortKey, "desc")}
               aria-label={`Sort ${sortKey} descending`}
               title="Largest first"
-              className={`transition ${
+              className={`transition-colors ${
                 active && sort.dir === "desc"
                   ? "text-brand-600"
                   : "text-ink-400 hover:text-ink-600"
@@ -264,7 +267,7 @@ function Th({
           type="button"
           onClick={() => onSort(sortKey)}
           title={`Sort ${active ? (sort.dir === "asc" ? "descending" : "ascending") : ""}`}
-          className={`group flex w-full items-center gap-1 ${justify} transition ${
+          className={`group flex w-full items-center gap-1 ${justify} transition-colors ${
             active ? "text-ink-900" : "text-ink-500 hover:text-ink-700"
           }`}
         >
@@ -374,6 +377,7 @@ export default function TableView({
       show("review_due"),
       show("closes_at"),
       show("institution"),
+      show("reference"),
       show("budget"),
     ].filter(Boolean).length;
   const g2 = (show("criteria") ? AXES.length : 0) + 1;
@@ -394,6 +398,7 @@ export default function TableView({
     56 +
     150 * (show("institution") ? 1 : 0) +
     300 +
+    128 * (show("reference") ? 1 : 0) +
     92 * (show("budget") ? 1 : 0) +
     (show("criteria") ? CRITERION_W * AXES.length : 0) +
     84 +
@@ -430,6 +435,7 @@ export default function TableView({
             <col style={{ width: 56 }} />
             {show("institution") && <col style={{ width: 150 }} />}
             <col style={{ width: 300 }} />
+            {show("reference") && <col style={{ width: 128 }} />}
             {show("budget") && <col style={{ width: 92 }} />}
             {show("criteria") &&
               AXES.map((a) => <col key={a.key} style={{ width: CRITERION_W }} />)}
@@ -439,7 +445,7 @@ export default function TableView({
             <col style={{ width: 76 }} />
           </colgroup>
           <thead>
-            <tr className="border-b border-ink-200 bg-ink-50 text-[12px] font-medium text-ink-500">
+            <tr className="border-b border-ink-200 bg-ink-50 text-[12px] text-ink-500">
               <th colSpan={g1} className="whitespace-nowrap px-3 py-2 text-left">
                 Tender details
               </th>
@@ -450,7 +456,7 @@ export default function TableView({
                 Review
               </th>
             </tr>
-            <tr className="border-b border-ink-200 text-[12px] font-semibold">
+            <tr className="border-b border-ink-200 text-[12px]">
               {show("review_due") && (
                 <Th
                   sortKey="review_due"
@@ -498,6 +504,14 @@ export default function TableView({
               >
                 Tender
               </Th>
+              {show("reference") && (
+                // Not sortable: a reference has no order anyone wants, and a
+                // header that sorted by title instead would be a lie about
+                // what clicking it does.
+                <th className="px-3 py-2.5 text-ink-500" aria-sort="none">
+                  <span className="whitespace-nowrap">Reference</span>
+                </th>
+              )}
               {show("budget") && (
                 <Th
                   sortKey="budget"
@@ -556,7 +570,7 @@ export default function TableView({
                 </Th>
               )}
               <th
-                className={`px-3 py-2.5 text-center font-semibold text-ink-500 ${
+                className={`px-3 py-2.5 text-center text-ink-500 ${
                   edge3Detail ? EDGE_TH : ""
                 }`}
               >
@@ -571,7 +585,7 @@ export default function TableView({
               return [
                 <tr
                   key={r.id}
-                  className={`border-b border-ink-100 transition hover:bg-ink-50 ${
+                  className={`border-b border-ink-100 transition-colors hover:bg-ink-50 ${
                     r.status === "skip" ? "opacity-50" : ""
                   } ${open ? "bg-ink-50" : ""}`}
                 >
@@ -581,7 +595,7 @@ export default function TableView({
                     </td>
                   )}
                   {show("closes_at") && (
-                    <td className="whitespace-nowrap px-3 py-2.5 font-medium text-ink-700">
+                    <td className="whitespace-nowrap px-3 py-2.5 text-ink-700">
                       {fmtDateFull(r.closes_at)}
                     </td>
                   )}
@@ -598,14 +612,14 @@ export default function TableView({
                       href={r.detail_url ?? "#"}
                       target="_blank"
                       rel="noreferrer"
-                      className="line-clamp-2 font-medium text-ink-900 decoration-ink-300 underline-offset-[3px] hover:underline"
+                      className="line-clamp-2 text-ink-900 decoration-ink-300 underline-offset-[3px] hover:underline"
                       title={tenderName(r.title)}
                     >
                       {tenderName(r.title)}
                     </a>
                     {r.needs_review && (
                       <span
-                        className="ml-1.5 rounded px-1 py-0.5 text-[12px] font-medium"
+                        className="ml-1.5 rounded px-1 py-0.5 text-[12px]"
                         style={{
                           background: "var(--color-s3-tint)",
                           color: "var(--color-s3-text)",
@@ -623,8 +637,13 @@ export default function TableView({
                       </div>
                     )}
                   </td>
+                  {show("reference") && (
+                    <td className="tnum whitespace-nowrap px-3 py-2.5 align-top text-ink-500">
+                      {r.id}
+                    </td>
+                  )}
                   {show("budget") && (
-                    <td className="tnum whitespace-nowrap px-3 py-2.5 text-right align-top font-medium text-ink-800">
+                    <td className="tnum whitespace-nowrap px-3 py-2.5 text-right align-top text-ink-800">
                       {fmtMoney(
                         r.budget_estimate ??
                           r.budget_amount ??
@@ -694,7 +713,7 @@ export default function TableView({
                       type="button"
                       onClick={() => setOpenId(open ? null : r.id)}
                       aria-expanded={open}
-                      className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[12px] font-semibold transition ${
+                      className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[12px] transition-colors ${
                         open
                           ? "bg-ink-900 text-on-solid hover:bg-ink-700"
                           : "border border-ink-200 text-ink-600 hover:border-ink-300 hover:bg-ink-100 hover:text-ink-900"
@@ -747,6 +766,8 @@ function ColumnPicker({
   onReset: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  // 100ms is the `depart` duration `.animate-emerge` uses on the way out.
+  const menu = useExit(open, 100);
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -772,7 +793,7 @@ function ColumnPicker({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex items-center gap-1.5 rounded-lg border border-ink-200 bg-surface px-3 py-1.5 text-[12px] font-medium text-ink-600 transition hover:border-ink-300 hover:text-ink-900"
+        className="flex items-center gap-1.5 rounded-lg border border-ink-200 bg-surface px-3 py-1.5 text-[12px] text-ink-600 transition-colors hover:border-ink-300 hover:text-ink-900"
       >
         Columns
         {/* Counts what the control acts on. It cannot say "13 shown", because
@@ -782,12 +803,15 @@ function ColumnPicker({
         <Chevron up={open} className="h-4 w-4 text-ink-500" />
       </button>
 
-      {open && (
-        <div className="animate-reveal absolute right-0 z-30 mt-1 w-60 panel p-2 shadow-[var(--shadow-pop)]">
+      {menu.render && (
+        <div
+          data-state={menu.state}
+          className="animate-emerge absolute right-0 z-30 mt-1 w-60 origin-top-right panel p-2 shadow-[var(--shadow-pop)]"
+        >
           {OPTIONAL_COLS.map((c) => (
             <label
               key={c.id}
-              className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] text-ink-700 transition hover:bg-ink-50"
+              className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] text-ink-700 transition-colors hover:bg-ink-50"
             >
               <input
                 type="checkbox"
@@ -803,7 +827,7 @@ function ColumnPicker({
               type="button"
               onClick={onReset}
               disabled={hidden.size === 0}
-              className="w-full rounded-lg px-2 py-1.5 text-left text-[13px] text-ink-500 transition hover:bg-ink-50 hover:text-ink-900 disabled:cursor-not-allowed disabled:text-ink-300 disabled:hover:bg-transparent"
+              className="w-full rounded-lg px-2 py-1.5 text-left text-[13px] text-ink-500 transition-colors hover:bg-ink-50 hover:text-ink-900 disabled:cursor-not-allowed disabled:text-ink-300 disabled:hover:bg-transparent"
             >
               Show all
             </button>

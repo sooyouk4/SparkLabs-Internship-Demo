@@ -39,7 +39,7 @@ export default function RootLayout({
         {/* First stop for a keyboard, ahead of the header's controls. */}
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-lg focus:bg-ink-900 focus:px-4 focus:py-2 focus:text-[13px] focus:font-medium focus:text-on-solid"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-lg focus:bg-ink-900 focus:px-4 focus:py-2 focus:text-[13px] focus:focus:text-on-solid"
         >
           Skip to content
         </a>

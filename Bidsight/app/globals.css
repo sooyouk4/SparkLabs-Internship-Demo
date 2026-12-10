@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+/*
+ * Keep the fixtures out of the class scanner.
+ *
+ * Tailwind looks for class names in every source file by pulling out anything
+ * shaped like one, and it cannot tell markup from prose. `lib/demo-data`
+ * holds tender descriptions, one of which reads "energy transition demo day"
+ * — so `.transition` and `.table` were emitted into the stylesheet with
+ * nothing in the app using them. These files are data: they contain no
+ * `className` anywhere, so excluding them can only remove dead rules.
+ */
+@source not "../lib/demo-data";
+
 /* ══════════════════════════════════════════════════════════════════════
    Type
 
@@ -86,6 +98,20 @@
    background, and `ink-400` was being used as readable text at 2.3:1.
    ══════════════════════════════════════════════════════════════════════ */
 @theme {
+  /* One curve for everything that moves, utilities included. The handoff
+     standard is cubic-bezier(.23,1,.32,1); an earlier value here was
+     .22,1,.36,1 — the same intent, a different number, which is how a project
+     ends up with three curves. */
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Every `transition-*` utility resolves its curve and duration from these.
+     Without them Tailwind supplies cubic-bezier(.4, 0, .2, 1), so the 64
+     elements that animate through a utility moved on a different curve from
+     the ones that animate through `--ease` — two curves in the built
+     stylesheet while the comment below claimed one. */
+  --default-transition-timing-function: var(--ease);
+  --default-transition-duration: 150ms;
+
   --font-sans:
     "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
     "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -162,7 +188,7 @@
      interface has to exist in two themes. A card surface is a role, not a
      colour: one step above the page, whichever way round the page is. */
   --color-surface: #ffffff;
-  --color-page: #eef0f4;
+  --color-page: #ffffff;
 
   /* The mark. Fixed in both themes — a logo that inverts is a different logo,
      and in dark the ink tile became a white square. */
@@ -180,11 +206,11 @@
     0 1px 2px rgba(18, 22, 29, 0.04), 0 8px 24px -8px rgba(18, 22, 29, 0.12);
   --shadow-pop: 0 8px 30px rgba(18, 22, 29, 0.12);
   --shadow-overlay: 0 8px 30px rgba(18, 22, 29, 0.28);
-  /* Panels: soft depth on light, a hairline on dark. */
-  --shadow-panel: 0 1px 2px rgba(17, 24, 39, 0.04), 0 6px 20px -8px rgba(17, 24, 39, 0.08);
-  --color-panel-edge: transparent;
+  --color-panel-edge: var(--color-ink-200);
 
-  --radius-card: 16px;
+  /* Small and fixed. A 16px corner on a 44px-tall strip cell pushes the
+     content away from its own box. Controls take 6px, panels 8px. */
+  --radius-card: 8px;
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -212,11 +238,10 @@
     --color-ink-800: #e3e8ee;
     --color-ink-900: #f3f6f9;
 
-    --color-surface: #161920;
-    --color-page: #0c0e13;
+    --color-surface: #101319;
+    --color-page: #101319;
     --color-on-solid: #0c0e13;
     --color-panel-edge: #252a33;
-    --shadow-panel: none;
 
     /* 600 is the accent on a dark surface and has to carry it; 700 is the
        accent used as text, so it is lighter still. */
@@ -300,31 +325,46 @@ body {
 }
 
 /* ── Headings ──────────────────────────────────────────────
-   600, the heaviest weight in the app. Tracking tightens only at 20px and
-   up — small text never gets negative tracking. */
+   One weight, 400, everywhere in the app — there is no bold heading and no
+   bold figure. Hierarchy comes from size and from the ink step, which is why
+   the ramp has six usable text colours rather than two.
+
+   The reason is that weight is the least precise of the three. Two sizes
+   differ by a measurable ratio and two ink steps by a measurable contrast,
+   but "semibold" against "medium" is a difference a reader feels without
+   being able to rank, so it stops carrying order once a screen has more than
+   about four levels. This one had both weights on 193 elements.
+
+   Tracking tightens only at 20px and up — small text never gets negative
+   tracking. */
 h1,
 h2,
 h3,
-.display {
-  font-weight: 600;
+.display,
+.figure,
+b,
+strong {
+  font-weight: 400;
   letter-spacing: 0;
 }
-.figure {
-  font-weight: 600;
-}
 .text-\[20px\],
-.text-\[28px\],
+.text-\[24px\],
 .text-\[34px\] {
   letter-spacing: -0.02em;
 }
 
-/* One panel style everywhere: 16px radius, soft depth on light, a hairline
-   on dark. */
+/*
+ * One panel style everywhere: an 8px corner, a hairline, and no shadow in
+ * either theme.
+ *
+ * Grouping is the hairline and the surface step. A shadow on every panel is
+ * depth applied seven times on one screen, which stops reading as hierarchy
+ * and starts reading as texture.
+ */
 .panel {
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-panel-edge);
   background: var(--color-surface);
-  box-shadow: var(--shadow-panel);
 }
 
 /* Body prose. Rationale paragraphs are read, not scanned, so the leading is
@@ -357,14 +397,6 @@ th button:focus-visible {
 }
 
 /* ── Motion ───────────────────────────────────────────────── */
-
-/* One curve for everything that moves. */
-:root {
-  /* One curve. The handoff standard is cubic-bezier(.23,1,.32,1); the value
-     here was .22,1,.36,1 — the same intent, a different number, which is how
-     a project ends up with three curves. */
-  --ease: cubic-bezier(0.23, 1, 0.32, 1);
-}
 
 /* ── Press ────────────────────────────────────────────────
    Buttons confirm a press by shrinking. Rows do not: a full-width row that
@@ -412,22 +444,82 @@ button:not(:disabled) {
     transform: none;
   }
 }
-.animate-reveal {
-  animation: reveal 0.18s var(--ease);
+.animate-reveal[data-state="in"],
+.animate-reveal:not([data-state]) {
+  animation: reveal 180ms var(--ease);
 }
 
-@keyframes rise {
+/*
+ * Rows arriving.
+ *
+ * This was a 320ms slide from 8px below, staggered 28ms per row. Filtering
+ * unmounts and remounts the rows that survive the filter, so every click on
+ * a filter chip replayed the whole entrance — measured: filtering 6 rows
+ * down to 3 restarted the animation on all 3. In a work queue that happens
+ * tens of times a day, and an entrance the reader has to sit through is the
+ * interface arguing with the filter they just asked for.
+ *
+ * What is left is the part that has a reason: content appearing with no
+ * transition at all reads as a glitch. Opacity only, no movement, no
+ * stagger, and short enough that it never delays reading.
+ */
+@keyframes arrive {
   from {
     opacity: 0;
-    transform: translateY(8px);
+  }
+}
+.animate-rise {
+  animation: arrive 140ms var(--ease) both;
+}
+
+/*
+ * Tooltips and popovers grow from the thing that opened them.
+ *
+ * `.animate-reveal` slides down from 6px above, which is right for a block
+ * that expands in place and wrong for anything anchored to a trigger: a
+ * tooltip sitting above a chart bar appeared to come from further above it,
+ * and the Columns menu dropped in from over its own button. Scaling from the
+ * anchor costs one property and reads as the trigger opening rather than a
+ * panel arriving.
+ *
+ * Never from scale(0) — nothing in the world appears from nothing. 0.97 is
+ * enough to register as growth while still having a shape at the first frame.
+ */
+@keyframes emerge {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
   }
   to {
     opacity: 1;
     transform: none;
   }
 }
-.animate-rise {
-  animation: rise 0.32s var(--ease) both;
+.animate-emerge[data-state="in"],
+.animate-emerge:not([data-state]) {
+  animation: emerge 125ms var(--ease);
+}
+
+/*
+ * Leaving.
+ *
+ * Shorter than the matching entrance, and no movement on the way out — an
+ * entrance explains where a thing came from, an exit only has to stop it
+ * vanishing on a single frame. The durations here are the numbers
+ * `useExit` is given at each call site; changing one means changing both.
+ */
+@keyframes depart {
+  to {
+    opacity: 0;
+  }
+}
+.animate-reveal[data-state="out"] {
+  animation: depart 140ms var(--ease) forwards;
+  pointer-events: none;
+}
+.animate-emerge[data-state="out"] {
+  animation: depart 100ms var(--ease) forwards;
+  pointer-events: none;
 }
 
 @keyframes shimmer {
@@ -469,11 +561,14 @@ button:not(:disabled) {
   /* Movement goes; the change still gets a fade, and a press no longer
      scales. Loading indicators keep running because they only spin or pulse
      in place. */
-  .animate-rise,
+  /* `.animate-rise` is already opacity-only, which reduced motion keeps. */
   .skeleton::after {
     animation: none;
   }
-  .animate-reveal,
+  .animate-reveal[data-state="in"],
+  .animate-reveal:not([data-state]),
+  .animate-emerge[data-state="in"],
+  .animate-emerge:not([data-state]),
   .animate-settle {
     animation: fade 160ms ease-out;
   }

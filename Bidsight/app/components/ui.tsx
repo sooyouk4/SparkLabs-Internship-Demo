@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useExit } from "./use-exit";
 
 /** The six scoring criteria, in the same order as the review sheet. */
 export const AXES = [
@@ -113,6 +114,17 @@ export function urgencyTone(d: number | null) {
 
 /* ── Score visuals ────────────────────────────────────────── */
 
+/**
+ * The score, as a number.
+ *
+ * It was a coloured progress ring. The ring drew the same fact three times —
+ * the arc length, the ring colour and the digits all said "28 of 30" — and
+ * the colour was the loudest thing on a row whose grade is already written
+ * in the heading above it. A figure and its denominator say it once.
+ *
+ * The name and props are unchanged so the six call sites keep aligning their
+ * column; `size` now sets the cell's width rather than a circle's diameter.
+ */
 export function ScoreRing({
   total,
   max,
@@ -122,39 +134,19 @@ export function ScoreRing({
   max: number | null;
   size?: number;
 }) {
-  const grade = gradeOf(total, max);
-  const pct = total !== null && max ? total / max : 0;
-  const stroke = 4.5;
-  const r = (size - stroke) / 2;
-  const c = 2 * Math.PI * r;
-
   return (
-    <div className="relative shrink-0" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="-rotate-90 overflow-visible">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-ink-200)" strokeWidth={stroke} />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke={grade.tone.solid}
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          strokeDasharray={c}
-          strokeDashoffset={c * (1 - pct)}
-          style={{ transition: "stroke-dashoffset .4s var(--ease)" }}
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-        {total === null ? (
-          <span className="text-[12px] text-ink-500">–</span>
-        ) : (
-          <>
-            <span className="figure tnum text-[16px] text-ink-900">{total}</span>
-            <span className="tnum text-[12px] text-ink-500">/{max}</span>
-          </>
-        )}
-      </div>
+    <div
+      className="flex shrink-0 items-baseline leading-none"
+      style={{ width: size }}
+    >
+      {total === null ? (
+        <span className="text-[13px] text-ink-500">&ndash;</span>
+      ) : (
+        <>
+          <span className="figure tnum text-[17px] text-ink-900">{total}</span>
+          <span className="tnum text-[12px] text-ink-500">/{max}</span>
+        </>
+      )}
     </div>
   );
 }
@@ -251,7 +243,7 @@ export function Badge({
 }) {
   if (kind === "status") {
     return (
-      <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] font-medium leading-none text-ink-600">
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] leading-none text-ink-600">
         <span
           aria-hidden
           className="h-1.5 w-1.5 shrink-0 rounded-full"
@@ -267,7 +259,7 @@ export function Badge({
     // Badges are short labels and must never wrap — "Public body" was
     // splitting across two lines in narrow table columns.
     <span
-      className={`inline-flex items-center whitespace-nowrap rounded-md px-1.5 py-0.5 text-[12px] font-medium leading-none ${cls}`}
+      className={`inline-flex items-center whitespace-nowrap rounded-md px-1.5 py-0.5 text-[12px] leading-none ${cls}`}
     >
       {children}
     </span>
@@ -280,7 +272,7 @@ export function DdayChip({ iso }: { iso: string | null }) {
   if (d === null) return <span className="text-[12px] text-ink-500">No closing date</span>;
   if (d < 0)
     return (
-      <span className="rounded-md bg-ink-100 px-1.5 py-0.5 text-[12px] font-semibold leading-none text-ink-500">
+      <span className="rounded-md bg-ink-100 px-1.5 py-0.5 text-[12px] leading-none text-ink-500">
         Closed
       </span>
     );
@@ -290,7 +282,7 @@ export function DdayChip({ iso }: { iso: string | null }) {
   const tone = urgencyTone(d);
   return (
     <span
-      className="tnum rounded-md px-1.5 py-0.5 text-[12px] font-medium leading-none"
+      className="tnum rounded-md px-1.5 py-0.5 text-[12px] leading-none"
       style={
         urgent
           ? { background: tone.solid, color: "var(--color-on-solid)" }
@@ -325,7 +317,7 @@ export function Select({
         value={value}
         aria-label={ariaLabel}
         onChange={(e) => onChange(e.target.value)}
-        className={`h-8 w-full cursor-pointer appearance-none rounded-lg border pl-2.5 pr-7 text-[12px] font-medium transition
+        className={`h-8 w-full cursor-pointer appearance-none rounded-lg border pl-2.5 pr-7 text-[12px] transition-colors
           ${
             accent
               ? "border-brand-200 bg-brand-50 text-brand-700 hover:border-brand-500"
@@ -352,7 +344,7 @@ export function Select({
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <div className="mb-1 text-[12px] font-medium text-ink-500">{label}</div>
+      <div className="mb-1 text-[12px] text-ink-500">{label}</div>
       <div className="prose-body text-[13px] text-ink-800">{children}</div>
     </div>
   );
@@ -377,6 +369,15 @@ export function Field({ label, children }: { label: string; children: ReactNode 
  */
 export function Help({ text, wide = false }: { text: string; wide?: boolean }) {
   const [box, setBox] = useState<{ top: number; left: number; below: boolean } | null>(null);
+  /*
+   * Open is separate from placement. `box` is where the tooltip sits; closing
+   * by clearing it would send the tooltip to the top-left corner for the
+   * length of its fade, so the flag closes and the placement stays until the
+   * next open recomputes it.
+   */
+  const [open, setOpen] = useState(false);
+  // 100ms is the `depart` duration `.animate-emerge` uses on the way out.
+  const { render: shown, state } = useExit(open, 100);
   const btn = useRef<HTMLButtonElement>(null);
   const width = wide ? 320 : 250;
 
@@ -393,13 +394,14 @@ export function Help({ text, wide = false }: { text: string; wide?: boolean }) {
       window.innerWidth - width - margin,
     );
     setBox({ top: below ? r.bottom + 8 : r.top - 8, left, below });
+    setOpen(true);
   };
 
   // Close on outside click or Escape. Scrolling invalidates the position, so
   // close on that too.
   useEffect(() => {
-    if (!box) return;
-    const close = () => setBox(null);
+    if (!open) return;
+    const close = () => setOpen(false);
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("scroll", close, true);
     window.addEventListener("resize", close);
@@ -411,7 +413,7 @@ export function Help({ text, wide = false }: { text: string; wide?: boolean }) {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("mousedown", close);
     };
-  }, [box]);
+  }, [open]);
 
   return (
     <>
@@ -419,15 +421,15 @@ export function Help({ text, wide = false }: { text: string; wide?: boolean }) {
         ref={btn}
         type="button"
         aria-label="Show explanation"
-        aria-expanded={Boolean(box)}
+        aria-expanded={open}
         onMouseDown={(e) => e.stopPropagation()}
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
-          if (box) setBox(null);
+          if (open) setOpen(false);
           else place();
         }}
-        className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border text-[12px] leading-none transition ${
+        className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border text-[12px] leading-none transition-colors ${
           box
             ? "border-ink-700 bg-ink-900 text-on-solid"
             : "border-ink-300 text-ink-500 hover:border-ink-500 hover:text-ink-700"
@@ -436,9 +438,16 @@ export function Help({ text, wide = false }: { text: string; wide?: boolean }) {
         ?
       </button>
 
-      {box &&
+      {shown &&
+        box &&
         typeof document !== "undefined" &&
         createPortal(
+          // Two elements, not one: the outer box owns the placement
+          // transform and the inner one owns the animation. Putting both on
+          // the same element lets the keyframe's `transform` replace the
+          // `translateY(-100%)` that flips the tooltip above its trigger, so
+          // a tooltip opening upward jumped down over the control it
+          // describes on the first frame.
           <div
             role="tooltip"
             onMouseDown={(e) => e.stopPropagation()}
@@ -448,9 +457,15 @@ export function Help({ text, wide = false }: { text: string; wide?: boolean }) {
               width,
               transform: box.below ? undefined : "translateY(-100%)",
             }}
-            className="prose-body animate-reveal fixed z-[100] whitespace-pre-line rounded-xl bg-ink-900 px-3.5 py-3 text-[13px] font-medium text-on-solid shadow-[var(--shadow-overlay)]"
+            className="fixed z-[100]"
           >
-            {text}
+            <div
+              style={{ transformOrigin: box.below ? "top left" : "bottom left" }}
+              data-state={state}
+              className="prose-body animate-emerge whitespace-pre-line rounded-xl bg-ink-900 px-3.5 py-3 text-[13px] text-on-solid shadow-[var(--shadow-overlay)]"
+            >
+              {text}
+            </div>
           </div>,
           document.body,
         )}

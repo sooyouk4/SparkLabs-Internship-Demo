@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { DashboardRow } from "@/lib/types";
 import { dday, fmtMoney, gradeOf, tenderName } from "./ui";
+import { useExit } from "./use-exit";
 
 /**
  * The one chart on this screen.
@@ -110,6 +111,14 @@ export default function DeadlineRail({ rows }: { rows: DashboardRow[] }) {
 
   const { all: marks, hidden } = grouped;
   const [tip, setTip] = useState<{ mark: Mark; left: number; top: number } | null>(null);
+  /*
+   * Open is separate from content. Clearing `tip` on the way out would empty
+   * the tooltip on the frame the exit starts, so it would fade an empty box;
+   * the content stays until the next mark replaces it.
+   */
+  const [tipOpen, setTipOpen] = useState(false);
+  // 100ms is the `depart` duration `.animate-emerge` uses on the way out.
+  const { render: shown, state: tipState } = useExit(tipOpen, 100);
   // Warm while the reader is moving between marks; cold again after a pause.
   const warm = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -130,6 +139,7 @@ export default function DeadlineRail({ rows }: { rows: DashboardRow[] }) {
     const reveal = () => {
       warm.current = true;
       setTip({ mark, left, top });
+      setTipOpen(true);
     };
     if (warm.current) reveal();
     else {
@@ -140,7 +150,7 @@ export default function DeadlineRail({ rows }: { rows: DashboardRow[] }) {
 
   function hide() {
     if (timer.current) clearTimeout(timer.current);
-    setTip(null);
+    setTipOpen(false);
     if (cooling.current) clearTimeout(cooling.current);
     cooling.current = setTimeout(() => (warm.current = false), TIP_COOLDOWN);
   }
@@ -156,14 +166,14 @@ export default function DeadlineRail({ rows }: { rows: DashboardRow[] }) {
   return (
     <section className="mb-4 panel px-5 pb-3 pt-4">
       <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 className="text-[14px] font-medium text-ink-900">Score against closing date</h2>
+        <h2 className="text-[16px] text-ink-900">Score against closing date</h2>
         <p className="text-[13px] text-ink-500">
           {marks.length} open in the next four weeks · {worthBidding.length} scored recommend or
           better
           {both > 0 ? (
             <>
               {" · "}
-              <span className="font-medium text-brand-700">{both} of those close within a week</span>
+              <span className="text-brand-700">{both} of those close within a week</span>
             </>
           ) : (
             <> · none of those close within a week</>
@@ -285,16 +295,17 @@ export default function DeadlineRail({ rows }: { rows: DashboardRow[] }) {
         {/* One tooltip, moved rather than mounted per mark. It is hidden from
             the accessibility tree: the table below already carries the
             figures, and the budget it adds is on the row itself. */}
-        {tip && (
+        {shown && tip && (
           <span
             aria-hidden
-            className="animate-reveal pointer-events-none absolute z-20 w-[208px] rounded-lg border border-ink-200 bg-surface px-3 py-2 shadow-[var(--shadow-pop)]"
+            data-state={tipState}
+            className="animate-emerge pointer-events-none absolute z-20 w-[208px] origin-bottom rounded-lg border border-ink-200 bg-surface px-3 py-2 shadow-[var(--shadow-pop)]"
             style={{
               left: Math.min(Math.max(tip.left - 104, 0), Math.max(0, PLOT * 8)),
               top: Math.max(0, tip.top - 64),
             }}
           >
-            <span className="block text-[12px] font-medium leading-snug text-ink-900">
+            <span className="block text-[12px] leading-snug text-ink-900">
               {tenderName(tip.mark.row.title)}
             </span>
             <span className="mt-1 block text-[12px] text-ink-500">

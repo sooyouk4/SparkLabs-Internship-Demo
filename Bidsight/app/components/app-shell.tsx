@@ -27,21 +27,23 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 
   return (
-    <div className="min-h-screen lg:pl-[264px]">
-      {/* Wide: a floating rail */}
+    <div className="min-h-screen lg:pl-[232px]">
+      {/* Wide: a column of the page, not a card on top of it. The rail used to
+          float with a margin on all four sides, which made the navigation look
+          like one more panel among the panels it navigates to. */}
       <aside
         aria-label="Main"
-        className="panel fixed bottom-4 left-4 top-4 z-30 hidden w-[232px] flex-col p-3 lg:flex"
+        className="fixed bottom-0 left-0 top-0 z-30 hidden w-[232px] flex-col border-r border-ink-200 bg-surface p-3 lg:flex"
       >
-        <Link href="/" className="flex items-center gap-2.5 px-2 pb-5 pt-2 transition hover:opacity-70">
+        <Link href="/" className="flex items-center gap-2.5 px-2 pb-5 pt-2 transition-opacity hover:opacity-70">
           <Mark />
           <span className="leading-tight">
-            <span className="block text-[16px] font-semibold text-ink-900">{brand.name}</span>
+            <span className="block text-[16px] text-ink-900">{brand.name}</span>
             <span className="block text-[12px] text-ink-500">{brand.operator}</span>
           </span>
         </Link>
 
-        <div className="px-2 pb-2 text-[12px] font-medium text-ink-500">Workspace</div>
+        <div className="px-2 pb-2 text-[12px] text-ink-500">Workspace</div>
         <nav className="flex flex-col gap-0.5">
           {NAV.map((n) => {
             const on = isActive(n.href);
@@ -50,9 +52,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 key={n.href}
                 href={n.href}
                 aria-current={on ? "page" : undefined}
-                className={`flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[14px] font-medium transition-colors ${
+                className={`flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[14px] transition-colors ${
                   on
-                    ? "bg-brand-50 text-brand-700"
+                    ? "bg-ink-100 text-ink-900"
                     : "text-ink-600 hover:bg-ink-100 hover:text-ink-900"
                 }`}
               >
@@ -73,7 +75,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <div className="flex h-14 items-center gap-3 px-4">
           <Link href="/" className="flex shrink-0 items-center gap-2">
             <Mark />
-            <span className="text-[16px] font-semibold text-ink-900">{brand.name}</span>
+            <span className="text-[16px] text-ink-900">{brand.name}</span>
           </Link>
           <nav className="thin-scroll -mr-4 ml-auto flex gap-1 overflow-x-auto pr-4" aria-label="Main">
             {NAV.map((n) => {
@@ -83,8 +85,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   key={n.href}
                   href={n.href}
                   aria-current={on ? "page" : undefined}
-                  className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[13px] font-medium ${
-                    on ? "bg-brand-50 text-brand-700" : "text-ink-600"
+                  className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[13px] ${
+                    on ? "bg-ink-100 text-ink-900" : "text-ink-600"
                   }`}
                 >
                   {n.label}

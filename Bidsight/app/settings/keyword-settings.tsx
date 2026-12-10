@@ -110,7 +110,7 @@ export default function KeywordSettings({ initial }: { initial: KeywordWithStats
     <div className="space-y-5">
       {/* ── What this screen changes ── */}
       <section className={band}>
-        <h2 className="mb-2 text-[13px] font-medium text-ink-900">
+        <h2 className="mb-2 text-[13px] text-ink-900">
           Collecting on <span className="tnum">{liveTotal}</span> keyword
           {liveTotal === 1 ? "" : "s"}
         </h2>
@@ -128,10 +128,10 @@ export default function KeywordSettings({ initial }: { initial: KeywordWithStats
 
       {/* ── Add ── */}
       <section className={band}>
-        <h2 className="mb-3 text-[13px] font-medium text-ink-900">Add a keyword</h2>
+        <h2 className="mb-3 text-[13px] text-ink-900">Add a keyword</h2>
         <div className="flex flex-wrap items-end gap-3">
           <label className="min-w-[160px] flex-1">
-            <span className="mb-1 block text-[12px] font-medium text-ink-500">
+            <span className="mb-1 block text-[12px] text-ink-500">
               Word
             </span>
             <input
@@ -139,11 +139,11 @@ export default function KeywordSettings({ initial }: { initial: KeywordWithStats
               onChange={(e) => setTerm(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && add()}
               placeholder="e.g. accelerator"
-              className="w-full rounded-lg border border-ink-200 px-2.5 py-2 text-[13px] transition placeholder:text-ink-500 hover:border-ink-300 focus:border-brand-500"
+              className="w-full rounded-lg border border-ink-200 px-2.5 py-2 text-[13px] transition-colors placeholder:text-ink-500 hover:border-ink-300 focus:border-brand-500"
             />
           </label>
           <label className="min-w-[200px]">
-            <span className="mb-1 block text-[12px] font-medium text-ink-500">
+            <span className="mb-1 block text-[12px] text-ink-500">
               Tier
             </span>
             <Select
@@ -154,7 +154,7 @@ export default function KeywordSettings({ initial }: { initial: KeywordWithStats
             />
           </label>
           <label className="min-w-[220px] flex-[2]">
-            <span className="mb-1 block text-[12px] font-medium text-ink-500">
+            <span className="mb-1 block text-[12px] text-ink-500">
               Treat these as the same word (comma separated, optional)
             </span>
             <input
@@ -162,13 +162,13 @@ export default function KeywordSettings({ initial }: { initial: KeywordWithStats
               onChange={(e) => setAliases(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && add()}
               placeholder="acceleration, accelerating"
-              className="w-full rounded-lg border border-ink-200 px-2.5 py-2 text-[13px] transition placeholder:text-ink-500 hover:border-ink-300 focus:border-brand-500"
+              className="w-full rounded-lg border border-ink-200 px-2.5 py-2 text-[13px] transition-colors placeholder:text-ink-500 hover:border-ink-300 focus:border-brand-500"
             />
           </label>
           <button
             onClick={add}
             disabled={busy || !term.trim()}
-            className="rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-on-solid transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-ink-300"
+            className="rounded-lg bg-brand-600 px-4 py-2 text-xs text-on-solid transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-ink-300"
           >
             {busy ? "Saving…" : "Add"}
           </button>
@@ -180,7 +180,7 @@ export default function KeywordSettings({ initial }: { initial: KeywordWithStats
         <div role={flash?.tone === "error" ? "alert" : "status"} aria-live="polite">
         {flash && (
           <p
-            className={`mt-2 text-[12px] font-semibold ${
+            className={`mt-2 text-[12px] ${
               flash.tone === "error" ? "text-[var(--color-danger-text)]" : "text-[var(--color-s5-text)]"
             }`}
           >
@@ -228,8 +228,8 @@ function TierGroup({
 }) {
   return (
     <section>
-      <h2 className="px-1 text-[13px] font-medium text-ink-900">
-        {title} <span className="tnum font-medium text-ink-500">{keywords.length}</span>
+      <h2 className="px-1 text-[13px] text-ink-900">
+        {title} <span className="tnum text-ink-500">{keywords.length}</span>
       </h2>
       <p className="prose-body mb-2.5 mt-1 px-1 text-[12px] text-ink-500">{help}</p>
 
@@ -249,14 +249,14 @@ function TierGroup({
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span
-                    className={`text-[14px] font-medium ${
+                    className={`text-[14px] ${
                       k.enabled ? "text-ink-900" : "text-ink-500 line-through"
                     }`}
                   >
                     {k.term}
                   </span>
                   {!k.enabled && (
-                    <span className="rounded-md bg-ink-200 px-1.5 py-0.5 text-[12px] font-medium text-ink-600">
+                    <span className="rounded-md bg-ink-200 px-1.5 py-0.5 text-[12px] text-ink-600">
                       disabled
                     </span>
                   )}
@@ -280,9 +280,9 @@ function TierGroup({
               <div className="w-[104px] text-right">
                 {k.liveCount < 0 ? (
                   // Never show an unknown as zero — it reads as "catches nothing".
-                  <div className="text-[13px] font-medium text-ink-500">—</div>
+                  <div className="text-[13px] text-ink-500">—</div>
                 ) : (
-                  <div className="tnum text-[14px] font-semibold text-ink-800">{k.liveCount}</div>
+                  <div className="tnum text-[14px] text-ink-800">{k.liveCount}</div>
                 )}
                 <div className="text-[12px] text-ink-500">open tenders</div>
               </div>
@@ -296,14 +296,14 @@ function TierGroup({
                       ? "Pause without deleting — switch it back on at any time"
                       : "Use it for intake again"
                   }
-                  className="rounded-lg border border-ink-200 px-2.5 py-1.5 text-[12px] font-semibold text-ink-600 transition hover:border-ink-300 hover:bg-ink-50 hover:text-ink-900 disabled:opacity-50"
+                  className="rounded-lg border border-ink-200 px-2.5 py-1.5 text-[12px] text-ink-600 transition-colors hover:border-ink-300 hover:bg-ink-50 hover:text-ink-900 disabled:opacity-50"
                 >
                   {k.enabled ? "Disable" : "Enable"}
                 </button>
                 <button
                   onClick={() => onRemove(k)}
                   disabled={busy}
-                  className="rounded-lg border border-ink-200 px-2.5 py-1.5 text-[12px] font-semibold text-ink-500 transition hover:border-[var(--color-danger)] hover:bg-[var(--color-danger-tint)] hover:text-[var(--color-danger-text)] disabled:opacity-50"
+                  className="rounded-lg border border-ink-200 px-2.5 py-1.5 text-[12px] text-ink-500 transition-colors hover:border-[var(--color-danger)] hover:bg-[var(--color-danger-tint)] hover:text-[var(--color-danger-text)] disabled:opacity-50"
                 >
                   Delete
                 </button>

@@ -77,7 +77,7 @@ export default function PortfolioView({
         right={
           <Link
               href="/admin"
-              className="whitespace-nowrap rounded-lg border border-ink-200 bg-surface px-3 py-2 text-xs font-semibold text-ink-700 transition hover:border-ink-300 hover:bg-ink-50"
+              className="whitespace-nowrap rounded-lg border border-ink-200 bg-surface px-3 py-2 text-xs text-ink-700 transition-colors hover:border-ink-300 hover:bg-ink-50"
             >
               Manage companies
             </Link>
@@ -86,7 +86,7 @@ export default function PortfolioView({
 
       <main id="main" tabIndex={-1} className="space-y-4 px-6 pb-24 pt-5">
         <section className="flex flex-wrap items-center gap-3 panel px-4 py-3">
-          <span className="flex items-center gap-1.5 text-[13px] font-medium text-ink-800">
+          <span className="flex items-center gap-1.5 text-[13px] text-ink-800">
             {shown.length} tenders · {companyCount} companies
             <Help
               wide
@@ -102,7 +102,7 @@ export default function PortfolioView({
             onChange={(e) => setQ(e.target.value)}
             placeholder="Find a company or a tender"
             aria-label="Search"
-            className="w-64 rounded-lg border border-ink-200 px-3 py-2 text-xs transition placeholder:text-ink-500 hover:border-ink-300 focus:border-brand-500"
+            className="w-64 rounded-lg border border-ink-200 px-3 py-2 text-xs transition-colors placeholder:text-ink-500 hover:border-ink-300 focus:border-brand-500"
           />
 
           <span className="flex rounded-lg border border-ink-200 bg-ink-100 p-[3px]">
@@ -115,7 +115,7 @@ export default function PortfolioView({
               <button
                 key={v}
                 onClick={() => setBy(v)}
-                className={`rounded-md px-2.5 py-1 text-[12px] font-semibold transition ${
+                className={`rounded-md px-2.5 py-1 text-[12px] transition-colors ${
                   by === v
                     ? "bg-surface text-ink-900 shadow-sm"
                     : "text-ink-500 hover:text-ink-700"
@@ -137,7 +137,7 @@ export default function PortfolioView({
               onChange={(e) => setMinFit(Number(e.target.value))}
               className="w-24"
             />
-            <span className="tnum w-6 text-right font-medium text-ink-800">
+            <span className="tnum w-6 text-right text-ink-800">
               {minFit}
             </span>
           </label>
@@ -283,8 +283,8 @@ function CompanyGroups({
           className="panel p-4"
         >
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className="text-[14px] font-medium text-ink-900">{g.name}</h2>
-            <span className="tnum rounded-md bg-ink-100 px-1.5 py-0.5 text-[12px] font-medium text-ink-500">
+            <h2 className="text-[16px] text-ink-900">{g.name}</h2>
+            <span className="tnum rounded-md bg-ink-100 px-1.5 py-0.5 text-[12px] text-ink-500">
               {g.items.length}
             </span>
             {g.sector && (
@@ -292,7 +292,7 @@ function CompanyGroups({
             )}
             {g.sentCount > 0 && (
               <span
-                className="rounded-md px-1.5 py-0.5 text-[12px] font-semibold"
+                className="rounded-md px-1.5 py-0.5 text-[12px]"
                 style={{
                   background: "var(--color-s5-tint)",
                   color: "var(--color-s5-text)",
@@ -304,14 +304,14 @@ function CompanyGroups({
             <button
               onClick={() => copy(g)}
               title="Copy a message you can send to this company"
-              className="ml-auto rounded-lg border border-ink-200 px-3 py-1.5 text-[12px] font-semibold text-ink-700 transition hover:border-ink-300 hover:bg-ink-50"
+              className="ml-auto rounded-lg border border-ink-200 px-3 py-1.5 text-[12px] text-ink-700 transition-colors hover:border-ink-300 hover:bg-ink-50"
             >
               {copied === g.id ? "Copied" : "Copy message"}
             </button>
             <button
               onClick={() => mark(g, g.sentCount === g.items.length)}
               title="Record that these were handed off. Kept separate from copying, because copying without sending happens"
-              className="rounded-lg border border-ink-200 px-3 py-1.5 text-[12px] font-semibold text-ink-600 transition hover:border-ink-300 hover:bg-ink-50"
+              className="rounded-lg border border-ink-200 px-3 py-1.5 text-[12px] text-ink-600 transition-colors hover:border-ink-300 hover:bg-ink-50"
             >
               {g.sentCount === g.items.length
                 ? "Clear hand-off record"
@@ -327,13 +327,13 @@ function CompanyGroups({
                   key={it.row.id}
                   className="flex flex-wrap items-baseline gap-x-2.5 text-[13px]"
                 >
-                  <span className="tnum w-7 shrink-0 font-medium text-ink-500">
+                  <span className="tnum w-7 shrink-0 text-ink-500">
                     {it.fit}
                   </span>
                   {it.sentAt && (
                     <span
                       title={`Handed off on ${it.sentAt.slice(0, 10)}`}
-                      className="shrink-0 text-[12px] font-semibold"
+                      className="shrink-0 text-[12px]"
                       style={{ color: "var(--color-s5-text)" }}
                     >
                       sent
@@ -343,7 +343,7 @@ function CompanyGroups({
                     href={it.row.detailUrl ?? "#"}
                     target="_blank"
                     rel="noreferrer"
-                    className="font-semibold text-ink-800 hover:underline"
+                    className="text-ink-800 hover:underline"
                   >
                     {tenderName(it.row.title)}
                   </a>
@@ -372,7 +372,7 @@ function NoticeRow({ row }: { row: Row }) {
   return (
     <article data-row className="px-4 py-3.5 transition-colors duration-150 hover:bg-ink-50">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 className="text-[14px] font-medium text-ink-900">
+        <h2 className="text-[16px] text-ink-900">
           {row.detailUrl ? (
             <a
               href={row.detailUrl}
@@ -397,7 +397,7 @@ function NoticeRow({ row }: { row: Row }) {
         ) : null}
         {d !== null && (
           <span
-            className="tnum text-[12px] font-semibold"
+            className="tnum text-[12px]"
             style={{
               color:
                 d <= 3
@@ -426,12 +426,12 @@ function NoticeRow({ row }: { row: Row }) {
               window.location.href = "/";
             }}
             title={`${m.reasons.join(" · ")}\n\nOpen the list through ${m.name}'s rubric`}
-            className="flex items-center gap-1.5 rounded-lg border border-ink-200 bg-ink-50 py-1 pl-2 pr-1.5 text-[12px] transition hover:border-brand-400 hover:bg-brand-50"
+            className="flex items-center gap-1.5 rounded-lg border border-ink-200 bg-ink-50 py-1 pl-2 pr-1.5 text-[12px] transition-colors hover:border-brand-400 hover:bg-brand-50"
           >
-            <span className="font-semibold text-ink-800">{m.name}</span>
+            <span className="text-ink-800">{m.name}</span>
             {m.sentAt && (
               <span
-                className="text-[12px] font-semibold"
+                className="text-[12px]"
                 style={{ color: "var(--color-s5-text)" }}
               >
                 sent
@@ -441,7 +441,7 @@ function NoticeRow({ row }: { row: Row }) {
               {m.sector || m.reasons[0]}
             </span>
             <span
-              className="tnum rounded-md px-1.5 py-0.5 text-[12px] font-medium"
+              className="tnum rounded-md px-1.5 py-0.5 text-[12px]"
               // One accent, on the candidates actually worth passing on. Three
               // tinted bands put colour on every chip, and this screen is
               // nothing but chips, so nothing led.

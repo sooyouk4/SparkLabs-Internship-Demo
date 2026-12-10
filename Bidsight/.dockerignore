@@ -1,0 +1,17 @@
+# Everything the image builds for itself, or must never be in it.
+node_modules
+.next
+.git
+.gitignore
+npm-debug.log*
+
+# Local tooling and notes that are not part of the running app.
+.vscode
+.idea
+.DS_Store
+*.local
+
+# Secrets never belong in a build context: Docker copies the context to the
+# daemon before any COPY runs, so an ignored-in-Dockerfile file is still sent.
+.env
+.env.*
